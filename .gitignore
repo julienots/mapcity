@@ -1,0 +1,9 @@
+game/.godot/
+game/android/
+*.apk
+*.aab
+*.keystore
+*.jks
+__pycache__/
+*.pyc
+*.log

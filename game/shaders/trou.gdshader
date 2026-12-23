@@ -1,0 +1,7 @@
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+// Trou noir : lentille gravitationnelle + disque d'accrétion. Quad orienté caméra.
+uniform sampler2D ecran : hint_screen_texture, filter_linear; uniform sampler2D bruit : repeat_enable, filter_linear_mipmap; uniform vec3 couleur : source_color = vec3(1.0,.16,.05); instance uniform float vie = 1.0;
+void vertex(){ MODELVIEW_MATRIX=VIEW_MATRIX*mat4(INV_VIEW_MATRIX[0]*length(MODEL_MATRIX[0].xyz),INV_VIEW_MATRIX[1]*length(MODEL_MATRIX[1].xyz),INV_VIEW_MATRIX[2]*length(MODEL_MATRIX[2].xyz),MODEL_MATRIX[3]); }
+void fragment(){ vec2 p=UV*2.0-1.0; float r=length(p); if(r>1.0) discard; float h=.24*vie; float tir=h*h*1.7/max(r*r,.02); vec2 dir=p/max(r,.001); vec2 uv=SCREEN_UV-vec2(dir.x,-dir.y)*tir*.07*smoothstep(1.0,.55,r); vec3 c=textureLod(ecran,uv,0.0).rgb; 
+	float a=atan(p.y,p.x); vec2 q=vec2(p.x,p.y*3.4); float rd=length(q); float n=texture(bruit,vec2(a*.48+TIME*.35/max(rd,.3),rd*.9-TIME*.18)).r; float d=smoothstep(h*1.05,h*1.5,rd)*smoothstep(1.0,.42,rd)*(n*1.7); float halo=smoothstep(.055,.0,abs(r-h*1.22))*1.5; float trou=smoothstep(h*1.12,h*1.02,r); c=mix(c,vec3(0.0),trou); vec3 f=mix(couleur*2.5,vec3(3.5,2.6,1.8),smoothstep(.75,.25,rd)*n); float dev=step(p.y,0.02); c+=f*d*(dev+(1.0-dev)*(1.0-trou))*vie; c+=mix(couleur*3.0,vec3(3.5,2.7,2.0),.5)*halo*(.6+n)*vie; ALBEDO=c; ALPHA=smoothstep(1.0,.86,r); }

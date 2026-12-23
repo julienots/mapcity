@@ -1,0 +1,25 @@
+class_name CameraJeu extends Node3D
+## Caméra d'épaule : suit, évite le relief et les murs, encaisse les secousses.
+var cam:=Camera3D.new(); var suivi:Node3D; var lacet:=0.0; var tangage:=-.18; var dist:=5.2; var dist_v:=5.2; var hauteur:=1.9; var fov_v:=68.0; var verrou:Node3D; var libre:=true; var _p:=Vector3.ZERO; var _ray:=PhysicsRayQueryParameters3D.new()
+func _ready()->void: add_child(cam); cam.fov=68; cam.near=.12; cam.far=2600; cam.current=true; Jeu.cam=cam; _ray.collision_mask=1; process_priority=10
+func tourner(v:Vector2)->void:
+	var s:float=.0042*float(Jeu.reglages.sensibilite); lacet-=v.x*s; tangage=clampf(tangage-v.y*s*(-1.0 if Jeu.reglages.inverser else 1.0),-1.25,.95)
+	if v.length()>14: verrou=null
+func avant()->Vector3: return Vector3(-sin(lacet)*cos(tangage),sin(tangage),-cos(lacet)*cos(tangage))
+func avant_plat()->Vector3: return Vector3(-sin(lacet),0,-cos(lacet))
+func droite()->Vector3: return Vector3(cos(lacet),0,-sin(lacet))
+func poser()->void: if suivi: _p=suivi.global_position+Vector3(0,hauteur,0)
+func _process(dt:float)->void:
+	if not libre or suivi==null or not is_instance_valid(suivi): return
+	var r:=dt/maxf(Engine.time_scale,.05)
+	if verrou and (not is_instance_valid(verrou) or not verrou.vivant or verrou.global_position.distance_to(suivi.global_position)>70): verrou=null
+	if verrou:
+		var v:Vector3=verrou.centre()-suivi.global_position-Vector3(0,1.2,0); lacet=lerp_angle(lacet,atan2(-v.x,-v.z),minf(1,r*5)); tangage=lerpf(tangage,clampf(atan2(v.y,Vector2(v.x,v.z).length())*.6-.14,-.8,.7),minf(1,r*4))
+	var vit:float=suivi.velocity.length() if "velocity" in suivi else 0.0
+	var c:=suivi.global_position+Vector3(0,hauteur,0); _p=_p.lerp(c,minf(1,r*(16+vit*.35))); if _p.distance_to(c)>12: _p=c
+	dist_v=lerpf(dist_v,dist+clampf(vit*.045,0,3.2),minf(1,r*4)); fov_v=lerpf(fov_v,68+clampf((vit-9)*.42,0,20),minf(1,r*4)); cam.fov=fov_v
+	var b:=Basis.from_euler(Vector3(tangage,lacet,0)); var but:=_p+b*Vector3(.55,.15,dist_v)
+	_ray.from=_p; _ray.to=but; var h:=get_world_3d().direct_space_state.intersect_ray(_ray)
+	if h: but=_p.lerp(h.position,.90)
+	if Jeu.niveau and Jeu.niveau.has_method("sol"): but.y=maxf(but.y,Jeu.niveau.sol(but)+.45)
+	cam.global_transform=Transform3D(b,but+b*Fx.decalage()*.35); cam.rotation.z=Fx.decalage().x*.02

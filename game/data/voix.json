@@ -1,0 +1,490 @@
+{
+"f01": {
+"qui": "umna",
+"texte": "Avant la première étoile... il y avait moi."
+},
+"f02": {
+"qui": "tanhel",
+"texte": "Umna. Tu as éteint des mondes comme on souffle une bougie. Les Cinq ont pesé ta faute."
+},
+"f03": {
+"qui": "iskara",
+"texte": "Coupable."
+},
+"f04": {
+"qui": "othmar",
+"texte": "Coupable."
+},
+"f05": {
+"qui": "vespre",
+"texte": "Oh... tellement coupable."
+},
+"f06": {
+"qui": "tanhel",
+"texte": "On ne tue pas ce qui est éternel. Alors on l'arrête."
+},
+"f07": {
+"qui": "umna",
+"texte": "Ils m'ont arraché le cœur. Et de ma chair, ils ont fait de la pierre."
+},
+"f08": {
+"qui": "umna",
+"texte": "Cent cinquante milliards d'années. Votre univers est né, pendant que je comptais."
+},
+"f09": {
+"qui": "umna",
+"texte": "Ils ont pris mon corps. Ils ont pris mon cœur. Ils ont oublié... une pensée."
+},
+"m01": {
+"qui": "coeur",
+"texte": "Tu m'entends ? Tu es ce qui reste. Une pensée. La toute dernière."
+},
+"m02": {
+"qui": "coeur",
+"texte": "Ici, c'est ta tête. Tout est éteint. Avance vers la lumière rouge."
+},
+"m03": {
+"qui": "coeur",
+"texte": "Une synapse. Traverse-la. Souviens-toi."
+},
+"m04": {
+"qui": "umna",
+"texte": "J'ai porté des soleils dans mes mains."
+},
+"m05": {
+"qui": "coeur",
+"texte": "Attention. Le Silence t'a sentie. Ne le laisse pas te toucher."
+},
+"m06": {
+"qui": "umna",
+"texte": "Cinq Juges. Cinq noms. Je les ai tous gardés."
+},
+"m07": {
+"qui": "umna",
+"texte": "Korvane. Le Geôlier. C'est lui qui a fermé la porte."
+},
+"m08": {
+"qui": "umna",
+"texte": "Ils ont bâti un monde bleu autour d'un éclat de mon cœur. Ils l'appellent la Terre."
+},
+"m09": {
+"qui": "umna",
+"texte": "Je n'ai pas de corps. J'ai de la colère. Ça suffira."
+},
+"m10": {
+"qui": "coeur",
+"texte": "Elles sont toutes allumées. Monte. Derrière les yeux. Réveille-toi."
+},
+"m11": {
+"qui": "coeur",
+"texte": "Encore. Frappe la pierre de l'intérieur !"
+},
+"m12": {
+"qui": "coeur",
+"texte": "Encore !"
+},
+"m13": {
+"qui": "umna",
+"texte": "Je. Suis. L'Umna."
+},
+"p01": {
+"qui": "umna",
+"texte": "L'air. Le froid. Des mains. J'avais oublié les mains."
+},
+"p02": {
+"qui": "coeur",
+"texte": "Je suis enfermé au sommet. Viens me chercher. Je bats encore."
+},
+"p03": {
+"qui": "korvane",
+"texte": "Alerte à toutes les Sentinelles. La cellule zéro est... vide. C'est impossible."
+},
+"p04": {
+"qui": "umna",
+"texte": "Vous montez la garde depuis cent cinquante milliards d'années. Je vais vous reposer."
+},
+"p05": {
+"qui": "coeur",
+"texte": "Tes yeux. Regarde-les, et brûle-les."
+},
+"p06": {
+"qui": "coeur",
+"texte": "Tu te souviens du vide ? Ouvre-le entre tes mains."
+},
+"p07": {
+"qui": "korvane",
+"texte": "Tu n'es qu'une pierre qui marche ! Retourne dans ta tombe !"
+},
+"p08": {
+"qui": "umna",
+"texte": "Korvane. Tu as gardé la clé. Moi, j'ai gardé la rancune."
+},
+"p09": {
+"qui": "korvane",
+"texte": "J'ai gardé des dieux ! Des dieux entiers ! Tu ne passeras pas !"
+},
+"p10": {
+"qui": "korvane",
+"texte": "La porte... elle n'a jamais été faite... pour te retenir. Elle devait nous protéger."
+},
+"p11": {
+"qui": "coeur",
+"texte": "Te voilà. Reprends-moi."
+},
+"p12": {
+"qui": "umna",
+"texte": "Il bat. Après tout ce temps... il bat encore pour moi."
+},
+"p13": {
+"qui": "umna",
+"texte": "Un éclat manque. Ils l'ont caché dans leur monde bleu. Allons régler les comptes."
+},
+"t01": {
+"qui": "umna",
+"texte": "Alors c'est ça, la Terre. C'est petit. C'est bruyant. Et c'est à moi."
+},
+"t02": {
+"qui": "coeur",
+"texte": "Ne brûle pas tout, pas encore. Ils croient aux Juges. Apprends-leur à croire en toi."
+},
+"t03": {
+"qui": "villageois",
+"texte": "Mon Dieu... ses yeux. Regardez ses yeux !"
+},
+"t04": {
+"qui": "villageoise",
+"texte": "Qui êtes-vous ? Qu'est-ce que vous nous voulez ?"
+},
+"t05": {
+"qui": "umna",
+"texte": "Regarde-moi. N'aie plus peur. Tu n'as plus besoin de rien décider."
+},
+"t06": {
+"qui": "villageois",
+"texte": "Je... je vous écoute. Je vous suis."
+},
+"t07": {
+"qui": "villageoise",
+"texte": "Oui. Maître. Tout est si calme, maintenant."
+},
+"t08": {
+"qui": "umna",
+"texte": "Lève-toi. Tu es ma main, à présent."
+},
+"t09": {
+"qui": "maelle",
+"texte": "Ici Kerban, commandant de la Légion. Tirez à vue. Ne le regardez pas dans les yeux !"
+},
+"t10": {
+"qui": "soldat",
+"texte": "Contact ! Contact ! Il vole !"
+},
+"t11": {
+"qui": "soldat",
+"texte": "Les balles ne lui font rien ! Repli !"
+},
+"t12": {
+"qui": "umna",
+"texte": "Des armes. Contre moi. C'est presque touchant."
+},
+"t13": {
+"qui": "coeur",
+"texte": "Trois Juges se cachent ici. Chacun derrière ses Sceaux. Brise-les, et ils devront sortir."
+},
+"t14": {
+"qui": "coeur",
+"texte": "Un Sceau est tombé. Je le sens dans leur souffle."
+},
+"t15": {
+"qui": "coeur",
+"texte": "Tous les Sceaux de cette région sont brisés. Le Juge t'attend."
+},
+"t16": {
+"qui": "umna",
+"texte": "Ce village est à moi. Qu'il le chante."
+},
+"t17": {
+"qui": "villageois",
+"texte": "Pitié, ma famille est là. Prenez-moi, mais pas eux."
+},
+"t18": {
+"qui": "umna",
+"texte": "Je ne prends personne. Je libère. Tu verras la différence."
+},
+"t19": {
+"qui": "umna",
+"texte": "Fuis, alors. Raconte-leur. La peur marche plus vite que moi."
+},
+"t20": {
+"qui": "villageoise",
+"texte": "On nous avait dit que les Juges nous protégeraient."
+},
+"t21": {
+"qui": "umna",
+"texte": "Tes Juges t'ont construit une cage, et tu l'as appelée le ciel."
+},
+"i01": {
+"qui": "iskara",
+"texte": "Tu pèses toujours aussi lourd, Umna. J'avais espéré que la pierre t'apprendrait la mesure."
+},
+"i02": {
+"qui": "umna",
+"texte": "Tu as dit un seul mot, à mon procès. Dis-le encore."
+},
+"i03": {
+"qui": "iskara",
+"texte": "Coupable !"
+},
+"i04": {
+"qui": "iskara",
+"texte": "La balance... penche. Je ne l'avais... jamais vue pencher."
+},
+"v01": {
+"qui": "coeur",
+"texte": "Quelque chose tombe du ciel. Ce n'est pas un Juge. C'est plus vieux. Ça te cherche."
+},
+"v02": {
+"qui": "vhorr",
+"texte": "Umna... Umna... j'ai suivi ton odeur... à travers toutes les nuits."
+},
+"v03": {
+"qui": "umna",
+"texte": "Qu'est-ce que tu es ?"
+},
+"v04": {
+"qui": "vhorr",
+"texte": "Vhorr. La faim d'avant. Tu as un corps. J'ai l'éternité. Partageons."
+},
+"v05": {
+"qui": "umna",
+"texte": "Si tu entres, tu n'en ressors pas."
+},
+"v06": {
+"qui": "vhorr",
+"texte": "C'est bien... ce que j'espère."
+},
+"v07": {
+"qui": "umna",
+"texte": "Nous sommes l'Umna. Nous sommes Vhorr. Nous sommes sans fin."
+},
+"v08": {
+"qui": "vhorr",
+"texte": "Encore. J'ai encore faim."
+},
+"v09": {
+"qui": "vhorr",
+"texte": "Laisse-moi sortir. Laisse-moi mordre."
+},
+"o01": {
+"qui": "othmar",
+"texte": "Je porte ce monde depuis qu'il est né. Tu voudrais que je le pose ?"
+},
+"o02": {
+"qui": "umna",
+"texte": "Je veux que tu le regardes tomber."
+},
+"o03": {
+"qui": "othmar",
+"texte": "Alors... tombe avec lui."
+},
+"o04": {
+"qui": "othmar",
+"texte": "Merci. C'était... si lourd."
+},
+"e01": {
+"qui": "vespre",
+"texte": "Tu m'as manqué ! Enfin, non. C'est toi qui vas me manquer. Je suis très rapide."
+},
+"e02": {
+"qui": "umna",
+"texte": "Toi, tu riais. Je m'en souviens très bien."
+},
+"e03": {
+"qui": "vespre",
+"texte": "J'ai cousu ta prison avec cette aiguille. Point, par point, par point !"
+},
+"e04": {
+"qui": "vespre",
+"texte": "Attends. Attends ! Je peux... te faire rire, moi aussi..."
+},
+"s01": {
+"qui": "maelle",
+"texte": "À toutes les unités. Il arrive avec son armée. Nos frères, nos mères. Il nous fait tirer sur les nôtres."
+},
+"s02": {
+"qui": "umna",
+"texte": "Avancez. Ne courez pas. Ils doivent avoir le temps de comprendre."
+},
+"s03": {
+"qui": "maelle",
+"texte": "Pourquoi ? On ne t'a rien fait ! On n'était même pas nés !"
+},
+"s04": {
+"qui": "umna",
+"texte": "Vous vivez sur mon cœur. Personne ne vous l'a dit ?"
+},
+"s05": {
+"qui": "maelle",
+"texte": "Alors reprends-le. Et laisse-nous vivre."
+},
+"s06": {
+"qui": "umna",
+"texte": "Le ciel s'ouvre. Il a enfin peur."
+},
+"j01": {
+"qui": "tanhel",
+"texte": "Tu reviens à la barre, Umna. Cent cinquante milliards d'années, et la même colère."
+},
+"j02": {
+"qui": "umna",
+"texte": "La même salle. La même lumière. Il manque quatre voix."
+},
+"j03": {
+"qui": "tanhel",
+"texte": "Je suis la loi. Je suis ce qui empêche tout de finir."
+},
+"j04": {
+"qui": "umna",
+"texte": "Moi, je suis ce qui était là avant ta loi."
+},
+"j05": {
+"qui": "tanhel",
+"texte": "Assez ! Que la lumière te juge !"
+},
+"j06": {
+"qui": "vhorr",
+"texte": "Il a peur. Ça a bon goût."
+},
+"j07": {
+"qui": "tanhel",
+"texte": "Si je tombe... plus personne ne te retiendra. Même pas toi."
+},
+"j08": {
+"qui": "umna",
+"texte": "Je sais."
+},
+"j09": {
+"qui": "coeur",
+"texte": "Le dernier éclat est au centre de la Terre. Si tu le prends, elle meurt. Si tu le laisses, elle t'appartient. Choisis."
+},
+"z01": {
+"qui": "umna",
+"texte": "Je reprends ce qui est à moi. Tout. Jusqu'au dernier battement."
+},
+"z02": {
+"qui": "umna",
+"texte": "Puis il n'y eut plus de bruit. Et pour la première fois depuis toujours, l'Umna fut entier. Et seul."
+},
+"z03": {
+"qui": "umna",
+"texte": "Gardez votre soleil. Gardez vos petites vies. Chaque matin, vous saurez à qui vous les devez."
+},
+"z04": {
+"qui": "umna",
+"texte": "Ils ne m'ont pas aimé. Ils m'ont obéi. C'est plus solide."
+},
+"c01": {
+"qui": "umna",
+"texte": "À genoux."
+},
+"c02": {
+"qui": "umna",
+"texte": "Poussière."
+},
+"c03": {
+"qui": "umna",
+"texte": "Regarde-moi."
+},
+"c04": {
+"qui": "umna",
+"texte": "Le vide a faim."
+},
+"c05": {
+"qui": "umna",
+"texte": "Assez."
+},
+"c06": {
+"qui": "umna",
+"texte": "Que le ciel tombe."
+},
+"c07": {
+"qui": "umna",
+"texte": "Plus rien ne bouge."
+},
+"c08": {
+"qui": "umna",
+"texte": "Tous ensemble, mes fidèles."
+},
+"c09": {
+"qui": "umna",
+"texte": "La pierre se souvient."
+},
+"c10": {
+"qui": "korvane",
+"texte": "Reviens dans ta cage !"
+},
+"c11": {
+"qui": "iskara",
+"texte": "Insuffisant."
+},
+"c12": {
+"qui": "othmar",
+"texte": "Plie."
+},
+"c13": {
+"qui": "vespre",
+"texte": "Trop lent !"
+},
+"c14": {
+"qui": "tanhel",
+"texte": "Silence dans la salle."
+},
+"c15": {
+"qui": "coeur",
+"texte": "Relève-toi. Tu ne peux pas mourir. Tu peux seulement avoir mal."
+},
+"c16": {
+"qui": "soldat",
+"texte": "Feu ! Feu à volonté !"
+},
+"c17": {
+"qui": "villageoise",
+"texte": "Courez !"
+},
+"c18": {
+"qui": "vhorr",
+"texte": "Mangeons."
+},
+"r01": {
+"qui": "umna",
+"texte": "Premier souvenir. Une étoile m'a demandé son nom. Je ne lui ai pas répondu. J'y pense encore."
+},
+"r02": {
+"qui": "umna",
+"texte": "Deuxième souvenir. Tanhel n'était pas un juge. C'était mon élève."
+},
+"r03": {
+"qui": "coeur",
+"texte": "Troisième souvenir. Tu dormais, et je battais pour deux."
+},
+"r04": {
+"qui": "umna",
+"texte": "Quatrième souvenir. Les mondes que j'ai éteints étaient déjà morts. Personne ne l'a dit au procès."
+},
+"r05": {
+"qui": "tanhel",
+"texte": "Cinquième souvenir. Notez-le. L'accusé n'a pas crié."
+},
+"r06": {
+"qui": "umna",
+"texte": "Sixième souvenir. Le premier milliard d'années, j'ai compté. Ensuite, j'ai écouté."
+},
+"r07": {
+"qui": "iskara",
+"texte": "Septième souvenir. J'ai pesé son cœur. Il pesait plus que le mien. J'ai menti."
+},
+"r08": {
+"qui": "umna",
+"texte": "Huitième souvenir. La Terre. J'ai senti la pluie tomber, de très loin, à travers l'éclat."
+}
+}
