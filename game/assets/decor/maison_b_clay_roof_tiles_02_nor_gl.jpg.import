@@ -2,33 +2,32 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bgkpnaxbbm145"
-path="res://.godot/imported/maison_b_clay_roof_tiles_02_nor_gl.jpg-e317b10ff604d4ccc4faea81a24924d8.ctex"
+uid="uid://hd5gn4lspnu7"
+path.s3tc="res://.godot/imported/maison_b_clay_roof_tiles_02_nor_gl.jpg-e317b10ff604d4ccc4faea81a24924d8.s3tc.ctex"
+path.etc2="res://.godot/imported/maison_b_clay_roof_tiles_02_nor_gl.jpg-e317b10ff604d4ccc4faea81a24924d8.etc2.ctex"
 metadata={
-"vram_texture": false
-}
-generator_parameters={
-"md5": "f2c77553cb38fab8c4504c511562c061"
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/decor/maison_b_clay_roof_tiles_02_nor_gl.jpg"
-dest_files=["res://.godot/imported/maison_b_clay_roof_tiles_02_nor_gl.jpg-e317b10ff604d4ccc4faea81a24924d8.ctex"]
+dest_files=["res://.godot/imported/maison_b_clay_roof_tiles_02_nor_gl.jpg-e317b10ff604d4ccc4faea81a24924d8.s3tc.ctex", "res://.godot/imported/maison_b_clay_roof_tiles_02_nor_gl.jpg-e317b10ff604d4ccc4faea81a24924d8.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
-roughness/mode=0
+roughness/mode=1
 roughness/src_normal=""
 process/channel_remap/red=0
 process/channel_remap/green=1
@@ -40,4 +39,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

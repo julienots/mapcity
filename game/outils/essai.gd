@@ -43,7 +43,7 @@ func bot(du):
 		if J.en_cine: 
 			if bt>1.0 and H.passer and H.passer_cb.is_valid(): H.passer_cb.call(); bt=0
 			continue
-		if not j.vivant: if bv>0: bmorts+=1; bv=-1; print("  [%.0f] MORT à %s"%[t,j.global_position]) 
+		if not j.vivant: if bv>0: bmorts+=1; bv=-1; print("  [%.0f] MORT à %s boss %.2f"%[t,j.global_position,N.boss.pv/N.boss.pv_max if N.boss and is_instance_valid(N.boss) else -1]) 
 		if not j.vivant: continue
 		bv=j.vie; if N.has_method("bot"): N.bot(j,t); continue
 		var c=null; var bd=60.0

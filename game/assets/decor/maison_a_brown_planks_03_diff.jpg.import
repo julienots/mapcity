@@ -2,33 +2,32 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://75ae42nq1o37"
-path="res://.godot/imported/maison_a_brown_planks_03_diff.jpg-5cfcdbef2df69b14d15460705f0b99b3.ctex"
+uid="uid://40i7lmoiuwuq"
+path.s3tc="res://.godot/imported/maison_a_brown_planks_03_diff.jpg-5cfcdbef2df69b14d15460705f0b99b3.s3tc.ctex"
+path.etc2="res://.godot/imported/maison_a_brown_planks_03_diff.jpg-5cfcdbef2df69b14d15460705f0b99b3.etc2.ctex"
 metadata={
-"vram_texture": false
-}
-generator_parameters={
-"md5": "af64ab27593b8e6511595c3092ae2f1f"
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/decor/maison_a_brown_planks_03_diff.jpg"
-dest_files=["res://.godot/imported/maison_a_brown_planks_03_diff.jpg-5cfcdbef2df69b14d15460705f0b99b3.ctex"]
+dest_files=["res://.godot/imported/maison_a_brown_planks_03_diff.jpg-5cfcdbef2df69b14d15460705f0b99b3.s3tc.ctex", "res://.godot/imported/maison_a_brown_planks_03_diff.jpg-5cfcdbef2df69b14d15460705f0b99b3.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
-roughness/mode=0
+roughness/mode=1
 roughness/src_normal=""
 process/channel_remap/red=0
 process/channel_remap/green=1
@@ -40,4 +39,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

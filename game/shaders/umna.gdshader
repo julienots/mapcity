@@ -29,8 +29,8 @@ void fragment(){
 	em+=couleur*f*.35*energie;
 	// symbiote : huile noire vivante
 	float s=smoothstep(0.0,.18,symbiote*1.35-b.r*.9-.12*texture(bruit,UV*5.0).b); float bord=s*(1.0-s)*4.0;
-	float ve=smoothstep(.07,.0,abs(texture(bruit,UV*3.0+vec2(TIME*.02,TIME*.03)).r-.5));
-	al=mix(al,vec3(.004,.004,.006),s); ro=mix(ro,.10+.18*b.b,s); em=mix(em,couleur*(ve*.75*energie+f*.55),s*.93)+couleur*bord*1.5;
+	float nv=textureLod(bruit,UV*2.6+vec2(TIME*.02,TIME*.03),clamp(log2(length(VERTEX)*.35),0.0,2.0)).r; float ve=smoothstep(.034,.0,abs(nv-.5))*mix(1.0,.5,smoothstep(4.0,16.0,length(VERTEX)));
+	al=mix(al,vec3(.004,.004,.006),s); ro=mix(ro,.10+.18*b.b,s); em=mix(em,couleur*(ve*.75*energie+f*.55),s*.93)+couleur*bord*.9;
 	NORMAL_MAP_DEPTH=mix(1.15,.5,s);
 	ALBEDO=al; ROUGHNESS=ro; METALLIC=mix(.10,.45,s); SPECULAR=.36; AO=m.b; AO_LIGHT_AFFECT=.4;
 	EMISSION=em+vec3(1.0,.6,.5)*touche*(.2+f);

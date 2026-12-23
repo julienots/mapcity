@@ -36,7 +36,7 @@ def imports():
         if e in('png','jpg') and '/ui/' not in p and '/studio/' not in p:
             if b.startswith('sol_'): s='[remap]\n\nimporter="2d_array_texture"\ntype="CompressedTexture2DArray"\n\n[deps]\n\n[params]\n\ncompress/mode=2\ncompress/high_quality=false\ncompress/lossy_quality=0.7\ncompress/hdr_compression=1\ncompress/channel_pack=1\nmipmaps/generate=true\nmipmaps/limit=-1\nslices/horizontal=1\nslices/vertical=8\n'
             else:
-                nm=1 if ('_n.' in b or 'nor' in b.lower()) and not b.startswith('bruit') else 2; raw=b in('relief.png','biomes.png','ao.png','carte.png')
+                nm=1 if ('_n.' in b or 'nor' in b.lower()) and not b.startswith('bruit') else 2; raw=b in('bruit.png','relief.png','biomes.png','ao.png','carte.png')
                 s=f'[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[deps]\n\n[params]\n\ncompress/mode={0 if raw else 2}\ncompress/high_quality=false\ncompress/normal_map={nm}\ncompress/channel_pack=0\nmipmaps/generate={"true" if b!="carte.png" else "false"}\nmipmaps/limit=-1\nroughness/mode=1\nprocess/fix_alpha_border=true\nprocess/size_limit=0\ndetect_3d/compress_to=0\n'
             if 'compress/mode=2' in old and 'valid=false' not in old and 'detect_3d/compress_to=0' in old: continue
             if b.startswith('sol_') and '2d_array_texture' in old: continue

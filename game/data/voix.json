@@ -397,7 +397,7 @@
 },
 "c04": {
 "qui": "umna",
-"texte": "Le vide a faim."
+"texte": "Le vide a toujours faim."
 },
 "c05": {
 "qui": "umna",
@@ -453,7 +453,7 @@
 },
 "c18": {
 "qui": "vhorr",
-"texte": "Mangeons."
+"texte": "Nous mangeons."
 },
 "r01": {
 "qui": "umna",

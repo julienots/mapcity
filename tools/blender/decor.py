@@ -187,6 +187,17 @@ def lame():
     reset(); random.seed(3); m=flat('Obsidienne',(.012,.01,.014),.12); e=flat('Lueur',(1,.07,.02),.4,0,(1,.06,.02)); ob=[poly(*blade((0,0,-.15),(0,0,1),1.75,.115,.026,(1,0,0),curve=-.09),m),poly(*blade((.012,0,.05),(0,0,1),1.35,.012,.031,(1,0,0),curve=-.085),e)]
     for k in range(5): z=.10+.22*k; ob.append(poly(*crystal((-.07-.01*k,0,z),(-.7,0,1),.26-.03*k,.035,4),m))
     o=join(ob,'lame'); boxuv(o); exp([o],'lame')
+def trone():
+    """Trône de Juge : monolithe de roche noire, dossier en lames, couronne d'or."""
+    reset(); random.seed(8); d=tmat('Roche',T+'ph/dark_rock_02_diff.jpg',T+'ph/dark_rock_02_nor_gl.jpg',.5); g=flat('Or',(.62,.42,.18),.32,1.0); e=flat('Lueur',(1,.7,.3),.4,0,(1,.66,.28)); ob=[]
+    for k,(r,z0,z1) in enumerate(((4.6,-1.5,.7),(3.9,.7,1.5),(3.2,1.5,2.4))): ob.append(poly(*tube((0,.3,z0),(0,.3,z1),r,r-.18,10),d)); ob.append(poly(*torus((0,.3,z1-.03),r-.22,.07,(0,0,1),40,6),g,'g',True))
+    ob.append(box((0,.2,3.3),(3.0,2.6,1.9),d,'s',.12))
+    for x in(-1,1): ob.append(box((x*1.75,.1,3.9),(.65,2.9,3.1),d,'a',.12)); ob.append(poly(*crystal((x*1.75,-1.35,5.5),(0,-.5,1),.9,.24,5),g))
+    for k in range(-4,5): a=abs(k); ob.append(poly(*blade((k*.44,1.55+.04*a,2.2),(k*.055,.10,1),11.5-a*1.25-(a%2)*.9,.34,.16,(1,0,0)),d)); ob.append(poly(*blade((k*.44,1.36+.04*a,4.8),(k*.055,.10,1),5.6-a*.7,.045,.05,(1,0,0)),e if a%2==0 else g))
+    ob.append(poly(*torus((0,1.75,8.9),2.9,.13,(0,1,-.1),64,8),g,'h',True)); ob.append(poly(*torus((0,1.75,8.9),3.35,.05,(0,1,-.1),64,6),g,'h',True))
+    for i in range(18): a=i*math.pi/9; ob.append(poly(*blade((math.cos(a)*3.3,1.75,8.9+math.sin(a)*3.3),(math.cos(a),0,math.sin(a)),1.5 if i%3==0 else .7,.09,.04,(0,1,0)),g))
+    for o in ob: boxuv(o,3)
+    exp([join(ob,'trone')],'trone')
 if __name__=='__main__':
     a=sys.argv[sys.argv.index('--')+1:]
     for f in a or ['models','houses','chapel','seal','heart','prison']:

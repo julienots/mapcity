@@ -5,7 +5,7 @@ const J:={
 "iskara":{"nom":"Iskara, la Balance","pv":3300,"ech":1.9,"vit":7.5,"deg":17,"dist":15.0,"ess":700,"flotte":true,"seuils":[.66,.33],"mots":["c11"],"actes":[["volee","piliers","lames","onde_sol"],["volee3","piliers","rayon","lames","renfort"],["volee3","croix","rayon","piliers","lames","onde_sol3"]]},
 "vespre":{"nom":"Vespre, l'Aiguille","pv":2900,"ech":1.7,"vit":13.0,"deg":15,"dist":9.0,"ess":700,"flotte":false,"seuils":[.66,.33],"mots":["c13"],"actes":[["dash3","aiguilles","combo"],["dash3","aiguilles","cage","combo3","clones"],["dash5","cage","aiguilles3","combo3","clones"]]},
 "othmar":{"nom":"Othmar, le Poids","pv":4300,"ech":3.1,"vit":4.4,"deg":25,"dist":9.0,"ess":900,"flotte":false,"seuils":[.66,.33],"mots":["c12"],"actes":[["ecrase","rocs","onde_sol"],["ecrase","rocs","gravite","onde_sol3","combo"],["ecrase3","pluie","gravite","rocs","onde_sol3"]]},
-"tanhel":{"nom":"Tanhel, Premier Juge","pv":6800,"ech":2.5,"vit":9.0,"deg":22,"dist":18.0,"ess":2500,"flotte":true,"seuils":[.75,.5,.25],"mots":["c14"],"actes":[["volee","piliers","rayon"],["croix","volee3","lames","gravite","onde_sol"],["pluie","rayon","renfort","piliers","volee3","dash3"],["croix","pluie","rayon2","volee3","gravite","onde_sol3","lames"]]}}
+"tanhel":{"nom":"Tanhel, Premier Juge","pv":6800,"ech":2.5,"vit":9.0,"deg":18,"dist":18.0,"ess":2500,"flotte":true,"seuils":[.75,.5,.25],"mots":["c14"],"actes":[["volee","piliers","rayon"],["croix","volee3","lames","gravite","onde_sol"],["pluie","rayon","renfort","piliers","volee3","dash3"],["croix","pluie","rayon2","volee3","gravite","onde_sol3","lames"]]}}
 var B:Dictionary; var qui:=""; var seuils:Array=[]; var phase:=0; var occupe:=false; var attente:=1.6; var invul_:=false; var sonne:=0.0; var choc:=0.0; var ordre:Array=[]; var centre_arene:=Vector3.ZERO; var rayon_arene:=30.0; var haut:=0.0; var haut_v:=0.0; var actif_:=false; var col:MeshInstance3D; var renforts:Array=[]; var jeton_:=0; var aura:OmniLight3D; var vit_dash:=Vector3.ZERO; var tr:Trainee; var tr_on:=0.0
 signal phase_change(n:int)
 signal vaincu
@@ -14,7 +14,7 @@ static func naitre(q:String)->Juge:
 func _ready()->void:
 	super(); perso.jouer("Juge_Flotte" if B.flotte else "Idle"); aura=OmniLight3D.new(); aura.light_color=Fx.OR; aura.omni_range=6*B.ech; aura.light_energy=1.6; aura.position.y=1.6*B.ech; add_child(aura); tr=Trainee.new(); tr.top_level=true; add_child(tr)
 func calmer()->void:
-	jeton_+=1; pv=pv_max; phase=0; occupe=false; attente=2.0; menace=0; frappes.clear(); invul_=false; haut_v=0; _rayon_off(); global_position=origine; choc=0; sonne=0
+	jeton_+=1; pv=pv_max*(seuils[phase-1] if phase>0 else 1.0); occupe=false; attente=2.0; menace=0; frappes.clear(); invul_=false; haut_v=0; _rayon_off(); global_position=origine; choc=0; sonne=0
 	for r in renforts: if is_instance_valid(r) and r.vivant: r.queue_free()
 	renforts.clear(); _repos()
 func reveiller()->void: actif_=true; alerte=true; attente=1.0

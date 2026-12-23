@@ -7,3 +7,4 @@ game/android/
 __pycache__/
 *.pyc
 *.log
+sortie/

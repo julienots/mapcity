@@ -17,10 +17,12 @@ func construire()->void:
 			var ph:=k*TAU/7+r.randf(); var P:=PackedVector3Array(); var Q:=PackedFloat32Array(); var N:=int(L/5)
 			for j in N+1: var t:=float(j)/N; var rr:=(7.0+6.5*sin(PI*t)**.6)*(1+.25*sin(t*9+k*2)); var an:=ph+t*2.6*(1 if k%2==0 else -1); P.append(a.lerp(b,t)+(u*cos(an)+w*sin(an))*rr+Vector3(sin(t*13+k),cos(t*11+k*3),sin(t*7))*1.1); Q.append((.22+.34*absf(t-.5)*2)*(1.0 if k%3 else 1.7)*(1+.18*sin(t*40+k)))
 			_tube(st,P,Q,8)
-			for m in 3: var j:=r.randi_range(3,N-3); _branche(st,r,P[j],(P[j]-a.lerp(b,float(j)/N)).normalized()+d*r.randf_range(-.6,.6),r.randf_range(14,46),Q[j]*.7,2)
+			for m in 3: var j:=r.randi_range(3,N-3) if i<pts.size()-2 else r.randi_range(3,N/3); _branche(st,r,P[j],(P[j]-a.lerp(b,float(j)/N)).normalized()+d*r.randf_range(-.6,.6),r.randf_range(14,46),Q[j]*.7,2)
 	for i in 5: # corps cellulaires : dendrites rayonnantes
 		var c:=Vector3(S[i][0],S[i][1],S[i][2]); for k in 14: var v:=Vector3(r.randfn(),r.randfn(),r.randfn()).normalized(); _branche(st,r,c+v*2.9,v,r.randf_range(12,34),.42,2)
-	for k in 90: var v:=Vector3(r.randfn(),r.randfn(),r.randfn()).normalized(); var p:=Vector3(0,56,-120)+v*Vector3(128,108,138); _branche(st,r,p,-v+Vector3(r.randfn(),r.randfn(),r.randfn())*.35,r.randf_range(30,80),r.randf_range(.6,1.9),2)
+	for k in 90:
+		var v:=Vector3(r.randfn(),r.randfn(),r.randfn()).normalized(); var p:=Vector3(0,56,-120)+v*Vector3(128,108,138);
+		if p.distance_to(YEUX)>78: _branche(st,r,p,-v+Vector3(r.randfn(),r.randfn(),r.randfn())*.35,r.randf_range(30,80),r.randf_range(.6,1.9),2)
 	var mi:=MeshInstance3D.new(); mi.mesh=st.commit(); mi.material_override=mat; mi.cast_shadow=0; add_child(mi); await get_tree().process_frame
 	var vo:=MeshInstance3D.new(); var sp:=SphereMesh.new(); sp.radius=1; sp.height=2; sp.radial_segments=64; sp.rings=40; vo.mesh=sp; vo.scale=Vector3(150,128,160); vo.position=Vector3(0,56,-120); vo.material_override=mat_v; vo.cast_shadow=0; add_child(vo)
 	var mc:=Fx._sm("synapse"); for i in 5: var m:=MeshInstance3D.new(); var s:=SphereMesh.new(); s.radius=3.4; s.height=6.8; m.mesh=s; m.material_override=mc; m.cast_shadow=0; add_child(m); m.position=Vector3(S[i][0],S[i][1],S[i][2]); m.set_instance_shader_parameter("vie",0.0); noeuds.append(m)

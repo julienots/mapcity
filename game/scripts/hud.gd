@@ -146,6 +146,7 @@ func lignes(s:String,ta:int,l:float,f:Font=TEXTE)->PackedStringArray:
 	if c!="": o.append(c)
 	return o
 func barre(p:Vector2,l:float,h:float,v:float,c:Color,rest:=-1.0)->void: # barre biseautée fendue
+	if not p.is_finite() or l<h*2.4: return
 	var b:=h*.8; var f:=func(a:float,e:float,m:float)->PackedVector2Array: return PackedVector2Array([p+Vector2(a*l+m,m),p+Vector2(e*l-m,m),p+Vector2(e*l-b*.7-m,h-m),p+Vector2(a*l+(b*.35 if a==0 else -b*.7)+m,h-m)])
 	z.draw_colored_polygon(f.call(0,1,-2.0),Color(.03,.02,.03,.78)); if rest>v+.004 and rest*l>h*1.6: z.draw_colored_polygon(f.call(0,rest,0),Color(1,.9,.8,.45))
 	if v*l>h*1.6: z.draw_colored_polygon(f.call(0,v,0),c); z.draw_line(p+Vector2(3,2.5),p+Vector2(v*l-3,2.5),Color(1,1,1,.32),2)

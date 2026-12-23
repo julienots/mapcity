@@ -2,7 +2,7 @@
 import sys,os,math,random; sys.path.insert(0,'/home/user/umna/tools/blender')
 import umna; from umna import *
 A=sys.argv[sys.argv.index('--')+1:]; PLAN=A[0]; TEST='--test' in A; FPS=12; ASS='/home/user/umna/game/assets/'; SORTIE='/opt/src/film/'
-DUR=dict(vide=7.6,proces=9.0,iskara=1.9,othmar=2.1,vespre=3.0,tanhel=5.2,coeur=6.8,prison=7.6,pensee=9.0)[PLAN]; NF=int(DUR*FPS)
+DUR=dict(vide=7.6,proces=9.0,iskara=1.9,othmar=2.1,vespre=3.0,tanhel=5.2,coeur=6.8,prison=7.6,pensee=9.0,icone=.1)[PLAN]; NF=int(DUR*FPS)
 src=open('/home/user/umna/tools/blender/anims.py').read().split('\n'); POSEUR='\n'.join(src[4:41])
 class Marionnette:
     def __init__(s,arm):
@@ -100,7 +100,9 @@ def trou(c,R,vers): # trou noir : sphère d'encre, disque d'accrétion, anneau d
     disque('Disque',R*1.35,R*4.6,Quaternion((1,0,0),math.radians(9))@Quaternion((0,1,0),math.radians(-7)),13,9,0.4); q=(Vector(vers)-Vector(c)).to_track_quat('Z','Y'); disque('Arc',R*1.04,R*1.75,q,8,3,2.2)
 def rendu():
     s=sc; s.render.engine='CYCLES'; s.cycles.device='CPU'; s.cycles.samples=14 if TEST else 14; s.cycles.use_adaptive_sampling=True; s.cycles.adaptive_threshold=.07; s.cycles.use_denoising=True; s.cycles.denoiser='OPENIMAGEDENOISE'; s.cycles.max_bounces=5; s.cycles.diffuse_bounces=2; s.cycles.glossy_bounces=3; s.cycles.caustics_reflective=False; s.cycles.caustics_refractive=False; s.cycles.sample_clamp_indirect=4; s.render.use_persistent_data=True
-    s.render.resolution_x,s.render.resolution_y=(640,268) if TEST else (1120,468); s.view_settings.view_transform='AgX'; s.view_settings.look='AgX - Base Contrast'; s.render.fps=FPS; s.frame_start=0; s.frame_end=NF-1; s.render.image_settings.file_format='PNG'
+    s.render.resolution_x,s.render.resolution_y=(640,268) if TEST else (1120,468); s.view_settings.view_transform='AgX'; s.view_settings.look='AgX - Base Contrast'; s.render.fps=FPS; s.frame_start=0; s.frame_end=NF-1; s.frame_step=int(os.environ.get('PAS','1')); s.render.image_settings.file_format='PNG'
+    
+    if PLAN=='icone': s.render.resolution_x=s.render.resolution_y=864; s.cycles.samples=30
     d=SORTIE+PLAN+('_t/' if TEST else '/'); os.makedirs(d,exist_ok=True); s.render.use_overwrite=False
     if TEST:
         for u in (.08,.5,.95): s.frame_set(int(u*(NF-1))); s.render.filepath=d+f'{int(u*100):03d}'; s.render.use_overwrite=True; bpy.ops.render.render(write_still=True)
@@ -112,6 +114,10 @@ if PLAN=='vide':
     etoiles((.30,.012,.012),(.012,.016,.045),.9,.7); anime(yx,(0,0),(4.2,0),(4.7,26),(5.1,14),(7.6,17)); [anime(e,(0,.4),(4.0,1.0),(4.9,14),(7.6,9)) for e in em]
     lum((2.2,2.4,3.2),(0,0,1.4),420,(1,.22,.12),1.2); lum((-2.6,1.6,2.0),(0,0,1.4),260,(.55,.68,1),1.0); lum((0,-3,.2),(0,0,1.5),16,(1,.5,.4),2); poussiere(260,2.2,emis('Br',(1,.25,.1),5)[0],(0,.3,1.4),(0,0,.10),.0035)
     cam([((.9,-5.2,.45),(0,0,1.15)),((.45,-2.2,1.34),(0,0,1.60)),((.10,-1.02,1.68),(0,-.02,1.745))],(38,56))
+elif PLAN=='icone':
+    arm,yx,em=heros(9,17); M=Marionnette(arm); M.cle(mm(FL,nk=(0,.02,1),hd=(.10,0,0)),0); etoiles((.22,.008,.006),(.05,.006,.006),.5,.0)
+    lum((1.6,1.6,2.6),(0,0,1.6),420,(1,.16,.07),1.0); lum((-1.9,1.2,2.2),(0,0,1.6),260,(1,.34,.16),.8); lum((-1.2,-2.0,2.4),(0,0,1.62),70,(.62,.75,1),1.2); lum((0,-1.6,.6),(0,0,1.6),26,(1,.25,.14),1.2)
+    cam([((.16,-1.9,1.56),(0,0,1.775)),((.16,-1.9,1.56),(0,0,1.775))],(112,112))
 elif PLAN in('proces','coeur'):
     arm,yx,em=heros(9,14); M=Marionnette(arm); or_,ob=emis('Or',(1,.42,.09),2.2); etoiles((.16,.05,.015),(.02,.025,.05),.7,.6)
     if PLAN=='proces':
