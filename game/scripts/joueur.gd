@@ -10,14 +10,15 @@ var arbre:AnimationTree; var bt:AnimationNodeBlendTree; var act_i:=0; var vit_lo
 var _frappes:Array=[]; var trainee:Trainee; var dash_t:=0.0; var dash_v:=Vector3.ZERO; var dash_cd:=0.0; var pas:=0.0; var _tilt:=Vector3.ZERO; var noeud_lumiere:OmniLight3D; var _en_ray:=false; var _tick:=0.0; var cible_v:Node3D; var _tir_cible:=0.0; var fige_mort:=0.0
 func _ready()->void:
 	collision_layer=2; collision_mask=1; motion_mode=MOTION_MODE_FLOATING; var cs:=CollisionShape3D.new(); var c:=CapsuleShape3D.new(); c.radius=.5; c.height=2.2; cs.shape=c; cs.position.y=1.15; add_child(cs)
-	add_child(vis); perso=Perso.creer("umna",1.22); vis.add_child(perso); _arbre()
+	add_child(vis); perso=Perso.creer("umna",1.22); vis.add_child(perso); for m in perso.maillages: m.layers=2
+	_arbre()
 	var at:=perso.attache("hand_r"); lame=(load("res://assets/decor/lame.glb") as PackedScene).instantiate(); at.add_child(lame); lame.rotation_degrees=Vector3(-90,0,0) ; lame.position=Vector3(0,.10,0); lame.visible=false
 	for m in lame.find_children("*","MeshInstance3D",true,false): m.cast_shadow=0; _mat_lame(m)
 	trainee=Trainee.new(); add_child(trainee); trainee.top_level=true
 	var cy:=CylinderMesh.new(); cy.top_radius=.10; cy.bottom_radius=.10; cy.height=1; cy.radial_segments=14; cy.rings=10; cy.cap_top=false; cy.cap_bottom=false; cy.material=Fx._sm("rayon")
 	for i in 2: var r:=MeshInstance3D.new(); r.mesh=cy; r.visible=false; r.top_level=true; r.cast_shadow=0; add_child(r); if i==0: ray=r 
 	else: ray2=r
-	noeud_lumiere=OmniLight3D.new(); noeud_lumiere.light_color=Color(1,.12,.05); noeud_lumiere.omni_range=7; noeud_lumiere.light_energy=.9; noeud_lumiere.position=Vector3(0,1.6,.3); vis.add_child(noeud_lumiere)
+	noeud_lumiere=OmniLight3D.new(); noeud_lumiere.light_color=Color(1,.12,.05); noeud_lumiere.omni_range=7; noeud_lumiere.light_energy=1.4; noeud_lumiere.light_cull_mask=1; noeud_lumiere.position=Vector3(0,1.2,0); vis.add_child(noeud_lumiere)
 	vie=Jeu.vie_max(); energie=Jeu.energie_max(); Jeu.joueur=self; apparence()
 func _mat_lame(m:MeshInstance3D)->void:
 	for i in m.mesh.get_surface_count():
@@ -78,7 +79,7 @@ func _physics_process(dt:float)->void:
 			var but:=dir*vmax*(1.0 if dir!=Vector3.ZERO else 0.0); var h:=Vector3(velocity.x,0,velocity.z).lerp(but,minf(1,dt*(11 if etat==SOL else 3.2))); velocity.x=h.x; velocity.z=h.z; velocity.y-=26*dt if velocity.y>-46 else 0.0
 			if etat==AIR and saut_tenu and not peut_voler and velocity.y<-3: velocity.y=lerpf(velocity.y,-3,dt*8)
 		VOL:
-			var vm:=lerpf(17.0,46.0,boost*boost)*(1.35 if fusion>0 else 1.0); var but:=dir*vm*force_; if saut_tenu: but.y+=12
+			var vm:=lerpf(17.0,46.0,boost*boost)*(1.25 if Jeu.d.juges.has("vespre") else 1.0)*(1.35 if fusion>0 else 1.0); var but:=dir*vm*force_; if saut_tenu: but.y+=12
 			if descente: but.y-=16
 			velocity=velocity.lerp(but,minf(1,dt*(2.6 if action<=0 else 5.0)))
 			if action>0: velocity*=pow(.2,dt)
@@ -118,7 +119,7 @@ func _visuel(dt:float,f:float)->void:
 		pas+=vh*dt; if pas>(1.05 if vh<4 else 2.0): pas=0; Son.ici("pas",global_position,-7 if vh<5 else -2,.92); if vh>8: Fx.etincelles(global_position,Fx.ROUGE,.25)
 	Son.boucle("vent",-60.0 if etat!=VOL else -30+clampf(velocity.length()*.55,0,22),.8+velocity.length()*.008)
 	lame_e=move_toward(lame_e,1.0 if (_lame_t>0) else 0.0,dt*(9 if _lame_t>0 else 3.5)); _lame_t-=dt; lame.visible=lame_e>.02; lame.scale=Vector3(1,1,lame_e)*1.0+Vector3(0,0,.001)
-	trainee.avancer(lame.global_transform*Vector3(0,1.5,0) if false else lame.global_position+(-lame.global_basis.y if false else lame.global_basis.y)*1.6*lame_e,lame.global_position+lame.global_basis.y*.35*lame_e,_tr>0 or boost>.6,dt); _tr-=dt
+	trainee.avancer(lame.to_global(Vector3(0,0,1.6)),lame.to_global(Vector3(0,0,.35)),_tr>0 or boost>.6,dt); _tr-=dt
 	touche_v=maxf(0,touche_v-dt*4); perso.p_umna("touche",touche_v)
 	if perso._yx: perso.regard(5.0+(22.0 if _en_ray else 0.0))
 var _lame_t:=0.0; var _tr:=0.0; var touche_v:=0.0
@@ -135,7 +136,7 @@ func decoller()->void: etat=VOL; velocity.y=maxf(velocity.y,9); Fx.onde(global_p
 func esquiver()->void:
 	if not vivant or not actif or dash_cd>0 or bloque>.2: return
 	var d:=direction(); if d==Vector3.ZERO: d=-avant() if etat!=VOL else avant()
-	d=d.normalized(); dash_cd=.55; dash_t=.17; invul=.42; action=0; _frappes.clear(); _en_ray=false; dash_v=d*(52.0 if etat!=VOL else 74.0); if etat!=VOL: dash_v.y=0
+	d=d.normalized(); dash_cd=.55 if not Jeu.d.juges.has("vespre") else .36; dash_t=.17; invul=.42; action=0; _frappes.clear(); _en_ray=false; dash_v=d*(52.0 if etat!=VOL else 74.0); if etat!=VOL: dash_v.y=0
 	Fx.etincelles(centre(),Fx.ROUGE,1.1,-d); Fx.boule(centre(),1.1,Fx.ROUGE,.3); perso.visible=false; Son.joue("esquive",-2); anim("Vol_Avant" if etat==VOL else "Slide_Start",2.0); Jeu.vibrer(15); orienter(d,1,99)
 	# esquive parfaite : le monde ralentit
 	for e in Jeu.etres:

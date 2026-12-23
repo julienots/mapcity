@@ -1,0 +1,36 @@
+shader_type spatial;
+render_mode diffuse_burley, specular_schlick_ggx, cull_back;
+#include "commun.gdshaderinc"
+uniform sampler2DArray ta : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2DArray tn : filter_linear_mipmap, repeat_enable;
+uniform sampler2D biomes : filter_linear, repeat_disable; uniform sampler2D relief : filter_linear, repeat_disable; uniform sampler2D ao : filter_linear, repeat_disable; uniform sampler2D bruit : filter_linear_mipmap, repeat_enable;
+uniform vec3 cite = vec3(470.0,90.0,250.0);
+uniform float ruine = 0.0; // la Terre qui casse
+instance uniform float pas = 2.0; instance uniform float demi = 64.0;
+varying highp vec3 wp; varying float dv;
+void vertex(){
+	vec2 l=VERTEX.xz*pas; vec2 al=abs(l); float k=smoothstep(.72,.96,max(al.x,al.y)/demi); vec2 g=l/pas; l-=(fract(g*.5)*2.0)*pas*k;
+	highp vec2 w=l+MODEL_MATRIX[3].xz; float h=haut(w); wp=vec3(w.x,h,w.y); VERTEX=vec3(l.x,h,l.y); NORMAL=vec3(0.0,1.0,0.0); dv=distance(CAMERA_POSITION_WORLD,wp);
+}
+void fragment(){
+	vec2 uv=(wp.xz+1024.0)/2048.0+.5/1025.0; vec4 b=texture(biomes,uv); vec4 r=texture(relief,uv); vec3 n=vec3(r.r*2.0-1.0,0.0,r.g*2.0-1.0); n.y=sqrt(max(.04,1.0-n.x*n.x-n.z*n.z)); float pente=1.0-n.y; vec4 br=texture(bruit,wp.xz*.011); vec4 br2=texture(bruit,wp.xz*.0023);
+	float g=br.r*.6+br.b*.4;
+	float w[8]; w[2]=smoothstep(.16,.34,pente+(g-.5)*.16)*2.2; w[7]=smoothstep(3.2,1.4,wp.y+g*1.2)*1.8; w[4]=smoothstep(.35,.65,r.b+(g-.5)*.5)*1.9*(1.0-smoothstep(.34,.5,pente)); w[5]=b.b*1.5; w[6]=b.a*4.0; w[3]=b.g*1.15; w[1]=b.r*1.05*smoothstep(.30,.62,g+b.r*.25); w[0]=.62+.25*g;
+	// deux couches dominantes + la troisième pour un fondu continu
+	int i1=0; int i2=0; float a1=-1.0; float a2=-1.0; float a3=0.0; for(int i=0;i<8;i++){ if(w[i]>a1){ a3=a2; a2=a1; i2=i1; a1=w[i]; i1=i; } else if(w[i]>a2){ a3=a2; a2=w[i]; i2=i; } else if(w[i]>a3) a3=w[i]; }
+	a3=max(a3,0.0); float m=clamp((a2-a3)/max(a1+a2-2.0*a3,.001),0.0,.5);
+	vec2 t=wp.xz*.24; if(i1==2){ vec3 an=abs(n); t=(an.x>an.z?wp.zy:wp.xy)*.13; if(n.y>.80) t=wp.xz*.13; } vec2 t2=wp.xz*.24; if(i2==2) t2=(abs(n.x)>abs(n.z)?wp.zy:wp.xy)*.13;
+	vec4 c1=texture(ta,vec3(t,float(i1))); vec4 n1=texture(tn,vec3(t,float(i1))); vec4 c=c1; vec4 nn=n1;
+	if(m>.02){ vec4 c2=texture(ta,vec3(t2,float(i2))); vec4 n2=texture(tn,vec3(t2,float(i2))); float k=smoothstep(-.14,.14,(m-.5)*.9+(c2.a-c1.a)*.55+.20*step(.42,m)); k*=smoothstep(.02,.10,m); c=mix(c1,c2,k); nn=mix(n1,n2,k); }
+	float loin=smoothstep(24.0,140.0,dv); vec3 cl=texture(ta,vec3(wp.xz*.031,float(i1))).rgb; vec3 col=mix(c.rgb,cl,loin*.65)*(.72+.62*br2.r)*(.86+.28*br.r);
+	float ro=clamp(nn.b,.45,1.0); vec2 d=(nn.rg*2.0-1.0)*(1.0-loin*.75)*1.15;
+	if(w[0]>a1-.4 || i1==1){ col*=mix(vec3(1.0),vec3(.76,.98,.58),(1.0-b.g)*.8); }
+	// rues de la cité
+	if(b.a>.5){ vec2 q=mod(wp.xz-cite.xy+28.0,56.0)-28.0; vec2 aq=abs(q); float e=max(aq.x,aq.y); float tro=smoothstep(22.7,22.5,e); float bord=smoothstep(.22,.12,abs(e-22.75)); vec3 pav=vec3(.40,.385,.37)*(.75+.5*br.b); vec2 dl=abs(fract(wp.xz*.5)-.5); pav*=.80+.20*smoothstep(.0,.025,min(dl.x,dl.y)); col=mix(col*.85,pav*(.7+c.a*.5),tro); col=mix(col,vec3(.52,.50,.47),bord*.8);
+		float lim=min(28.0-aq.x,28.0-aq.y); float ax=aq.x>aq.y?wp.z:wp.x; float li=smoothstep(.13,.07,lim)*step(.5,fract(ax*.18))*(1.0-tro)*step(e,29.0)*step(min(aq.x,aq.y),20.0); col=mix(col,vec3(.62,.60,.55),li*.75*(.5+br.b)); float pp=step(22.9,e)*step(abs(min(aq.x,aq.y)-20.6),1.5)*step(.5,fract((aq.x>aq.y?wp.x:wp.z)*.75)); col=mix(col,vec3(.60,.58,.54),pp*.55); ro=mix(ro*.85,.8,tro); d*=mix(1.0,.35,tro); }
+	float br_=r.a*(1.0-smoothstep(.0,.9,abs(g-.5)*.2)); col=mix(col,vec3(.028,.022,.022)*(1.0+c.a),clamp(br_*1.15,0.0,.93));
+	col=mix(col,vec3(.10,.085,.06),smoothstep(1.2,.1,wp.y)*.55);
+	vec3 N=normalize(vec3(n.x+d.x*n.y,n.y,n.z-d.y*n.y)); NORMAL=normalize((VIEW_MATRIX*vec4(N,0.0)).xyz);
+	float A=texture(ao,uv).r; ALBEDO=col; ROUGHNESS=ro; SPECULAR=.28; AO=A*mix(.75,1.0,nn.a); AO_LIGHT_AFFECT=.45;
+	if(ruine>0.0){ vec4 q=texture(bruit,wp.xz*.004); float cr=smoothstep(.16*ruine,.0,q.g+texture(bruit,wp.xz*.02).b*.08); EMISSION=vec3(1.0,.13,.03)*cr*ruine*6.0; ALBEDO=mix(col,vec3(.02),clamp(ruine*(.5+cr),0.0,.9)); }
+}

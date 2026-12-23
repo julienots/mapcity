@@ -32,7 +32,7 @@ void fragment(){
 	float ve=smoothstep(.07,.0,abs(texture(bruit,UV*3.0+vec2(TIME*.02,TIME*.03)).r-.5));
 	al=mix(al,vec3(.004,.004,.006),s); ro=mix(ro,.10+.18*b.b,s); em=mix(em,couleur*(ve*.75*energie+f*.55),s*.93)+couleur*bord*1.5;
 	NORMAL_MAP_DEPTH=mix(1.15,.5,s);
-	ALBEDO=al; ROUGHNESS=ro; METALLIC=mix(.10,.45,s); SPECULAR=.75; AO=m.b; AO_LIGHT_AFFECT=.4;
+	ALBEDO=al; ROUGHNESS=ro; METALLIC=mix(.10,.45,s); SPECULAR=.36; AO=m.b; AO_LIGHT_AFFECT=.4;
 	EMISSION=em+vec3(1.0,.6,.5)*touche*(.2+f);
 	if(apparition<.999){ float d=b.r*.8+b.b*.2-apparition; if(d>0.0) discard; EMISSION+=couleur*smoothstep(-.06,0.0,d)*8.0; }
 }

@@ -37,11 +37,11 @@ func bot(du):
 	while t<du and bl!="FIN":
 		await physics_frame; t+=dt; bt+=dt; var j=J.joueur; if not is_instance_valid(j) or not is_instance_valid(N): continue
 		if N.objectif!=pv: pv=N.objectif; print("  [%.0f] objectif: %s | niv %d ess %d vie %.0f"%[t,pv,J.d.niv,J.d.essence,j.vie])
+		if H.choix_actif: 
+			if bt>1.0: bt=0; H.choisi.emit(_choix())
+			continue
 		if J.en_cine: 
 			if bt>1.0 and H.passer and H.passer_cb.is_valid(): H.passer_cb.call(); bt=0
-			continue
-		if H.choix_actif: 
-			if bt>1.0: bt=0; H.choisi.emit(H.choix.size()-1 if "dernier" in OS.get_cmdline_user_args() else 0)
 			continue
 		if not j.vivant: if bv>0: bmorts+=1; bv=-1; print("  [%.0f] MORT à %s"%[t,j.global_position]) 
 		if not j.vivant: continue
@@ -77,8 +77,19 @@ func bot(du):
 				if j.peut_voler and fr%20==0: j.sauter(true)
 			else: saut_c=null; j.saut_tenu=false
 			if j.etat==2: j.descente=vh.length()<14 and v.y<-3
+			if "sceaux" in N and vh.length()<9:
+				for k in N.sceaux: if not N.sceaux[k].mort and N.sceaux[k].p.distance_to(j.global_position)<9: j.attaquer(); j.regard_tenu=J.rang("regard")>0
+			if fr%45==0: # coincé : contourner
+				if vh.length()>3 and j.global_position.distance_to(der2)<.6: cote=1.2; cs=-cs if randf()<.4 else cs
+				der2=j.global_position
+			if cote>0: cote-=dt; j.entree=Vector2(cs,-.25)
 			if fr%300==0:
 				if j.global_position.distance_to(der)<2: imm+=5; print("  [%.0f] immobile à %s but %s sol %.1f etat %d"%[t,j.global_position,r,N.sol(j.global_position),j.etat])
 				der=j.global_position
 	print("BOT fini t=%.0f morts=%d niv=%d ess=%d tues=%d objectif=%s"%[t,bmorts,J.d.niv,J.d.essence,J.d.tues,N.objectif if is_instance_valid(N) else ""])
-var saut_c=null
+var saut_c=null; var der2=Vector3.ZERO; var cote=0.0; var cs=1.0
+
+func _choix():
+	if H.choix.size()==4:
+		for e in J.etres: if is_instance_valid(e) and e.etat==7: return {"peur":0,"fier":1,"croyant":2}[e.get_meta("temp","peur")]
+	return 0

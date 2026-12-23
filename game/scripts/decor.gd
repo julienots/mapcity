@@ -22,7 +22,8 @@ static func maillage(n:String,dos:="res://assets/decor/")->ArrayMesh:
 		var x:=Transform3D(); var q:Node=m
 		while q!=s and q is Node3D: x=q.transform*x; q=q.get_parent()
 		for i in m.mesh.get_surface_count(): var st:=SurfaceTool.new(); st.append_from(m.mesh,i,x); st.set_material(m.mesh.surface_get_material(i)); st.commit(o)
-	s.free(); _mm[dos+n]=o; return o
+	s.free(); var im:=ImporterMesh.new(); for i in o.get_surface_count(): im.add_surface(Mesh.PRIMITIVE_TRIANGLES,o.surface_get_arrays(i),[],{},o.surface_get_material(i))
+	im.generate_lods(60,25,[]); o=im.get_mesh(); _mm[dos+n]=o; return o
 static func semis(par:Node,me:Mesh,tr:Array,ombre:=false,vmin:=0.0,vmax:=0.0,fondu:=0.0)->MultiMeshInstance3D:
 	var mm:=MultiMesh.new(); mm.transform_format=MultiMesh.TRANSFORM_3D; mm.mesh=me; mm.instance_count=tr.size(); for i in tr.size(): mm.set_instance_transform(i,tr[i])
 	var n:=MultiMeshInstance3D.new(); n.multimesh=mm; n.cast_shadow=1 if ombre else 0; n.visibility_range_begin=vmin; n.visibility_range_end=vmax; if fondu>0: n.visibility_range_end_margin=fondu; n.visibility_range_begin_margin=fondu if vmin>0 else 0.0

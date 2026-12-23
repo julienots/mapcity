@@ -189,7 +189,7 @@ def othmar():
         k=max(0,min(1,(c.z-.8)/.5)); r=1+.30*k*(1 if c.z<1.5 else max(0,1-(c.z-1.5)/.08)); y=.03+(c.y-.03)*(1+.38*k*(1 if c.z<1.5 else 0))
         if abs(c.x)>.22: d=1.38; return Vector((c.x*1.07,.066+(c.y-.066)*d,1.456+(c.z-1.456)*d))
         return Vector((c.x*r,y,c.z))
-    shape(b,arm,f); put(b,st); P=[mask(b,arm,g,.018,14)]; V=[]
+    shape(b,arm,f); put(b,st); glow=M('Lueur','glow',(1,.72,.35)); P=[mask(b,arm,g,.018,14)]; V=[]; P.append(add(arm,'Head',glow,*[blade((x*.012,-.128,1.668),(x,.42,-.10),.055,.0050,.004,(0,0,1)) for x in(-1,1)])); P.append(add(arm,'Head',g,*[blade((x*.022*k,-.100+.012*k,1.592+.006*k),(x*.10*k,-.18,-1),.17-.028*k,.013,.007) for k in range(4) for x in ((-1,1) if k else (1,))],*[blade((x*(.02+.03*k),-.085+.03*k,1.735+.006*(2-k)),(x*.28*k,.25,1),.10+.03*(2-k),.013,.007) for k in range(3) for x in(-1,1)]))
     def rock(p,r,bone):
         o=bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=r,location=p); o=bpy.context.object; bpy.ops.object.transform_apply(location=True)
         for v in o.data.vertices:
@@ -210,7 +210,7 @@ def tanhel():
     P+=plates(b,arm,g,('bassin',),.040,.012); P+=[pauldron(arm,g,s,.15,3,(0,0,.02)) for s in(-1,1)]
     P.append(lathe('Etole',arm,g,[(1.50,.12,.115,0,.0),(1.44,.20,.15,0,.0),(1.38,.215,.165,0,.0)],36,1,0,'spine_03',thick=.012))
     ha=[torus((0,.16,1.70),R,r,(0,1,0),72,6) for R,r in((.34,.012),(.40,.005),(.55,.008))]+[blade((math.sin(a)*.40,.16,1.70+math.cos(a)*.40),(math.sin(a),0,math.cos(a)),.16+.20*(i%3==0),.018,.006,(math.cos(a),0,-math.sin(a))) for i,a in enumerate([j*.2618 for j in range(24)])]
-    P.append(add(arm,'spine_03',g,*ha,smooth=False)); P.append(add(arm,'Head',glow,torus((.032,-.112,1.672),.010,.004,(0,1,0),12,6,.5),torus((-.032,-.112,1.672),.010,.004,(0,1,0),12,6,.5)))
+    P.append(add(arm,'spine_03',g,*ha,smooth=False)); P.append(add(arm,'Head',glow,*[blade((x*.016,-.118,1.664),(x,.30,.34),.036,.0042,.004,(0,0,1)) for x in(-1,1)],blade((0,-.121,1.690),(0,.25,1),.055,.0032,.004)))
     P.append(add(arm,'spine_03',g,*[blade((s*.10,.20,1.46-.05*k),(s*(1-.10*k),.35,.75-.45*k),1.05-.14*k,.055,.010,(0,0,1),curve=.12) for s in(-1,1) for k in range(4)])); return arm,[b]+P
 def sentinelle():
     arm,b,_=base(keep=()); d=M('Acier','iron',(.16,.145,.135),orn=.4); g=M('Or','gold',(.70,.46,.19)); u=M('Maille','iron',(.05,.048,.052),scale=3,muscle='T_Superhero_Male_Normal.png'); glow=M('Lueur','glow',(1,.75,.35)); cl=M('Toile','cloth',(.30,.26,.21)); deci(b,.42); P=plates(b,arm,d,('torse','avantbras','tibia','cuisse','bassin'),.020,.010); cutbody(b,lambda c:c.z<1.60); put(b,u)

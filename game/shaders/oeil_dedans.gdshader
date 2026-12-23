@@ -1,0 +1,4 @@
+shader_type spatial;
+render_mode unshaded, cull_disabled, blend_add, depth_draw_never, shadows_disabled, fog_disabled;
+uniform sampler2D bruit : repeat_enable, filter_linear_mipmap; uniform float ouvre = 0.0; uniform float fend = 0.0;
+void fragment(){ vec2 p=UV*2.0-1.0; float n=texture(bruit,UV*vec2(2.0,1.2)).r; float am=(1.0-p.x*p.x*1.12); float h=am*mix(.015,.62,ouvre)+(n-.5)*.05; float l=smoothstep(h+.05,h-.02,abs(p.y))*step(0.0,am); float ha=exp(-max(0.0,abs(p.y)-h)*mix(9.0,2.6,ouvre))*smoothstep(1.0,.4,abs(p.x))*smoothstep(1.0,.55,abs(p.y)); float c1=smoothstep(.035*fend,.0,abs(texture(bruit,UV*1.6+.1).r-.5)); float c2=smoothstep(.04*fend,.0,abs(texture(bruit,UV*3.4).b-.5)); float r=smoothstep(1.1,.2,length(p*vec2(1.0,1.1))); vec3 c=vec3(3.2,3.0,2.8)*l*(.35+ouvre*1.4)+vec3(1.0,.12,.05)*ha*(.35+ouvre)+vec3(1.6,.35,.16)*(c1+c2*.6)*min(fend,1.6)*r; ALBEDO=c; ALPHA=clamp(max(max(c.r,c.g),c.b),0.0,1.0); }

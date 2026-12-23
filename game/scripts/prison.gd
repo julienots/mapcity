@@ -11,7 +11,7 @@ func ressources()->Array:
 func construire()->void:
 	mus_calme="prison"; mus_combat="combat"; mus_boss="boss"; ciel_m=ciel("ciel_prison"); env.ambient_light_energy=.9; env.fog_enabled=true; env.fog_light_color=Color(.16,.045,.03); env.fog_density=.0016; env.fog_sky_affect=0.0; env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR; env.ambient_light_color=Color(.42,.30,.32)
 	soleil=DirectionalLight3D.new(); soleil.light_color=Color(1,.62,.40); soleil.light_energy=2.3; soleil.rotation_degrees=Vector3(-32,158,0); soleil.shadow_enabled=true; soleil.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL; soleil.directional_shadow_max_distance=48; soleil.shadow_opacity=.9; add_child(soleil)
-	var f:=DirectionalLight3D.new(); f.light_color=Color(1,.16,.08); f.light_energy=.8; f.rotation_degrees=Vector3(-12,-25,0); add_child(f)
+	var f:=DirectionalLight3D.new(); f.light_color=Color(1,.16,.08); f.light_energy=.55; f.rotation_degrees=Vector3(-12,-25,0); add_child(f)
 	for i in G.size():
 		var g=G[i]; var p:=Vector3(g[0],g[1],g[2]); Decor.pose(self,g[4],p,i*1.3); sols.append([p,g[3],true])
 		var n:=7 if g[3]>20 else 5
@@ -87,7 +87,7 @@ func reprise()->void:
 	super(); if korv and is_instance_valid(korv) and korv.vivant: korv.reveiller()
 func _cap(n:int)->void: etape=n; Jeu.d.etape=n; Jeu.sauver(); _objectif()
 func _arrivee(i:int)->void:
-	var c:=_p(i); reapparition=c+(_p(i-1)-c).normalized()*(G[i][3]*.6); reapparition.y=c.y; _cap(i); Jeu.hud.tuto=""
+	var c:=_p(i); reapparition=c+(_p(i-1)-c).normalized()*(G[i][3]*.6); reapparition.y=c.y; _cap(i); Jeu.hud.tuto=""; repere=Vector3.INF
 	match i:
 		1:
 			await _cine_gardes(); if not is_inside_tree(): return
@@ -124,7 +124,7 @@ func _eveil()->void:
 		if is_instance_valid(coque): coque.queue_free()
 	an.call(); for ch in chaines: var w=ch.create_tween(); w.tween_property(ch,"position:y",ch.position.y-60,2.6).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); w.tween_callback(ch.queue_free)
 	await c.plan(Vector3(2.4,.9,5.2),v+Vector3(0,.5,0),Vector3(3.6,1.4,8.5),v+Vector3(0,.8,0),2.9,52,58)
-	j.perso.jouer("Idle",.5); create_tween().tween_method(func(x): j.perso.p_umna("energie",x),3.0,.85,1.5); j.perso.regard(5); j.noeud_lumiere.light_energy=.9; c.dire("p01")
+	j.perso.jouer("Idle",.5); create_tween().tween_method(func(x): j.perso.p_umna("energie",x),3.0,.85,1.5); j.perso.regard(5); j.noeud_lumiere.light_energy=1.4; c.dire("p01")
 	await c.plan(Vector3(-1.1,1.5,2.9),v+Vector3(0,.4,0),Vector3(-1.6,2.1,3.4),v+Vector3(0,.6,0),5.6,42,42)
 	c.dire("p02"); await c.plan(Vector3(3,5,15),Vector3(0,20,-150),Vector3(3,7,12),Vector3(2,34,-282),5.4,55,30)
 	if is_instance_valid(lu): lu.queue_free()
