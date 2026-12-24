@@ -57,7 +57,7 @@ Commandes d'`essai` : `set:clé=json`, `niv:pensee|prison|monde|tribunal`, `w:se
 - `XDG_DATA_HOME=/tmp/xx` isole la sauvegarde. Pas plus de deux rendus logiciels à la fois sur 4 cœurs.
 
 ## Exporter
-**L'APK 1.0.0 a été remis au propriétaire : toute mise à jour doit utiliser la même clé**, qu'il a reçue à part. La lui demander. N'en créer une neuve que si elle est perdue (il faudra alors désinstaller le jeu, sauvegarde comprise).
+**L'APK (1.0.1, code 2) a été remis au propriétaire : toute mise à jour doit utiliser la même clé**, qu'il a reçue à part. La lui demander. N'en créer une neuve que si elle est perdue (il faudra alors désinstaller le jeu, sauvegarde comprise).
 ```
 mkdir -p ~/cles && (umask 077; openssl rand -hex 16 | tr -d '\n' > ~/cles/mdp)
 keytool -genkeypair -keystore ~/cles/umna.keystore -alias umna -keyalg RSA -keysize 2048 -validity 10000 -storepass "$(cat ~/cles/mdp)" -keypass "$(cat ~/cles/mdp)" -dname "CN=Super Essence Studio"

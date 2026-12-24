@@ -76,8 +76,9 @@ func _appui(i:int,p:Vector2)->void:
 		if not dispo(k): continue
 		var d:float=p.distance_to(boutons[k].p); if d<boutons[k].r+10 and d<bd: bd=d; best=k
 	if best!="": boutons[best]["id"]=i; doigts[i]=best; boutons[best]["a"]=1.0; _action(best,true); return
-	if p.x<W*.42 and joy_id==-1: joy_id=i; joy_c=Vector2(clampf(p.x,ga.position.x+84,W*.42),clampf(p.y,H*.35,ga.end.y-84)); joy_p=p; doigts[i]="joy"; _maj_joy()
+	if p.x<W*.42 and joy_id==-1: _prend_joy(i,p)
 	elif vue_id==-1: vue_id=i; doigts[i]="vue"
+func _prend_joy(i:int,p:Vector2)->void: joy_id=i; joy_c=Vector2(maxf(p.x,ga.position.x+RAYON),minf(p.y,ga.end.y-RAYON)); joy_p=p; doigts[i]="joy"; _maj_joy()
 func _leve(i:int)->void:
 	var k:String=doigts.get(i,""); doigts.erase(i)
 	if k=="joy": joy_id=-1; if is_instance_valid(Jeu.joueur) and "entree" in Jeu.joueur: Jeu.joueur.entree=Vector2.ZERO
@@ -85,12 +86,17 @@ func _leve(i:int)->void:
 	elif k!="": boutons[k]["id"]=-1; _action(k,false)
 func _glisse(i:int,p:Vector2,r:Vector2)->void:
 	if not _joue(): return
+	if not doigts.has(i): # doigt resté posé pendant une scène ou une pause : il reprend la main sans se relever
+		if p.x<W*.42 and joy_id==-1: _prend_joy(i,p)
+		elif vue_id==-1: vue_id=i; doigts[i]="vue"
 	var k:String=doigts.get(i,"")
 	if k=="joy": joy_p=p; _maj_joy()
 	elif k!="" : Jeu.niveau.camr.tourner(r*(1.0 if k=="vue" else .55))
-func _maj_joy()->void:
-	var v:=(joy_p-joy_c)/70.0
-	if v.length()>1: joy_c+=v.normalized()*(v.length()-1)*35.0; v=v.normalized()
+const RAYON:=54.0
+func _maj_joy()->void: # petite course du pouce, base qui suit le doigt : changer de sens répond aussitôt
+	var v:=(joy_p-joy_c)/RAYON; var l:=v.length()
+	if l>1: v/=l; joy_c=joy_p-v*RAYON; l=1
+	v=Vector2.ZERO if l<.10 else v/l*pow((l-.10)/.90,.7)
 	if is_instance_valid(Jeu.joueur) and "entree" in Jeu.joueur: Jeu.joueur.entree=v
 func _action(k:String,b:bool)->void:
 	var j=Jeu.joueur
@@ -182,7 +188,7 @@ func _jeu(a:float)->void:
 	_reperes(n,j); _barres_vie(n)
 	if n.boss and is_instance_valid(n.boss) and n.boss.vivant and n.boss.alerte: var b=n.boss; var p:=Vector2(W*.5-250,o.y+36); txt(p+Vector2(250,-10),b.nom,25,OR,HORIZONTAL_ALIGNMENT_CENTER,TITRE); barre(p,500,15,clampf(b.pv/b.pv_max,0,1),OR.darkened(.1)); for q in b.seuils: z.draw_line(p+Vector2(500*q,0),p+Vector2(500*q-5,15),Color.BLACK,3)
 	# boutons
-	if joy_id!=-1 or true: var c:=joy_c if joy_id!=-1 else Vector2(o.x+118,ga.end.y-118); var al:=.75 if joy_id!=-1 else .34; z.draw_texture_rect(galets[0],Rect2(c-Vector2(78,78),Vector2(156,156)),false,Color(1,1,1,al*.75)); var v:=(joy_p-c).limit_length(62) if joy_id!=-1 else Vector2.ZERO; z.draw_texture_rect(galets[2],Rect2(c+v-Vector2(36,36),Vector2(72,72)),false,Color(1.8,1.6,1.6,al+.2))
+	if joy_id!=-1 or true: var c:=joy_c if joy_id!=-1 else Vector2(o.x+118,ga.end.y-118); var al:=.75 if joy_id!=-1 else .34; z.draw_texture_rect(galets[0],Rect2(c-Vector2(78,78),Vector2(156,156)),false,Color(1,1,1,al*.75)); var v:=(joy_p-c).limit_length(54) if joy_id!=-1 else Vector2.ZERO; z.draw_texture_rect(galets[2],Rect2(c+v-Vector2(36,36),Vector2(72,72)),false,Color(1.8,1.6,1.6,al+.2))
 	for k in boutons: if dispo(k): _bouton(k,boutons[k],j)
 	if tuto_a>.01 and tuto!="": var ls:=lignes(tuto,24,600); var h:=ls.size()*30+22; var r:=Rect2(W*.5-330,H*.17,660,h); z.draw_colored_polygon(PackedVector2Array([r.position+Vector2(10,0),r.position+Vector2(r.size.x,4),r.end-Vector2(12,0),r.position+Vector2(0,h-3)]),Color(.03,.02,.03,.80*tuto_a)); fissure(r.position+Vector2(6,h),r.end-Vector2(8,-1),Color(ROUGE,tuto_a),2.2); for i in ls.size(): txt(Vector2(W*.5,r.position.y+33+i*30),ls[i],24,Color(BL,tuto_a),HORIZONTAL_ALIGNMENT_CENTER,TEXTE,0)
 	if petit[1]<petit[2]: var f:=smoothstep(0,.15,petit[1])*(1-smoothstep(petit[2]-.4,petit[2],petit[1])); txt(Vector2(W*.5,H*.30),petit[0],26,Color(BL,f),HORIZONTAL_ALIGNMENT_CENTER,GRAS)

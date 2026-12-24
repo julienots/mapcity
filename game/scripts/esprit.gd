@@ -17,7 +17,7 @@ func _physics_process(dt:float)->void:
 	var d:=camr.avant()*-entree.y+camr.droite()*entree.x if entree.length()>.08 and actif else Vector3.ZERO
 	if saut_tenu and actif: d.y+=.8
 	if descente and actif: d.y-=.8
-	d=d.limit_length(1); boost=move_toward(boost,1.0 if entree.length()>.93 else 0.0,dt*.5); var v:=d*(15+9*boost)+courant; if elan>0: v=(d if d.length()>.1 else camr.avant()).normalized()*52
+	d=d.limit_length(1); boost=move_toward(boost,1.0 if entree.length()>.85 else 0.0,dt*.5); var v:=d*(15+9*boost)+courant; if elan>0: v=(d if d.length()>.1 else camr.avant()).normalized()*52
 	velocity=velocity.lerp(v,1-exp(-dt*(4.5 if elan<=0 else 14)))+recul; recul=recul.lerp(Vector3.ZERO,minf(1,dt*8)); global_position+=velocity*dt; courant=Vector3.ZERO; camr.dist=6.5
 	var b:=1+.10*sin(tps*7)+.05*sin(tps*17); noyau.scale=Vector3.ONE*b*(1+.3*float(elan>0)); halo.scale=Vector3.ONE*(1+.12*sin(tps*3)+boost*.25); noeud_lumiere.light_energy=5.0+sin(tps*7)*.6+elan*8; gp.amount_ratio=.5+.5*boost; Son.boucle("vent",-26+boost*9,1.0+boost*.3)
 	hist.insert(0,global_position); if hist.size()>L: hist.resize(L)

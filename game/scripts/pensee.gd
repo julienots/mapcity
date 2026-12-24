@@ -53,7 +53,7 @@ func _branche(st:SurfaceTool,r:RandomNumberGenerator,p:Vector3,d:Vector3,L:float
 func _maj_lum()->void: for m in [mat,mat_v]: m.set_shader_parameter("lum",lum); m.set_shader_parameter("esprit",joueur.global_position if joueur else Vector3.ZERO)
 func demarrer()->void:
 	actif=true; joueur.actif=false; var c:=Cine.lancer(self); var p:=joueur.global_position; Jeu.hud.fond.color=Color(0,0,0,1); joueur.vis.scale=Vector3.ONE*.02; Son.musique("pensee",3); await c.attendre(1.0); Jeu.hud.voile(0,2.5); joueur.create_tween().tween_property(joueur.vis,"scale",Vector3.ONE,4.5).set_trans(Tween.TRANS_SINE); Son.joue("souvenir",-4,.7); c.dire("m01"); await c.plan(p+Vector3(2.4,.7,5.5),p,p+Vector3(.6,.4,3.6),p,6.6,40,46); c.dire("m02"); await c.plan(p+Vector3(.6,.4,3.6),p,p+Vector3(0,1.6,9),p+Vector3(0,2,-20),4.6,46,66)
-	joueur.vis.scale=Vector3.ONE; c.fin(); camr.lacet=0; camr.tangage=.08; joueur.actif=true; Jeu.hud.montre(true); _but(); Jeu.hud.tuto="Glisse le pouce gauche pour voler. Le regard se tourne à droite."; await get_tree().create_timer(9).timeout; if is_inside_tree() and etape==0: Jeu.hud.tuto=""
+	joueur.vis.scale=Vector3.ONE; c.fin(); camr.lacet=0; camr.tangage=.08; joueur.actif=true; Jeu.hud.montre(true); _but(); Jeu.hud.tuto="Glisse le pouce gauche pour voler et tourner. Le droit oriente le regard."; await get_tree().create_timer(9).timeout; if is_inside_tree() and etape==0: Jeu.hud.tuto=""
 func _but()->void:
 	if etape<5: objectif="Rallume les synapses (%d/5)."%etape; repere=Vector3(S[etape][0],S[etape][1],S[etape][2])
 	else: objectif="Monte derrière les yeux."; repere=YEUX
@@ -63,7 +63,7 @@ func _process(dt:float)->void:
 	if not actif: return
 	var p:=joueur.global_position
 	# la voûte repousse
-	var e:=(p-Vector3(0,56,-120))/Vector3(136,114,146); if e.length()>1: joueur.global_position=Vector3(0,56,-120)+e.normalized()*Vector3(136,114,146); joueur.velocity*=.5
+	var e:=(p-Vector3(0,56,-120))/Vector3(136,114,146); if e.length()>1: var no:=(e/Vector3(136,114,146)).normalized(); joueur.global_position=Vector3(0,56,-120)+e.normalized()*Vector3(136,114,146); joueur.velocity-=no*maxf(0,joueur.velocity.dot(no)) # on glisse le long, sans coller
 	if Jeu.en_cine or occupe or not joueur.vivant: return
 	for i in etincelles_.size():
 		var q=etincelles_[i]

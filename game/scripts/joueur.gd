@@ -70,18 +70,18 @@ func _physics_process(dt:float)->void:
 		if _frappes[i][0]<=0: var f=_frappes[i]; _frappes.remove_at(i); f[1].call()
 	var dir:=direction() if actif and vivant and bloque<=0 else Vector3.ZERO; var sol:float=Jeu.niveau.sol(global_position) if Jeu.niveau else 0.0; var force_:=clampf(entree.length(),0,1)
 	if tampon>0 and action<=0 and actif: tampon=0; attaquer()
-	boost=move_toward(boost,1.0 if (etat==VOL and force_>.93 and action<=0) else 0.0,dt*(.65 if etat==VOL else 3))
+	boost=move_toward(boost,1.0 if (etat==VOL and force_>.85 and action<=0) else 0.0,dt*(.65 if etat==VOL else 3))
 	if dash_t>0:
 		dash_t-=dt; velocity=dash_v; if dash_t<=0: velocity*=.35; perso.visible=true
 	else: match etat:
 		SOL,AIR:
-			var vmax:=(9.6 if force_>.9 else 5.2*force_+1.0) if action<=0 else 2.6
+			var vmax:=(9.6 if force_>.75 else 5.2*force_+1.0) if action<=0 else 2.6
 			var but:=dir*vmax*(1.0 if dir!=Vector3.ZERO else 0.0); var h:=Vector3(velocity.x,0,velocity.z).lerp(but,minf(1,dt*(11 if etat==SOL else 3.2))); velocity.x=h.x; velocity.z=h.z; velocity.y-=26*dt if velocity.y>-46 else 0.0
 			if etat==AIR and saut_tenu and not peut_voler and velocity.y<-3: velocity.y=lerpf(velocity.y,-3,dt*8)
 		VOL:
 			var vm:=lerpf(17.0,46.0,boost*boost)*(1.25 if Jeu.d.juges.has("vespre") else 1.0)*(1.35 if fusion>0 else 1.0); var but:=dir*vm*force_; if saut_tenu: but.y+=12
 			if descente: but.y-=16
-			velocity=velocity.lerp(but,minf(1,dt*(2.6 if action<=0 else 5.0)))
+			velocity=velocity.lerp(but,minf(1,dt*(4.2 if action<=0 else 5.0)))
 			if action>0: velocity*=pow(.2,dt)
 	if bloque>0 and etat!=VOL: velocity.x*=pow(.02,dt); velocity.z*=pow(.02,dt)
 	move_and_slide(); sol=Jeu.niveau.sol(global_position) if Jeu.niveau else 0.0
@@ -94,7 +94,7 @@ func _physics_process(dt:float)->void:
 		if global_position.y<sol+1.0 and velocity.y<=.1: global_position.y=lerpf(global_position.y,sol,minf(1,dt*24)); velocity.y=maxf(velocity.y,-2)
 		else: etat=AIR
 	if Jeu.niveau and Jeu.niveau.has_method("limites"): Jeu.niveau.limites(self)
-	if action<=0 or dash_t>0: orienter(velocity if etat!=VOL or boost>.1 else (dir if dir!=Vector3.ZERO else velocity*0),dt,12.0 if etat!=VOL else 6.0)
+	if action<=0 or dash_t>0: orienter(velocity if etat!=VOL or boost>.1 else (dir if dir!=Vector3.ZERO else velocity*0),dt,14.0 if etat!=VOL else 9.0)
 	_rayon(dt); _visuel(dt,force_)
 func _atterrir(ch:float)->void:
 	etat=SOL; stop_anim() if action<=0 else null
