@@ -78,7 +78,8 @@ func _synapse(i:int)->void:
 	var k:=Cine.lancer(self); _montrer(i,c); var d:=camr.avant_plat(); k.dire(["m04","m06","m07","m08","m09"][i]); var v:=souvenir_n.position; joueur.vis.visible=false; await k.plan(c-d*13+Vector3(0,4,0),c+Vector3(0,1,0),c-d*9+Vector3(0,5,0),v+Vector3(0,4,0),1.5,62,56); await k.plan(c+d*5+Vector3(0,3,0),v+Vector3(0,3.5,0),c+d*11+Vector3(0,3.5,0),v+Vector3(0,4,0),[4.0,4.6,4.8,6.4,4.4][i],54,46); joueur.vis.visible=true; joueur.global_position=c+d*7; k.fin()
 	if is_instance_valid(souvenir_n): var sn:=souvenir_n; sn.create_tween().tween_method(func(x): holo.set_shader_parameter("force",x),1.0,0.0,1.4).finished.connect(sn.queue_free)
 	occupe=false; joueur.invul=1.5; _but(); if etape<5: var w:=Vector3(S[etape][0],S[etape][1],S[etape][2])-joueur.global_position; camr.lacet=atan2(-w.x,-w.z); camr.tangage=atan2(w.y,Vector2(w.x,w.z).length())
-	if etape==1: _bulle("Bouton des flèches : élan. Il traverse le Silence sans te blesser.",8); await get_tree().create_timer(2.5).timeout; if is_inside_tree(): Son.dire("m05"); _surgir(3)
+	if etape==1:
+		_bulle("Bouton des flèches : élan. Il traverse le Silence sans te blesser.",8); await get_tree().create_timer(2.5).timeout; if is_inside_tree(): Son.dire("m05"); _surgir(3)
 	elif etape==2: _bulle("Le grand bouton : éclat de colère. Il disperse le Silence.",8); _surgir(4)
 	elif etape<5: _surgir(3+etape)
 	elif etape==5: var w:=YEUX-joueur.global_position; camr.lacet=atan2(-w.x,-w.z); camr.tangage=.5; Son.dire("m10",true); create_tween().tween_method(func(x): myeux.set_shader_parameter("ouvre",x),0.0,.10,3.0); _surgir(8)

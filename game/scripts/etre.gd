@@ -132,7 +132,8 @@ func penser(dt:float)->void:
 		if tps<=0: etat=E.CHASSE if alerte else E.REPOS
 		return
 	pens-=dt
-	if pens<=0: pens=randf_range(.25,.5); if camp!=2 or hostile: chercher()
+	if pens<=0:
+		pens=randf_range(.25,.5); if camp!=2 or hostile: chercher()
 	elif cible!=null and not _ennemi(cible): cible=null; pens=0
 	if camp==2 and not hostile: _vie_civile(dt); return
 	if cible==null:

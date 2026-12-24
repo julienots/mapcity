@@ -51,7 +51,8 @@ func centre()->Vector3: return global_position+Vector3(0,1.35,0)
 func avant()->Vector3: return -vis.global_basis.z
 func direction()->Vector3:
 	if entree.length()<.08: return Vector3.ZERO
-	if etat==VOL: return (camr.avant()*-entree.y+camr.droite()*entree.x)
+	if etat==VOL: # caméra à peu près à plat = vol à plat ; il faut vraiment lever ou baisser les yeux pour monter ou piquer
+		var t:=camr.tangage; var pv:=t-.12 if t>.12 else (t+.45 if t<-.45 else 0.0); return camr.avant_plat()*cos(pv)*-entree.y+Vector3.UP*sin(pv)*-entree.y+camr.droite()*entree.x
 	return (camr.avant_plat()*-entree.y+camr.droite()*entree.x)
 func orienter(v:Vector3,dt:float,k:=11.0)->void: if Vector2(v.x,v.z).length()>.05: vis.rotation.y=lerp_angle(vis.rotation.y,atan2(-v.x,-v.z),minf(1,dt*k))
 func _physics_process(dt:float)->void:
@@ -65,6 +66,8 @@ func _physics_process(dt:float)->void:
 	if fusion>0:
 		fusion-=dt; if fusion<=0: _fin_fusion()
 	action=maxf(0,action-dt); bloque=maxf(0,bloque-dt)
+	_tenu=_tenu+dt if saut_tenu else 0.0
+	if etat==AIR and peut_voler and _tenu>.28 and vivant and actif and bloque<=0: decoller() # garder le saut appuyé suffit
 	for i in range(_frappes.size()-1,-1,-1):
 		_frappes[i][0]-=dt
 		if _frappes[i][0]<=0: var f=_frappes[i]; _frappes.remove_at(i); f[1].call()
@@ -129,10 +132,10 @@ func sauter(p:bool)->void:
 	if not p or not vivant or not actif or bloque>0: return
 	if etat==SOL: velocity.y=12.5; etat=AIR; anim("Jump_Start",2.2); Son.joue("saut",-6); Fx.fumee(global_position,.5)
 	elif etat==AIR and peut_voler: decoller()
-	elif etat==VOL and Time.get_ticks_msec()-_ts<320: etat=AIR; velocity.y=minf(velocity.y,-4); Son.joue("saut",-10,.7)
+	elif etat==VOL and Time.get_ticks_msec()-_ts<320 and Time.get_ticks_msec()-_tv>900: etat=AIR; velocity.y=minf(velocity.y,-4); Son.joue("saut",-10,.7)
 	_ts=Time.get_ticks_msec()
-var _ts:=0
-func decoller()->void: etat=VOL; velocity.y=maxf(velocity.y,9); Fx.onde(global_position,3.5,Fx.ROUGE,.5); Son.joue("envol",-4); camr.dist=6.0; boost=0; stop_anim()
+var _ts:=0; var _tv:=0; var _tenu:=0.0
+func decoller()->void: etat=VOL; _tv=Time.get_ticks_msec(); velocity.y=maxf(velocity.y,9); Fx.onde(global_position,3.5,Fx.ROUGE,.5); Son.joue("envol",-4); camr.dist=6.0; boost=0; stop_anim()
 func esquiver()->void:
 	if not vivant or not actif or dash_cd>0 or bloque>.2: return
 	var d:=direction(); if d==Vector3.ZERO: d=-avant() if etat!=VOL else avant()
@@ -149,7 +152,8 @@ func attaquer()->void:
 	if not vivant or not actif or bloque>0 or _en_ray: return
 	if action>.10: tampon=.35; return
 	hors_combat=0; var c:=viser(9.0 if etat!=VOL else 16.0); var d:=avant()
-	if c: d=(c.centre()-centre()); var dd:=d.length(); d=d.normalized(); orienter(d,1,99); if dd>2.4+c.rayon and dd<16: velocity=d*minf(34,(dd-1.6-c.rayon)*7.5); if etat!=VOL: velocity.y=0
+	if c:
+		d=(c.centre()-centre()); var dd:=d.length(); d=d.normalized(); orienter(d,1,99); if dd>2.4+c.rayon and dd<16: velocity=d*minf(34,(dd-1.6-c.rayon)*7.5); if etat!=VOL: velocity.y=0
 	elif direction()!=Vector3.ZERO: orienter(direction(),1,99); d=direction().normalized(); velocity=d*8
 	_lame_t=.9; var f:=Jeu.force()*(1.8 if fusion>0 else 1.0)
 	if etat==AIR and global_position.y-Jeu.niveau.sol(global_position)>3: # plongeon

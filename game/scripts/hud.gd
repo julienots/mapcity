@@ -2,7 +2,7 @@ class_name Hud extends CanvasLayer
 ## Interface de jeu : tout est dessiné dans un seul Control, multi-touch géré à la main.
 const CARTE:=preload("res://assets/ui/carte_p.png"); const TITRE:=preload("res://assets/polices/titre.ttf"); const TEXTE:=preload("res://assets/polices/texte.ttf"); const GRAS:=preload("res://assets/polices/gras.ttf")
 const ROUGE:=Color("ff2a1a"); const BL:=Color("f4f1ea"); const OR:=Color("e0b566"); const CENDRE:=Color("9a948d")
-var z:=Control.new(); var fond:=ColorRect.new(); var W:=1280.0; var H:=720.0; var ga:=Rect2(); var boutons:={}; var doigts:={}; var joy_id:=-1; var joy_c:=Vector2.ZERO; var joy_p:=Vector2.ZERO; var vue_id:=-1; var visible_jeu:=false; var icones:={}; var galets:=[]; var t:=0.0
+var z:=Control.new(); var fond:=ColorRect.new(); var W:=1280.0; var H:=720.0; var ga:=Rect2(); var boutons:={}; var doigts:={}; var pos_d:={}; var joy_id:=-1; var joy_c:=Vector2.ZERO; var joy_p:=Vector2.ZERO; var vue_id:=-1; var visible_jeu:=false; var icones:={}; var galets:=[]; var t:=0.0
 var toasts:Array=[]; var st_qui:=""; var st_txt:=""; var st_a:=0.0; var vie_v:=1.0; var vie_r:=1.0; var ene_v:=1.0; var flash:=0.0; var titre_l:=""; var titre_s:=""; var titre_t:=99.0; var inter:={}; var essence_v:=0.0; var masque:={}; var lettre:=0.0; var passer:=false; var passer_cb:Callable; var tuto:=""; var tuto_a:=0.0; var choix_actif:=false; var choix:Array=[]; var choix_q:=""; var choix_r:=-1; var jauge:=-1.0; var jauge_txt:=""; var marque_v:=0.0; var tap_total:=0
 signal choisi(i:int)
 signal carte_demandee
@@ -65,7 +65,8 @@ func _input(e:InputEvent)->void:
 	elif e is InputEventKey and not e.echo: _clavier(e)
 func _joue()->bool: return visible_jeu and not Jeu.en_cine and not get_tree().paused and not choix_actif and is_instance_valid(Jeu.niveau) and Jeu.niveau is Niveau and is_instance_valid(Jeu.niveau.joueur)
 func _appui(i:int,p:Vector2)->void:
-	tape.emit(); tap_total+=1
+	if doigts.has(i): _leve(i)
+	pos_d[i]=p; tape.emit(); tap_total+=1
 	if choix_actif:
 		for k in choix.size(): if _rect_choix(k).has_point(p) and choix_t>.35: Son.joue("clic"); choisi.emit(k); return
 		return
@@ -76,22 +77,28 @@ func _appui(i:int,p:Vector2)->void:
 		if not dispo(k): continue
 		var d:float=p.distance_to(boutons[k].p); if d<boutons[k].r+10 and d<bd: bd=d; best=k
 	if best!="": boutons[best]["id"]=i; doigts[i]=best; boutons[best]["a"]=1.0; _action(best,true); return
-	if p.x<W*.42 and joy_id==-1: _prend_joy(i,p)
-	elif vue_id==-1: vue_id=i; doigts[i]="vue"
+	_pose(i,p)
 func _prend_joy(i:int,p:Vector2)->void: joy_id=i; joy_c=Vector2(maxf(p.x,ga.position.x+RAYON),minf(p.y,ga.end.y-RAYON)); joy_p=p; doigts[i]="joy"; _maj_joy()
 func _leve(i:int)->void:
-	var k:String=doigts.get(i,""); doigts.erase(i)
-	if k=="joy": joy_id=-1; if is_instance_valid(Jeu.joueur) and "entree" in Jeu.joueur: Jeu.joueur.entree=Vector2.ZERO
-	elif k=="vue": vue_id=-1
-	elif k!="": boutons[k]["id"]=-1; _action(k,false)
+	var k:String=doigts.get(i,""); doigts.erase(i); pos_d.erase(i)
+	if vue_id==i: vue_id=-1
+	if joy_id==i: joy_id=-1
+	match k:
+		"": pass
+		"vue": pass
+		"joy":
+			if is_instance_valid(Jeu.joueur) and "entree" in Jeu.joueur: Jeu.joueur.entree=Vector2.ZERO
+		_:
+			boutons[k]["id"]=-1; _action(k,false)
 func _glisse(i:int,p:Vector2,r:Vector2)->void:
+	var av:Vector2=pos_d.get(i,p-r); pos_d[i]=p
 	if not _joue(): return
-	if not doigts.has(i): # doigt resté posé pendant une scène ou une pause : il reprend la main sans se relever
-		if p.x<W*.42 and joy_id==-1: _prend_joy(i,p)
-		elif vue_id==-1: vue_id=i; doigts[i]="vue"
-	var k:String=doigts.get(i,"")
-	if k=="joy": joy_p=p; _maj_joy()
-	elif k!="" : Jeu.niveau.camr.tourner(r*(1.0 if k=="vue" else .55))
+	if not doigts.has(i): _pose(i,p) # doigt resté posé pendant une scène ou une pause : il reprend la main sans se relever
+	if doigts[i]=="joy": joy_p=p; _maj_joy()
+	else: Jeu.niveau.camr.tourner(p-av) # tout autre doigt tourne la vue, même parti d'un bouton
+func _pose(i:int,p:Vector2)->void: # bas gauche : joystick ; partout ailleurs : regard
+	if p.x<W*.38 and p.y>H*.30 and joy_id==-1: _prend_joy(i,p)
+	else: vue_id=i; doigts[i]="vue"
 const RAYON:=54.0
 func _maj_joy()->void: # petite course du pouce, base qui suit le doigt : changer de sens répond aussitôt
 	var v:=(joy_p-joy_c)/RAYON; var l:=v.length()

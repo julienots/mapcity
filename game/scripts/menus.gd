@@ -52,7 +52,8 @@ func _input(e:InputEvent)->void:
 		elif ecran=="carte" and not deux and bouge: cpos-=e.relative/_kc()
 		elif bouge: defile=clampf(defile-e.relative.y,0,defmax); vit=-e.velocity.y*.6
 		get_viewport().set_input_as_handled()
-	elif e is InputEventMouseButton and e.pressed and ecran=="carte": if e.button_index==MOUSE_BUTTON_WHEEL_UP: czoom=minf(5,czoom*1.15)
+	elif e is InputEventMouseButton and e.pressed and ecran=="carte":
+		if e.button_index==MOUSE_BUTTON_WHEEL_UP: czoom=minf(5,czoom*1.15)
 	elif e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_ESCAPE and ecran!="titre": retour(); get_viewport().set_input_as_handled()
 func _zone(k:String,r:Rect2)->void: zones.append([k,r.grow(maxf(0,(48-minf(r.size.x,r.size.y))*.5))])
 func _glissiere(p:Vector2)->void:

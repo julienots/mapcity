@@ -57,7 +57,7 @@ Commandes d'`essai` : `set:clé=json`, `niv:pensee|prison|monde|tribunal`, `w:se
 - `XDG_DATA_HOME=/tmp/xx` isole la sauvegarde. Pas plus de deux rendus logiciels à la fois sur 4 cœurs.
 
 ## Exporter
-**L'APK (1.0.1, code 2) a été remis au propriétaire : toute mise à jour doit utiliser la même clé**, qu'il a reçue à part. La lui demander. N'en créer une neuve que si elle est perdue (il faudra alors désinstaller le jeu, sauvegarde comprise).
+**L'APK (1.0.2, code 3) a été remis au propriétaire : toute mise à jour doit utiliser la même clé**, qu'il a reçue à part. La lui demander. N'en créer une neuve que si elle est perdue (il faudra alors désinstaller le jeu, sauvegarde comprise).
 ```
 mkdir -p ~/cles && (umask 077; openssl rand -hex 16 | tr -d '\n' > ~/cles/mdp)
 keytool -genkeypair -keystore ~/cles/umna.keystore -alias umna -keyalg RSA -keysize 2048 -validity 10000 -storepass "$(cat ~/cles/mdp)" -keypass "$(cat ~/cles/mdp)" -dname "CN=Super Essence Studio"
@@ -73,6 +73,8 @@ Les chemins du SDK et de Java se règlent dans les paramètres de l'éditeur God
 ## Pièges déjà payés
 - **Charger les ressources une par une** (`main.gd`, `_charger`). Des chargements parallèles bloquent tout le moteur.
 - Dans `_draw`, ne jamais faire `load()` d'une texture à chaque image : elle s'affiche en blanc. Utiliser `preload` ou un cache.
+- **`if A: …; if B: …` sur une ligne, suivi d'un `elif`/`else` : le `elif` s'accroche au `if B`.** Ce piège a cassé la caméra tactile. `tools/banc/piege.py` (depuis `game/`) le détecte ; seul `joueur.gd:19` est voulu.
+- Tactile : `outils/tactile_vue.gd` (attendu 70/70) et `outils/tactile_vol.gd`, à lancer avec `godot --headless --fixed-fps 60 -s`.
 - GDScript : pas de ligne qui commence par `;`, pas de `else` après un `if` imbriqué écrit sur une seule ligne.
 - `VERTEX` est déjà animé dans les shaders : pour viser une zone du corps, passer par les UV (exemple : les yeux dans `umna.gdshader`).
 - Une vue de l'`essai` montre la version du code au moment du lancement : relancer après chaque correction.

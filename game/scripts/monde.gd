@@ -172,7 +172,8 @@ func _peupler(p:Vector3)->void:
 				var e:=apparait(t,q,2 if "civil" in t else 1,false); e.set_meta("temp",["peur","fier","croyant"].pick_random()); villes.append(e)
 	for i in camps.keys():
 		var k=camps[i]; var d:float=k.p.distance_to(p)
-		if d<150 and not k.on: k.on=true; var n:=5+mini(4,int(Jeu.d.niv)/4); for j in n: var a:=j*TAU/n; k.l.append(apparait("roquettier" if j==0 or j==5 else "soldat",k.p+Vector3(cos(a),0,sin(a))*randf_range(4,12),1,false))
+		if d<150 and not k.on:
+			k.on=true; var n:=5+mini(4,int(Jeu.d.niv)/4); for j in n: var a:=j*TAU/n; k.l.append(apparait("roquettier" if j==0 or j==5 else "soldat",k.p+Vector3(cos(a),0,sin(a))*randf_range(4,12),1,false))
 		elif d>260 and k.on:
 			k.on=false
 			for e in k.l: if is_instance_valid(e): e.queue_free()
@@ -260,7 +261,7 @@ func _arrivee()->void:
 	await c.plan(Vector3(-380,250,560),Vector3(40,110,-300),Vector3(-300,170,420),Vector3(-40,70,-100),5.0,62,52); Meteore.appeler(p,9,0); Son.joue("meteore",3)
 	await c.plan(p+Vector3(26,9,34),p+Vector3(10,34,10),p+Vector3(24,8,31),p+Vector3(0,2,0),1.5,60,56); j.vis.visible=true; j.arbre.active=false; j.perso.jouer("Genoux",0); Fx.secousse(1.2,1); await c.plan(p+Vector3(18,6,24),p+Vector3(0,2,0),p+Vector3(9,3,12),p+Vector3(0,1.2,0),2.6,54,46)
 	j.perso.jouer("Puissance",.9); j.vis.rotation.y=PI*.85; c.dire("t01"); await c.plan(p+Vector3(1.4,1.0,4.4),p+Vector3(0,1.7,0),p+Vector3(.6,1.7,3.2),p+Vector3(0,2.05,0),6.2,44,36); c.dire("t02"); await c.plan(p+Vector3(3,3.2,7),p+Vector3(-60,4,70),p+Vector3(4,5,9),p+Vector3(-110,8,130),6.4,52,46)
-	j.vis.visible=true; j.arbre.active=true; j.vis.rotation.y=PI*.75; camr.lacet=PI*.75; c.fin(); _etape(1); Jeu.hud.titre("La Terre","Votre univers est né pendant qu'il comptait"); Jeu.hud.tuto="Tu voles : saute, puis appuie encore en l'air. Ouvre la carte en haut à droite."; await get_tree().create_timer(9).timeout; if is_inside_tree(): Jeu.hud.tuto=""
+	j.vis.visible=true; j.arbre.active=true; j.vis.rotation.y=PI*.75; camr.lacet=PI*.75; c.fin(); _etape(1); Jeu.hud.titre("La Terre","Votre univers est né pendant qu'il comptait"); Jeu.hud.tuto="Garde le doigt sur le saut : tu t'envoles. Ouvre la carte en haut à droite."; await get_tree().create_timer(9).timeout; if is_inside_tree(): Jeu.hud.tuto=""
 func _valombre()->void:
 	occupe=true; var l:Array=peuple.get("Valombre",[]).filter(func(e): return is_instance_valid(e) and e.vivant and e.camp==2); var c:=Cine.lancer(self); var j:=joueur; j.etat=Joueur.SOL; j.global_position.y=sol(j.global_position); var jp:=j.global_position
 	if l.size()>1:

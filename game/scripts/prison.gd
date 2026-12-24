@@ -154,7 +154,7 @@ func interagir(_i:Dictionary)->void:
 	coeur.visible=false; lum_c.visible=false; Jeu.d.coeur=true; j.arbre.active=true; j.vis.rotation.y=0; j.apparence(); j.vie=Jeu.vie_max(); k.fin(); camr.lacet=0; Jeu.sauver(); _lancer_evasion()
 func _lancer_evasion()->void:
 	evasion=true; mus_calme="evasion"; var c:=_p(5); breche=Node3D.new(); add_child(breche); breche.global_position=c+Vector3(-30,60,-520); var q:=MeshInstance3D.new(); var m:=QuadMesh.new(); m.size=Vector2(60,60); var sm:=ShaderMaterial.new(); sm.shader=load("res://shaders/breche.gdshader"); sm.set_shader_parameter("bruit",Fx.bruit); m.material=sm; q.mesh=m; breche.add_child(q); var a:=Decor.pose(breche,"anneau",Vector3.ZERO,0,7.5,Vector3.ZERO,5); a.rotation.x=PI/2
-	objectif="Envole-toi. Traverse la brèche avant que tout s'effondre."; repere=breche.global_position; Jeu.hud.titre("L'Évasion","Le Cœur te rend le ciel"); Jeu.hud.tuto="Saute, puis appuie encore en l'air : tu voles. Pousse le joystick à fond pour accélérer."; reapparition=c+Vector3(0,0,6)
+	objectif="Envole-toi. Traverse la brèche avant que tout s'effondre."; repere=breche.global_position; Jeu.hud.titre("L'Évasion","Le Cœur te rend le ciel"); Jeu.hud.tuto="Garde le doigt sur le saut : tu t'envoles. Joystick à fond pour accélérer."; reapparition=c+Vector3(0,0,6)
 	for i in 12: var p:=c.lerp(breche.global_position,(i+1.5)/14.0)+Vector3(randf_range(-26,26),randf_range(-16,16),0); var e:=apparait("veilleur",Vector3(p.x,p.y,p.z),1,false); e.global_position=p; e.origine=p; e.fixe=true; e.set_meta("libre",p)
 var ef:=0.0
 func _evasion(dt:float)->void:
