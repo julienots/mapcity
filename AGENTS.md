@@ -17,21 +17,23 @@ Prologue filmé → 1 La Pensée → 2 La Prison → 3 La Terre → 4 Le Tribuna
 - Le dépôt est public : aucune clé, aucun mot de passe, aucune donnée personnelle dans les commits.
 
 ## Tâches restantes
-- [ ] **1. Météore et Fusion.** Le shader de la boule de feu a été refait et n'a pas été vu à l'écran, la Fusion non plus.
+Fait le 24 décembre 2026 : tâches 1, 3, 4 et 6. APK 1.0.0 signé et remis au propriétaire (277 Mo). Bot sans erreur de script : Prison 0 mort, Tribunal 4 morts, Terre 4 à 8 morts selon l'étape de départ, objectifs qui avancent mais pas de fin atteinte dans le temps donné. La fin normale du film (sans « Passer ») reste à voir.
+
+- [x] **1. Météore et Fusion.** Le shader de la boule de feu a été refait et n'a pas été vu à l'écran, la Fusion non plus.
   ```
   tools/banc/essai set:etape=2 set:niv=14 set:coeur=true set:symbiote=true 'set:pouvoirs={"regard":2,"singularite":1,"eclats":1,"onde":2,"meteore":1,"temps":1,"vrilles":1,"legion":1}' 'set:emplacements=["regard","eclats","onde","meteore"]' set:heure=0.40 niv:monde w:1.5 immortel tp:602,-999,-218 w:2.5 a:verrou w:.4 a:p3 w:.8 s:n1 w:.3 s:n2 w:.3 s:n3 w:1.5 'x:N.joueur.set("fusion_j",100.0)' w:.2 a:fusion w:.75 s:n4 w:1.2 s:n5
   tools/banc/planche n1 n2 n3 n4 n5
   ```
   Attendu : une boule de feu orange lisible, sans carré ni blanc brûlé ; un héros plus grand, couvert de symbiote noir, yeux blancs visibles.
 - [ ] **2. Tuto du symbiote.** Le texte passait sur le titre du pouvoir « Vrilles de Vhorr » ; la mise en page a été corrigée dans `hud.gd`, pas revue. Vérifier à la fin de la scène de la comète, avec `set:etape=4 set:niv=9 set:coeur=true 'set:juges=["iskara","vespre"]'`, `niv:monde`, `tp:-60,-999,683` `a:interagir` (à moins de quelques mètres du cratère), puis `skip`.
-- [ ] **3. Prologue dans le jeu.** Fichier monté (58,6 s, Theora 1120×468), jamais lu dans la vraie scène. Tester avec `tools/banc/tactile go w:3 pret w:.6 t:600,400 w:2 zone:nouvelle …` : image, son, sous-titres. Premier toucher : « Passer » apparaît. Second toucher en haut à droite : le film s'arrête et la Pensée démarre. Vérifier aussi la fin normale du film.
-- [ ] **4. Bot sur tous les chapitres.** Le HUD, des caméras et des shaders ont changé depuis son dernier passage complet. Seule la Pensée a été relancée depuis.
+- [x] **3. Prologue dans le jeu.** Fichier monté (58,6 s, Theora 1120×468), jamais lu dans la vraie scène. Tester avec `tools/banc/tactile go w:3 pret w:.6 t:600,400 w:2 zone:nouvelle …` : image, son, sous-titres. Premier toucher : « Passer » apparaît. Second toucher en haut à droite : le film s'arrête et la Pensée démarre. Vérifier aussi la fin normale du film.
+- [x] **4. Bot sur tous les chapitres.** Le HUD, des caméras et des shaders ont changé depuis son dernier passage complet. Seule la Pensée a été relancée depuis.
   - `tools/banc/botte set:coeur=false niv:prison bot:400`
   - `tools/banc/botte set:niv=16 set:coeur=true set:symbiote=true niv:tribunal bot:500`
   - `tools/banc/botte set:etape=E set:niv=N set:coeur=true niv:monde bot:420` avec (E, N) = (0, 5), (4, 9), (7, 13), (10, 17)
   - Attendu : `TERMINE`, ou des objectifs qui avancent, sans `SCRIPT ERROR`. Sur la Terre, 420 s ne suffisent pas à tout finir.
 - [ ] **5. Enchaînement réel.** Avec `tactile` : nouvelle partie, passage d'un chapitre au suivant, Tribunal → générique → monde libre, puis Continuer après relance.
-- [ ] **6. APK.** Voir « Exporter ». Contrôler la signature (`apksigner verify --print-certs`), `aapt dump badging` et le poids. L'essai précédent faisait 313 Mo ; des fichiers inutiles ont été retirés depuis. GitHub refuse les fichiers de plus de 100 Mo dans le dépôt : livrer l'APK directement ou dans une *Release*.
+- [x] **6. APK.** Voir « Exporter ». Contrôler la signature (`apksigner verify --print-certs`), `aapt dump badging` et le poids. L'essai précédent faisait 313 Mo ; des fichiers inutiles ont été retirés depuis. GitHub refuse les fichiers de plus de 100 Mo dans le dépôt : livrer l'APK directement ou dans une *Release*.
 - [ ] **7. Demander au propriétaire** les fichiers officiels du logo et les poser ici : `game/assets/studio/super-essence-mot.png` et `super-essence-point.png` (720×152, fond transparent). L'intro les prend toute seule. Lui demander aussi d'essayer l'APK sur son téléphone avec la liste de fin de `docs/RECETTE.md` : personne n'a encore testé sur un vrai appareil.
 
 ## Installer
@@ -55,7 +57,7 @@ Commandes d'`essai` : `set:clé=json`, `niv:pensee|prison|monde|tribunal`, `w:se
 - `XDG_DATA_HOME=/tmp/xx` isole la sauvegarde. Pas plus de deux rendus logiciels à la fois sur 4 cœurs.
 
 ## Exporter
-La clé de signature n'est pas dans le dépôt. Aucun APK n'a été distribué : en créer une neuve convient. La garder ensuite précieusement, toute mise à jour exige la même.
+**L'APK 1.0.0 a été remis au propriétaire : toute mise à jour doit utiliser la même clé**, qu'il a reçue à part. La lui demander. N'en créer une neuve que si elle est perdue (il faudra alors désinstaller le jeu, sauvegarde comprise).
 ```
 mkdir -p ~/cles && (umask 077; openssl rand -hex 16 | tr -d '\n' > ~/cles/mdp)
 keytool -genkeypair -keystore ~/cles/umna.keystore -alias umna -keyalg RSA -keysize 2048 -validity 10000 -storepass "$(cat ~/cles/mdp)" -keypass "$(cat ~/cles/mdp)" -dname "CN=Super Essence Studio"

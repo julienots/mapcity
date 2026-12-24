@@ -1,16 +1,16 @@
-[gd_resource type="AudioBusLayout" format=3]
-
-[sub_resource type="AudioEffectReverb" id="1"]
-resource_name = "Reverb"
-room_size = 0.85
-damping = 0.45
-wet = 0.22
-hipass = 0.2
+[gd_resource type="AudioBusLayout" format=3 uid="uid://bn2k30nwwtc1q"]
 
 [sub_resource type="AudioEffectLimiter" id="2"]
 resource_name = "Limiter"
 ceiling_db = -0.6
 threshold_db = -4.0
+
+[sub_resource type="AudioEffectReverb" id="1"]
+resource_name = "Reverb"
+room_size = 0.85
+damping = 0.45
+hipass = 0.2
+wet = 0.22
 
 [resource]
 bus/0/effect/0/effect = SubResource("2")
