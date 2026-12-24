@@ -1,0 +1,3 @@
+#!/bin/bash
+export VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json VK_DRIVER_FILES=/opt/lavapipe/lvp_icd.json
+exec xvfb-run -a -s "-screen 0 1600x900x24" godot --rendering-method mobile --audio-driver Dummy "$@"

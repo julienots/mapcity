@@ -1,0 +1,2 @@
+#!/bin/bash
+cd /home/user/umna/game; timeout ${TMO:-110} gvk --fixed-fps 30 --path . -s outils/essai.gd -- "$@" 2>&1 | grep -vE "^$|Vulkan|Godot Engine|MESA|OpenGL|leaked|at: (cleanup|clear|~)|resources still|ObjectDB|Leaked|vkGet|shaders of type|RID" | awk "!s[\$0]++" | head -${LG:-40}
