@@ -57,7 +57,7 @@ func _victoire()->void:
 func _ouvre_mains()->void:
 	joueur.set_physics_process(false); joueur.arbre.active=false; joueur.perso.jouer("Puissance" if joueur.etat==Joueur.SOL else "Libre",.6,.6)
 func _briser(k:Cine)->void:
-	var j:=joueur; var dj:=j.global_position; Son.musique("fin",2); j.etat=Joueur.VOL; j.set_physics_process(false); j.arbre.active=false; j.perso.jouer("Vol_Stat",.5); create_tween().tween_property(j,"global_position:y",3.0,2.0).set_trans(Tween.TRANS_SINE); k.dire("z01"); await k.plan(dj+Vector3(-2.2,2.6,-4.6),dj+Vector3(0,3.2,0),dj+Vector3(-1.2,4.6,-3.2),dj+Vector3(0,4.8,0),5.4,40,34)
+	var j:=joueur; var dj:=j.global_position; Son.musique("fin",2); j.etat=Joueur.VOL; j.set_physics_process(false); j.arbre.active=false; j.perso.jouer("Vol_Stat",.5); create_tween().tween_property(j,"global_position:y",3.0,5.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT); k.dire("z01"); await k.plan(dj+Vector3(-2.2,1.2,-4.6),dj+Vector3(0,1.75,0),dj+Vector3(-1.2,4.3,-3.2),dj+Vector3(0,4.85,0),5.4,42,36)
 	_ouvre_mains(); Son.joue("charge",3,.6); create_tween().tween_method(func(x): pm.set_shader_parameter("fend",x),0.0,.8,6.0).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); Son.boucle("rayon",-6,.5); await k.plan(dj+Vector3(2.6,4.6,8),dj+Vector3(0,-10,-80),dj+Vector3(1.4,4.2,6),dj+Vector3(0,-14,-90),4.6,54,48); Fx.secousse(1,3)
 	Son.joue("effondrement",5,.5); await k.plan(TERRE+Vector3(-420,330,760),TERRE+Vector3(0,90,0),TERRE+Vector3(-300,280,640),TERRE+Vector3(0,60,0),3.6,56,50); create_tween().tween_method(func(x): pm.set_shader_parameter("fend",x),.8,2.4,1.6)
 	# éclatement

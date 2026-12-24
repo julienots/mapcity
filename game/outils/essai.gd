@@ -25,6 +25,10 @@ func f():
 			"lib": var p=v.split_floats(","); N.camr.libre=false; N.camr.cam.global_position=Vector3(p[0],p[1],p[2]); N.camr.cam.look_at(Vector3(p[3],p[4],p[5]))
 			"suivre": N.camr.libre=true
 			"bot": await bot(float(v))
+			"parler":
+				var pc=null; for e in J.etres: if e.camp==2 and e.vivant and (pc==null or e.global_position.distance_to(J.joueur.global_position)<pc.global_position.distance_to(J.joueur.global_position)): pc=e
+				if pc: J.joueur.global_position=pc.global_position+Vector3(2.2,.1,0); N.camr.poser(); N.call_deferred("_parler",pc)
+				else: print("personne")
 			"immortel": J.joueur.invul=9999
 			"tue": for e in J.etres.duplicate(): if is_instance_valid(e) and e.vivant and e.camp==1: e.subir(999999,Vector3.ZERO,J.joueur)
 			"x": var ex=Expression.new(); ex.parse(v,["J","H","N","j"]); print("x ",ex.execute([J,H,N,J.joueur]),ex.get_error_text())

@@ -33,10 +33,10 @@ func _monter(e:float)->void:
 		else: m.material_override=materiau(nom)
 	sk.motion_scale=sk.get_bone_rest(sk.find_bone("pelvis")).origin.length()
 	ap=AnimationPlayer.new(); racine.add_child(ap); ap.root_node=NodePath(".."); ap.add_animation_library("",lib()); ap.callback_mode_process=AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
-var _yx:StandardMaterial3D
-func yeux()->StandardMaterial3D:
-	_yx=StandardMaterial3D.new(); _yx.albedo_color=Color.BLACK; _yx.emission_enabled=true; _yx.emission=Color(1,.97,.93); _yx.emission_energy_multiplier=5.0; return _yx
-func regard(v:float)->void: if _yx: _yx.emission_energy_multiplier=v
+var _yx:ShaderMaterial
+func yeux()->ShaderMaterial:
+	_yx=ShaderMaterial.new(); _yx.shader=load("res://shaders/yeux.gdshader"); return _yx
+func regard(v:float)->void: if _yx: _yx.set_shader_parameter("force",v)
 func jouer(a:String,fondu:=.2,vitesse:=1.0,force:=false)->float:
 	if a==courante and not force and ap.is_playing(): ap.speed_scale=vitesse; return duree(a)
 	courante=a; ap.speed_scale=vitesse
@@ -48,6 +48,7 @@ func attache(n:String)->BoneAttachment3D:
 	var b:=BoneAttachment3D.new(); b.bone_name=n; sk.add_child(b); return b
 func param(k:String,v)->void:
 	for m in maillages: m.set_instance_shader_parameter(k,v)
-func p_umna(k:String,v)->void: if mat_umna: mat_umna.set_shader_parameter(k,v)
+func p_umna(k:String,v)->void:
+	if mat_umna: mat_umna.set_shader_parameter(k,v)
 func ombre(o:bool)->void:
 	for m in maillages: m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if o else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

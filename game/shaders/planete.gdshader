@@ -10,7 +10,7 @@ void fragment(){
 	float nu=smoothstep(.50,.74,tri(op*.9+vec3(TIME*.0010,0.0,0.0),w).r*.6+tri(op*2.6-vec3(TIME*.0014),w).r*.4); s=mix(s,vec3(.62,.64,.66),nu*.85);
 	vec3 col=s*(jour*1.9+.012)+vec3(1.0,.9,.75)*sp*jour; float vi=smoothstep(.62,.80,tri(op*8.0,w).b)*te*(1.0-jour)*(1.0-nu); col+=vec3(1.0,.62,.28)*vi*.9;
 	col+=mix(vec3(.16,.42,.72),vec3(.75,.05,.02),emprise)*pow(f,3.0)*(.10+jour*1.1);
-	float cr=abs(tri(op*.75+.2,w).r-.5); float cr2=abs(tri(op*1.5+.6,w).r-.5); float la=smoothstep(.060*fend,.0,cr)+.7*smoothstep(.030*fend,.0,cr2); col=mix(col,vec3(0.02,.004,.003),clamp(fend*.6,0.0,.75)); col+=(vec3(1.0,.13,.03)*la*2.2+vec3(1.0,.75,.45)*pow(clamp(la,0.0,1.0),3.0)*2.2)*min(1.0,fend*2.0);
+	float cr=abs(tri(op*.75+.2,w).r-.5); float cr2=abs(tri(op*1.5+.6,w).r-.5); float la=smoothstep(.060*fend,.0,cr)+.7*smoothstep(.030*fend,.0,cr2); col=mix(col,vec3(0.02,.004,.003),clamp(fend*.6,0.0,.75)); col+=(vec3(1.0,.085,.012)*la*1.5+vec3(1.0,.42,.10)*pow(clamp(la,0.0,1.0),5.0)*1.25)*min(1.0,fend*2.0);
 	float ve=smoothstep(.020,.0,abs(tri(op*1.3,w).r-.5)); float on=.55+.45*sin(op.y*7.0-TIME*1.2); col+=vec3(1.0,.07,.03)*(ve*1.6*on+pow(f,3.5)*.7)*emprise; col*=mix(vec3(1.0),vec3(1.0,.72,.70),emprise);
 	ALBEDO=col;
 }

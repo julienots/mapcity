@@ -233,7 +233,7 @@ func interagir(i:Dictionary)->void:
 func _parler(e)->void:
 	occupe=true; var j:=joueur; e.etat=Etre.E.PARLE; e._jouer("Idle_Talking",.3); var v:Vector3=e.global_position-j.global_position; v.y=0; v=v.normalized() if v.length()>.1 else j.avant(); j.velocity=Vector3.ZERO; j.etat=Joueur.SOL; j.vis.rotation.y=atan2(-v.x,-v.z); if v.length()>0 and e.global_position.distance_to(j.global_position)<1.7: j.global_position=e.global_position-v*1.9; j.global_position.y=sol(j.global_position)
 	var c:=Cine.lancer(self,false); var s:=v.cross(Vector3.UP); var tete:Vector3=e.global_position+Vector3(0,1.55,0); var vj:=j.global_position+Vector3(0,2.1,0); var t:String=e.get_meta("temp","peur"); Son.sous_titre.emit("villageoise" if "_f" in e.type else "villageois",PHRASES[t].pick_random()); Son.joue("murmure",-6,1.15 if "_f" in e.type else .85)
-	_cam_fixe(c,vj-v*.7+s*.9+Vector3(0,.1,0),tete,38); var r:int=await Jeu.hud.demander("Que lui dis-tu ?",REPONSES); if not is_inside_tree(): return
+	_cam_fixe(c,vj-v*.55+s*.95+Vector3(0,-.12,0),tete-Vector3(0,.42,0),40); var r:int=await Jeu.hud.demander("Que lui dis-tu ?",REPONSES); if not is_inside_tree(): return
 	Son.sous_titre.emit("",""); if not is_instance_valid(e) or not e.vivant: c.fin(); occupe=false; return
 	if r==3: Son.dire("t19",true) if randf()<.3 else null; c.fin(); e.etat=Etre.E.FUITE; e.but=j.global_position; e.tps=9; occupe=false; return
 	var juste:bool=REPONSES[r][3]==t or e.has_meta("vu") or randf()<.18*int(Jeu.d.passifs.voix)

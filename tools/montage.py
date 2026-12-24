@@ -37,4 +37,4 @@ if __name__=='__main__':
     c=[plan(*p) for p in PL if not [a for a in sys.argv[1:] if a[0]!='-'] or p[0] in sys.argv]
     if len(c)<len(PL): sys.exit()
     c.append(titre()); total=sum(d for _,d in PL)+FIN; open(T+'l.txt','w').write(''.join(f"file '{x}'\n" for x in c)); son(total); os.makedirs(A+'film',exist_ok=True)
-    sh('ffmpeg','-y','-f','concat','-safe','0','-i',T+'l.txt','-i',T+'son.wav','-vf',f"fade=t=in:d=1.2,fade=t=out:st=7.35:d=.25:enable='lt(t,7.6)',format=yuv420p",'-c:v','libtheora','-q:v','8','-g','48','-c:a','libvorbis','-q:a','5','-shortest',A+'film/prologue.ogv'); print('film',os.path.getsize(A+'film/prologue.ogv')/1e6,'Mo')
+    sh('ffmpeg','-y','-f','concat','-safe','0','-i',T+'l.txt','-i',T+'son.wav','-vf',f"fade=t=in:d=1.2,fade=t=out:st=7.35:d=0.25:enable='lt(t,7.6)',format=yuv420p",'-c:v','libtheora','-q:v','8','-g','48','-c:a','libvorbis','-q:a','5','-shortest',A+'film/prologue.ogv'); print('film',os.path.getsize(A+'film/prologue.ogv')/1e6,'Mo')

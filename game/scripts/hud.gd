@@ -1,6 +1,6 @@
 class_name Hud extends CanvasLayer
 ## Interface de jeu : tout est dessiné dans un seul Control, multi-touch géré à la main.
-const TITRE:=preload("res://assets/polices/titre.ttf"); const TEXTE:=preload("res://assets/polices/texte.ttf"); const GRAS:=preload("res://assets/polices/gras.ttf")
+const CARTE:=preload("res://assets/ui/carte_p.png"); const TITRE:=preload("res://assets/polices/titre.ttf"); const TEXTE:=preload("res://assets/polices/texte.ttf"); const GRAS:=preload("res://assets/polices/gras.ttf")
 const ROUGE:=Color("ff2a1a"); const BL:=Color("f4f1ea"); const OR:=Color("e0b566"); const CENDRE:=Color("9a948d")
 var z:=Control.new(); var fond:=ColorRect.new(); var W:=1280.0; var H:=720.0; var ga:=Rect2(); var boutons:={}; var doigts:={}; var joy_id:=-1; var joy_c:=Vector2.ZERO; var joy_p:=Vector2.ZERO; var vue_id:=-1; var visible_jeu:=false; var icones:={}; var galets:=[]; var t:=0.0
 var toasts:Array=[]; var st_qui:=""; var st_txt:=""; var st_a:=0.0; var vie_v:=1.0; var vie_r:=1.0; var ene_v:=1.0; var flash:=0.0; var titre_l:=""; var titre_s:=""; var titre_t:=99.0; var inter:={}; var essence_v:=0.0; var masque:={}; var lettre:=0.0; var passer:=false; var passer_cb:Callable; var tuto:=""; var tuto_a:=0.0; var choix_actif:=false; var choix:Array=[]; var choix_q:=""; var choix_r:=-1; var jauge:=-1.0; var jauge_txt:=""; var marque_v:=0.0; var tap_total:=0
@@ -155,7 +155,7 @@ func _dessine()->void:
 	if lettre>.01: var h:=H*.105*lettre; z.draw_rect(Rect2(0,0,W,h),Color.BLACK); z.draw_rect(Rect2(0,H-h,W,h+1),Color.BLACK)
 	if Jeu.en_cine and passer: txt(Vector2(ga.end.x-8,ga.position.y+40),"Passer  ›",24,Color(BL,.55+.2*sin(t*2)),HORIZONTAL_ALIGNMENT_RIGHT,GRAS)
 	if titre_t<4.4: _titre()
-	if st_a>.01 and Jeu.reglages.soustitres and st_txt!="":
+	if st_a>.01 and (Jeu.reglages.soustitres or choix_actif) and st_txt!="":
 		var l:=lignes(st_txt,27,minf(W*.56,820)); var y:=H-(34 if lettre>.4 else 40)-l.size()*31; if lettre<.4: y-=0
 		var cq:=OR if st_qui in ["korvane","iskara","othmar","vespre","tanhel"] else (ROUGE if st_qui in ["umna","coeur","vhorr"] else CENDRE); txt(Vector2(W*.5,y-4),Son.NOMS.get(st_qui,""),19,Color(cq.lightened(.25),st_a),HORIZONTAL_ALIGNMENT_CENTER,GRAS)
 		for i in l.size(): txt(Vector2(W*.5,y+26+i*31),l[i],27,Color(BL,st_a),HORIZONTAL_ALIGNMENT_CENTER,TEXTE,.95)
@@ -184,10 +184,10 @@ func _jeu(a:float)->void:
 	# boutons
 	if joy_id!=-1 or true: var c:=joy_c if joy_id!=-1 else Vector2(o.x+118,ga.end.y-118); var al:=.75 if joy_id!=-1 else .34; z.draw_texture_rect(galets[0],Rect2(c-Vector2(78,78),Vector2(156,156)),false,Color(1,1,1,al*.75)); var v:=(joy_p-c).limit_length(62) if joy_id!=-1 else Vector2.ZERO; z.draw_texture_rect(galets[2],Rect2(c+v-Vector2(36,36),Vector2(72,72)),false,Color(1.8,1.6,1.6,al+.2))
 	for k in boutons: if dispo(k): _bouton(k,boutons[k],j)
-	if tuto_a>.01 and tuto!="": var ls:=lignes(tuto,24,500); var h:=ls.size()*30+22; var r:=Rect2(W*.5-280,H*.17,560,h); z.draw_colored_polygon(PackedVector2Array([r.position+Vector2(10,0),r.position+Vector2(r.size.x,4),r.end-Vector2(12,0),r.position+Vector2(0,h-3)]),Color(.03,.02,.03,.80*tuto_a)); fissure(r.position+Vector2(6,h),r.end-Vector2(8,-1),Color(ROUGE,tuto_a),2.2); for i in ls.size(): txt(Vector2(W*.5,r.position.y+33+i*30),ls[i],24,Color(BL,tuto_a),HORIZONTAL_ALIGNMENT_CENTER,TEXTE,0)
+	if tuto_a>.01 and tuto!="": var ls:=lignes(tuto,24,600); var h:=ls.size()*30+22; var r:=Rect2(W*.5-330,H*.17,660,h); z.draw_colored_polygon(PackedVector2Array([r.position+Vector2(10,0),r.position+Vector2(r.size.x,4),r.end-Vector2(12,0),r.position+Vector2(0,h-3)]),Color(.03,.02,.03,.80*tuto_a)); fissure(r.position+Vector2(6,h),r.end-Vector2(8,-1),Color(ROUGE,tuto_a),2.2); for i in ls.size(): txt(Vector2(W*.5,r.position.y+33+i*30),ls[i],24,Color(BL,tuto_a),HORIZONTAL_ALIGNMENT_CENTER,TEXTE,0)
 	if petit[1]<petit[2]: var f:=smoothstep(0,.15,petit[1])*(1-smoothstep(petit[2]-.4,petit[2],petit[1])); txt(Vector2(W*.5,H*.30),petit[0],26,Color(BL,f),HORIZONTAL_ALIGNMENT_CENTER,GRAS)
 	if toasts.size()>0 and titre_t>3.5:
-		var q=toasts[0]; var f:=smoothstep(0,.35,q[2])*(1-smoothstep(q[3]-.5,q[3],q[2])); var ls:=lignes(q[1],22,430); var x:=W*.5; var y:=H*.19; if tuto_a>.1: y+=100
+		var q=toasts[0]; var f:=smoothstep(0,.35,q[2])*(1-smoothstep(q[3]-.5,q[3],q[2])); var ls:=lignes(q[1],22,430); var x:=W*.5; var y:=H*.19; if tuto_a>.05: y+=(lignes(tuto,24,600).size()*30+48)*minf(1.0,tuto_a*2)
 		txt(Vector2(x,y),q[0],36,Color(BL,f),HORIZONTAL_ALIGNMENT_CENTER,TITRE); fissure(Vector2(x-150*f,y+13),Vector2(x+150*f,y+13),Color(ROUGE,f),2.2); for i in ls.size(): txt(Vector2(x,y+42+i*27),ls[i],22,Color(BL,f*.92),HORIZONTAL_ALIGNMENT_CENTER)
 static var _vt:Texture2D
 func _vignette(c:Color)->void:
@@ -207,7 +207,7 @@ func _bouton(k:String,b:Dictionary,j:Joueur)->void:
 	if cd>.05 and pr>0: z.draw_arc(c,r*.86,-PI/2,-PI/2+TAU*(1-pr),28,Color(ROUGE,.95),5,true); txt(c+Vector2(0,9),("%.0f"%ceilf(cd)),25,BL,HORIZONTAL_ALIGNMENT_CENTER,GRAS)
 	if k=="interagir": txt(c+Vector2(-r-14,9),inter.texte,25,BL,HORIZONTAL_ALIGNMENT_RIGHT,GRAS)
 func _reperes(n:Niveau,j:Joueur)->void:
-	if n.repere==Vector3.INF or not is_instance_valid(Jeu.cam): return
+	if n.repere==Vector3.INF or titre_t<4.0 or not is_instance_valid(Jeu.cam): return
 	var p=n.repere+Vector3(0,2.5,0); var d=p.distance_to(j.global_position); if d<7: return
 	var der:=Jeu.cam.is_position_behind(p); var e:=Jeu.cam.unproject_position(p); var m:=Rect2(ga.position+Vector2(60,110),ga.size-Vector2(120,300))
 	if der: e=Vector2(W-e.x,H*.8)
@@ -223,9 +223,13 @@ func _barres_vie(n:Niveau)->void:
 		var q:=Jeu.cam.unproject_position(p); var l:=62.0 if not e.K.get("tenace",false) else 110.0; barre(q-Vector2(l*.5,0),l,6,clampf(e.pv/e.pv_max,0,1),ROUGE if e.camp==0 else OR)
 	var v=n.camr.verrou
 	if v and is_instance_valid(v) and not Jeu.cam.is_position_behind(v.centre()): var q:=Jeu.cam.unproject_position(v.centre()); var s:=30+3*sin(t*5); for k in 3: var a:=t*.8+k*TAU/3; var u:=Vector2(cos(a),sin(a)); var o:=u.orthogonal(); z.draw_colored_polygon(PackedVector2Array([q+u*s*.6,q+u*s+o*7,q+u*s-o*7]),Color(ROUGE,.95))
-func _rect_choix(k:int)->Rect2: var l:=minf(330,(ga.size.x-40)/maxi(1,choix.size())-16); var tot:=choix.size()*(l+16)-16; return Rect2(W*.5-tot*.5+k*(l+16),H*.50,l,150)
+func _rect_choix(k:int)->Rect2: var l:=minf(330,(ga.size.x-40)/maxi(1,choix.size())-16); var tot:=choix.size()*(l+16)-16; return Rect2(W*.5-tot*.5+k*(l+16),H*.56,l,150)
+var _omb:GradientTexture2D
+func _ombre()->Texture2D: # voile dégradé vers le bas : le visage reste visible au-dessus des choix
+	if _omb==null: var g:=Gradient.new(); g.set_color(0,Color(.02,.01,.015,0)); g.set_color(1,Color(.02,.01,.015,.86)); g.add_point(.35,Color(.02,.01,.015,.62)); _omb=GradientTexture2D.new(); _omb.gradient=g; _omb.width=4; _omb.height=256; _omb.fill_from=Vector2(0,0); _omb.fill_to=Vector2(0,1)
+	return _omb
 func _choix()->void:
-	var a:=smoothstep(0,.3,choix_t); z.draw_rect(Rect2(0,0,W,H),Color(.02,.01,.015,.45*a)); txt(Vector2(W*.5,H*.43),choix_q,34,Color(BL,a),HORIZONTAL_ALIGNMENT_CENTER,TITRE)
+	var a:=smoothstep(0,.3,choix_t); z.draw_texture_rect(_ombre(),Rect2(0,H*.36,W,H*.53),false,Color(1,1,1,a)); txt(Vector2(W*.5,H*.525),choix_q,34,Color(BL,a),HORIZONTAL_ALIGNMENT_CENTER,TITRE)
 	for k in choix.size():
-		var r:=_rect_choix(k); r.position.y+=(1-smoothstep(.05*k,.3+.07*k,choix_t))*40; z.draw_texture_rect(load("res://assets/ui/carte_p.png"),r,false,Color(1,1,1,a)); z.draw_texture_rect(ic(choix[k][0]),Rect2(r.position+Vector2(18,24),Vector2(44,44)),false,Color(ROUGE.lightened(.25),a)); txt(r.position+Vector2(74,55),choix[k][1],25,Color(BL,a),HORIZONTAL_ALIGNMENT_LEFT,GRAS,0)
+		var r:=_rect_choix(k); r.position.y+=(1-smoothstep(.05*k,.3+.07*k,choix_t))*40; z.draw_texture_rect(CARTE,r,false,Color(1,1,1,a)); z.draw_texture_rect(ic(choix[k][0]),Rect2(r.position+Vector2(18,24),Vector2(44,44)),false,Color(ROUGE.lightened(.25),a)); txt(r.position+Vector2(74,55),choix[k][1],25,Color(BL,a),HORIZONTAL_ALIGNMENT_LEFT,GRAS,0)
 		var ls:=lignes(choix[k][2],20,r.size.x-40); for i in ls.size(): txt(r.position+Vector2(20,94+i*24),ls[i],20,Color(CENDRE.lightened(.35),a),HORIZONTAL_ALIGNMENT_LEFT,TEXTE,0)
