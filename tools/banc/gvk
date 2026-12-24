@@ -1,3 +1,5 @@
 #!/bin/bash
-export VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json VK_DRIVER_FILES=/opt/lavapipe/lvp_icd.json
+# Godot avec rendu. Sans carte graphique : écran virtuel + Vulkan logiciel (xvfb, mesa-vulkan-drivers). UMNA_GPU=1 : écran et carte réels.
+[ -n "$UMNA_GPU" ] && exec godot --rendering-method mobile "$@"
+for i in "$UMNA_ICD" /opt/lavapipe/lvp_icd.json /usr/share/vulkan/icd.d/lvp_icd*.json; do [ -f "$i" ] && export VK_ICD_FILENAMES="$i" VK_DRIVER_FILES="$i" && break; done
 exec xvfb-run -a -s "-screen 0 1600x900x24" godot --rendering-method mobile --audio-driver Dummy "$@"

@@ -1,8 +1,9 @@
 extends SceneTree
 ## Banc d'essai scénarisé : gvk --fixed-fps 30 -s outils/essai.gd -- niv:prison set:etape=1 w:2 s:vue1 …
-var J; var H; var N; const O="/opt/src/work/"
+var J; var H; var N; var O=(OS.get_environment("UMNA_VUES") if OS.has_environment("UMNA_VUES") else "/tmp/umna_vues")+"/"
 func _init(): f.call_deferred()
 func f():
+	DirAccess.make_dir_recursive_absolute(O)
 	var T0=Time.get_ticks_msec(); J=root.get_node("Jeu"); J.neuf(); var HS=load("res://scripts/hud.gd")
 	if HS==null or not HS.can_instantiate(): print("SCRIPT KO"); quit(); return
 	H=HS.new(); root.add_child(H); root.size=Vector2i(960,540); H.fond.color.a=0

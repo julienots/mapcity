@@ -1,0 +1,79 @@
+# UMNA : dossier de passation
+
+À lire en premier par l'IA (ou la personne) qui termine le projet. Le jeu est écrit et jouable de bout en bout par morceaux. Il reste à contrôler, exporter et livrer. **Ne pas repartir de zéro, ne pas réécrire ce qui marche.**
+
+## Message à donner à l'IA
+> Tu reprends le jeu Android UMNA (Godot 4.6.3). Lis `AGENTS.md`, puis `docs/CAHIER_DES_CHARGES.md` et `docs/RECETTE.md`. Fais les tâches 1 à 7 de `AGENTS.md` dans l'ordre. Après chaque tâche, coche-la dans ce fichier, commite et pousse. Regarde vraiment les captures. Corrige ce que tu trouves, puis refais le test concerné. Termine par un APK signé et dis honnêtement ce qui a été testé et ce qui ne l'a pas été.
+
+## Le jeu en bref
+Action 3D en monde ouvert, hors ligne, écran paysage. On joue l'Umna, être cosmique changé en obsidienne depuis 150 milliards d'années.
+Prologue filmé → 1 La Pensée → 2 La Prison → 3 La Terre → 4 Le Tribunal (deux fins) → générique → monde libre.
+
+## Règles du propriétaire
+- Tout en français, ton direct. Pas de formules creuses, pas d'emoji dans le jeu.
+- Qualité avant tout : rien d'inachevé, de bâclé ou « trop cubique ». Comparer aux bons jeux du genre.
+- **Jamais d'argent** : aucun achat, abonnement ou service payant.
+- Intro « Super Essence Studio » obligatoire. Le logo actuel est provisoire (voir tâche 7).
+- Le dépôt est public : aucune clé, aucun mot de passe, aucune donnée personnelle dans les commits.
+
+## Tâches restantes
+- [ ] **1. Météore et Fusion.** Le shader de la boule de feu a été refait et n'a pas été vu à l'écran, la Fusion non plus.
+  ```
+  tools/banc/essai set:etape=2 set:niv=14 set:coeur=true set:symbiote=true 'set:pouvoirs={"regard":2,"singularite":1,"eclats":1,"onde":2,"meteore":1,"temps":1,"vrilles":1,"legion":1}' 'set:emplacements=["regard","eclats","onde","meteore"]' set:heure=0.40 niv:monde w:1.5 immortel tp:602,-999,-218 w:2.5 a:verrou w:.4 a:p3 w:.8 s:n1 w:.3 s:n2 w:.3 s:n3 w:1.5 'x:N.joueur.set("fusion_j",100.0)' w:.2 a:fusion w:.75 s:n4 w:1.2 s:n5
+  tools/banc/planche n1 n2 n3 n4 n5
+  ```
+  Attendu : une boule de feu orange lisible, sans carré ni blanc brûlé ; un héros plus grand, couvert de symbiote noir, yeux blancs visibles.
+- [ ] **2. Tuto du symbiote.** Le texte passait sur le titre du pouvoir « Vrilles de Vhorr » ; la mise en page a été corrigée dans `hud.gd`, pas revue. Vérifier à la fin de la scène de la comète, avec `set:etape=4 set:niv=9 set:coeur=true 'set:juges=["iskara","vespre"]'`, `niv:monde`, `tp:-60,-999,683` `a:interagir` (à moins de quelques mètres du cratère), puis `skip`.
+- [ ] **3. Prologue dans le jeu.** Fichier monté (58,6 s, Theora 1120×468), jamais lu dans la vraie scène. Tester avec `tools/banc/tactile go w:3 pret w:.6 t:600,400 w:2 zone:nouvelle …` : image, son, sous-titres. Premier toucher : « Passer » apparaît. Second toucher en haut à droite : le film s'arrête et la Pensée démarre. Vérifier aussi la fin normale du film.
+- [ ] **4. Bot sur tous les chapitres.** Le HUD, des caméras et des shaders ont changé depuis son dernier passage complet. Seule la Pensée a été relancée depuis.
+  - `tools/banc/botte set:coeur=false niv:prison bot:400`
+  - `tools/banc/botte set:niv=16 set:coeur=true set:symbiote=true niv:tribunal bot:500`
+  - `tools/banc/botte set:etape=E set:niv=N set:coeur=true niv:monde bot:420` avec (E, N) = (0, 5), (4, 9), (7, 13), (10, 17)
+  - Attendu : `TERMINE`, ou des objectifs qui avancent, sans `SCRIPT ERROR`. Sur la Terre, 420 s ne suffisent pas à tout finir.
+- [ ] **5. Enchaînement réel.** Avec `tactile` : nouvelle partie, passage d'un chapitre au suivant, Tribunal → générique → monde libre, puis Continuer après relance.
+- [ ] **6. APK.** Voir « Exporter ». Contrôler la signature (`apksigner verify --print-certs`), `aapt dump badging` et le poids. L'essai précédent faisait 313 Mo ; des fichiers inutiles ont été retirés depuis. GitHub refuse les fichiers de plus de 100 Mo dans le dépôt : livrer l'APK directement ou dans une *Release*.
+- [ ] **7. Demander au propriétaire** les fichiers officiels du logo et les poser ici : `game/assets/studio/super-essence-mot.png` et `super-essence-point.png` (720×152, fond transparent). L'intro les prend toute seule. Lui demander aussi d'essayer l'APK sur son téléphone avec la liste de fin de `docs/RECETTE.md` : personne n'a encore testé sur un vrai appareil.
+
+## Installer
+- Godot **4.6.3 stable** (commande `godot` dans le PATH) et ses modèles d'export Android, SDK Android avec build-tools 35, Java 17 ou plus.
+- Sans carte graphique : `apt install xvfb mesa-vulkan-drivers`. Avec une carte et un écran : `export UMNA_GPU=1`.
+- Python 3 avec Pillow pour `planche`.
+- Premier lancement, obligatoire (les ressources importées ne sont pas dans le dépôt) : `cd game && godot --headless --import`, puis `godot --headless -s outils/verif.gd`, qui doit afficher `VERIF ko=0`.
+
+## Tester (`tools/banc/`)
+| Commande | Rôle |
+|---|---|
+| `essai …` | ouvre un chapitre, prend des captures dans `/tmp/umna_vues` (ou `UMNA_VUES`) |
+| `botte …` | pareil sans image et en accéléré, pour le bot |
+| `tactile …` | vraie scène principale avec touchers simulés |
+| `planche a b c` | réunit les captures dans `pl.png` |
+| `v.py` | import et compilation ; il peut réécrire `var x:=` en `var x=` si le type n'est pas déduit |
+
+Commandes d'`essai` : `set:clé=json`, `niv:pensee|prison|monde|tribunal`, `w:secondes`, `s:nom` (capture), `tp:x,-999,z` (posé au sol), `a:action` (`attaque`, `saut`, `esquive`, `p0` à `p3`, `fusion`, `verrou`, `interagir`), `cam:lacet,tangage`, `immortel`, `tue`, `skip`, `parler`, `bot:secondes`, `x:expression`, `taille:1600x720`.
+- **Mettre `niv:` après les `set:`** et écrire du JSON valide : `0.42`, pas `.42`.
+- `TMO=600` allonge la durée maximale, `LG=200` le nombre de lignes affichées. Les lignes ne sortent qu'à la fin.
+- `XDG_DATA_HOME=/tmp/xx` isole la sauvegarde. Pas plus de deux rendus logiciels à la fois sur 4 cœurs.
+
+## Exporter
+La clé de signature n'est pas dans le dépôt. Aucun APK n'a été distribué : en créer une neuve convient. La garder ensuite précieusement, toute mise à jour exige la même.
+```
+mkdir -p ~/cles && (umask 077; openssl rand -hex 16 | tr -d '\n' > ~/cles/mdp)
+keytool -genkeypair -keystore ~/cles/umna.keystore -alias umna -keyalg RSA -keysize 2048 -validity 10000 -storepass "$(cat ~/cles/mdp)" -keypass "$(cat ~/cles/mdp)" -dname "CN=Super Essence Studio"
+UMNA_CLE=~/cles/umna.keystore UMNA_MDP=~/cles/mdp tools/exporter.sh sortie/UMNA.apk
+```
+Les chemins du SDK et de Java se règlent dans les paramètres de l'éditeur Godot (`export/android/android_sdk_path`, `export/android/java_sdk_path`).
+
+## Où est quoi (`game/scripts/`)
+- `main.gd` : lancement, chapitres, film. `jeu.gd` : état, sauvegarde, pouvoirs. `niveau.gd` : base des chapitres.
+- `pensee.gd`, `prison.gd`, `monde.gd` (quêtes) + `terre.gd` (décor), `tribunal.gd`.
+- `joueur.gd`, `perso.gd`, `etre.gd` (ennemis et habitants), `juge.gd` (boss), `camera.gd`, `cine.gd`, `hud.gd`, `menus.gd`, `fx.gd`, `son.gd`.
+
+## Pièges déjà payés
+- **Charger les ressources une par une** (`main.gd`, `_charger`). Des chargements parallèles bloquent tout le moteur.
+- Dans `_draw`, ne jamais faire `load()` d'une texture à chaque image : elle s'affiche en blanc. Utiliser `preload` ou un cache.
+- GDScript : pas de ligne qui commence par `;`, pas de `else` après un `if` imbriqué écrit sur une seule ligne.
+- `VERTEX` est déjà animé dans les shaders : pour viser une zone du corps, passer par les UV (exemple : les yeux dans `umna.gdshader`).
+- Une vue de l'`essai` montre la version du code au moment du lancement : relancer après chaque correction.
+
+## Ce qui ne peut pas être refait depuis le dépôt
+Les scripts Blender, voix, textures et montage de `tools/` lisent des sources brutes (`/opt/src/…`) restées sur la machine d'origine. Leurs résultats sont tous dans `game/assets/`. Il n'y a pas besoin de les relancer. Dans le prologue, les plans `prison` et `proces` ont une image sur deux calculée et l'autre interpolée ; le rendu contrôlé est bon.

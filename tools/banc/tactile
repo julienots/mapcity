@@ -1,2 +1,4 @@
 #!/bin/bash
-cd /home/user/umna/game; timeout ${TMO:-110} gvk --fixed-fps 30 --path . -s outils/tactile.gd -- "$@" 2>&1 | grep -vE "^$|Vulkan|Godot Engine|MESA|OpenGL|leaked|at: (cleanup|clear|~)|resources still|ObjectDB|Leaked|vkGet|shaders of type|RID" | awk "!s[\$0]++" | head -${LG:-40}
+# tactile <commandes> : vraie scène principale, touchers simulés
+R="$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)"; B="$R/tools/banc"; cd "$R/game"
+timeout ${TMO:-300} "$B/gvk" --fixed-fps 30 --path . -s outils/tactile.gd -- "$@" 2>&1 | grep -vE "^$|Vulkan|Godot Engine|MESA|OpenGL|leaked|at: (cleanup|clear|~)|resources still|ObjectDB|Leaked|vkGet|shaders of type|RID|Pages in use" | awk '!s[$0]++' | head -${LG:-70}

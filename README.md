@@ -26,4 +26,6 @@ Android 7 ou plus, processeur 64 bits, Vulkan.
 - `tools/` : fabrication des ressources (Blender, sons, musiques, voix, textures, montage du film).
 - `docs/` : cahier des charges et recette.
 
+**Pour terminer le projet : [AGENTS.md](AGENTS.md).**
+
 Licences des ressources : [LICENCES.md](LICENCES.md).

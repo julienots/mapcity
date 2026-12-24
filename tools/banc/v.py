@@ -1,5 +1,5 @@
-import subprocess,re,sys
-R='/home/user/umna/game/'
+import subprocess,re,os
+R=os.path.realpath(os.path.join(os.path.dirname(os.path.realpath(__file__)),'../../game'))+'/'
 subprocess.run('godot --headless --import',shell=True,cwd=R,capture_output=True,timeout=300)
 for it in range(40):
     o=subprocess.run('timeout 60 godot --headless -s outils/verif.gd',shell=True,cwd=R,capture_output=True,text=True); t=o.stdout+o.stderr; ch=False

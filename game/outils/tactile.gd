@@ -1,9 +1,10 @@
 extends SceneTree
 ## Partie réelle pilotée au doigt : main.tscn, touchers simulés, captures.
-const O="/opt/src/work/"
+var O=(OS.get_environment("UMNA_VUES") if OS.has_environment("UMNA_VUES") else "/tmp/umna_vues")+"/"
 var J
 func _init(): f.call_deferred()
 func f():
+	DirAccess.make_dir_recursive_absolute(O)
 	var T0=Time.get_ticks_msec(); J=root.get_node("Jeu"); root.size=Vector2i(1280,720); var M=null
 	for c in OS.get_cmdline_user_args():
 		var k=c.get_slice(":",0); var v=c.substr(k.length()+1)

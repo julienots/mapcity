@@ -1,6 +1,6 @@
 #!/bin/bash
-# planche a b c d → /opt/src/work/pl.png (2 colonnes)
-cd /opt/src/work; /opt/tts/bin/python - "$@" <<'P'
+# planche a b c d : réunit les captures e_a.png, e_b.png… dans pl.png (Python avec Pillow)
+cd "${UMNA_VUES:-/tmp/umna_vues}" && python3 - "$@" <<'P'
 import sys; from PIL import Image
 f=[Image.open(f'e_{n}.png').convert('RGB') for n in sys.argv[1:]]; w=960 if len(f)>1 else 1280; h=[int(w*i.height/i.width) for i in f]; C=2 if len(f)>1 else 1; R=(len(f)+C-1)//C; H=max(h); o=Image.new('RGB',(w*C,H*R))
 for k,i in enumerate(f): o.paste(i.resize((w,h[k])),(k%C*w,k//C*H))

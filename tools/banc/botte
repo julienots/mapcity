@@ -1,2 +1,4 @@
 #!/bin/bash
-cd /home/user/umna/game; timeout ${TMO:-110} godot --headless --fixed-fps 60 --path . -s outils/essai.gd -- "$@" 2>&1 | grep -vE "^$|Godot Engine|leaked|at: (cleanup|clear|~)|resources still|ObjectDB|Leaked|RID|Pages in use" | awk '!s[$0]++' | head -${LG:-70}
+# botte <commandes> : comme essai, sans image et en accéléré (pour le bot)
+R="$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)"; B="$R/tools/banc"; cd "$R/game"
+timeout ${TMO:-600} godot --headless --fixed-fps 60 --path . -s outils/essai.gd -- "$@" 2>&1 | grep -vE "^$|Vulkan|Godot Engine|MESA|OpenGL|leaked|at: (cleanup|clear|~)|resources still|ObjectDB|Leaked|vkGet|shaders of type|RID|Pages in use" | awk '!s[$0]++' | head -${LG:-70}
