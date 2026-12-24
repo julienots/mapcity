@@ -5,20 +5,21 @@ var hud; var menus:Menus; var intro:Intro; var ci:CanvasLayer; var niv:Node; var
 func _ready()->void:
 	process_mode=PROCESS_MODE_ALWAYS; get_tree().auto_accept_quit=true; get_tree().quit_on_go_back=false; DisplayServer.screen_set_keep_on(true)
 	hud=load("res://scripts/hud.gd").new(); add_child(hud); hud.montre(false); menus=Menus.new(); add_child(menus); ci=CanvasLayer.new(); ci.layer=15; add_child(ci); intro=Intro.new(); ci.add_child(intro); hud.pause_demandee.connect(pause); hud.carte_demandee.connect(func(): pause("carte")); menus.choix.connect(_choix); process_priority=-10
-	intro.studio(); await intro.finie; intro.charge(true); await _charger(["res://assets/chars/umna.glb","res://assets/chars/umna_n.png","res://assets/chars/umna_m.png","res://assets/anims/anims.res","res://assets/decor/ile_moyenne.glb","res://assets/decor/pilier.glb","res://assets/tex/bruit.png","res://assets/sons/mus_titre.ogg","res://assets/ui/panneau.png","res://assets/monde/carte.png"]+_ui()); _vitrine(); await get_tree().create_timer(.4).timeout; intro.pret=true; await intro.finie; _titre()
+	intro.studio(); await intro.finie; intro.charge(true); await _charger(["res://assets/chars/umna.glb","res://assets/chars/umna_n.png","res://assets/chars/umna_m.png","res://assets/anims/anims.res","res://assets/decor/ile_moyenne.glb","res://assets/decor/pilier.glb","res://assets/tex/bruit.png","res://assets/sons/mus_titre.ogg","res://assets/ui/panneau.png","res://assets/monde/carte.png"]+_ui()); _vitrine(); await get_tree().create_timer(.4).timeout; intro.prog=1.0; intro.pret=true; await intro.finie; _titre()
 func _ui()->Array:
 	var r:=[]; for k in ["attaque","coeur","couronne","regard","reglages","souvenir","pouvoirs","carte","vol"]: r.append("res://assets/ui/ic_%s.png"%k)
 	return r
-func _charger(l:Array)->void: # chargement en fil séparé, vraie progression
-	var n:=0; var f:=[]
-	for c in l: if ResourceLoader.exists(c) and not ResourceLoader.has_cached(c): if ResourceLoader.load_threaded_request(c)==OK: f.append(c)
-	var tot:=maxi(1,f.size())
+func _charger(l:Array)->void: # une ressource à la fois : plusieurs chargements parallèles peuvent figer le moteur (tous les fils occupés pendant la compilation d'un matériau)
+	var f:=l.filter(func(c): return ResourceLoader.exists(c)); var tot:=maxi(1,f.size()); var n:=0; var t:=Time.get_ticks_msec()
 	for c in f:
-		while true:
-			var p:=[]; var s:=ResourceLoader.load_threaded_get_status(c,p); if s!=ResourceLoader.THREAD_LOAD_IN_PROGRESS: break
-			intro.prog=(n+(p[0] if p.size()>0 else 0.0))/tot*.86; await get_tree().process_frame
-		var r=ResourceLoader.load_threaded_get(c); if r: garde.append(r)
-		n+=1; intro.prog=float(n)/tot*.86; if n%4==0: await get_tree().process_frame
+		if ResourceLoader.has_cached(c): garde.append(load(c))
+		elif ResourceLoader.load_threaded_request(c)==OK:
+			while true:
+				var p:=[]; var s:=ResourceLoader.load_threaded_get_status(c,p); if s!=ResourceLoader.THREAD_LOAD_IN_PROGRESS: break
+				intro.prog=(n+(p[0] if p.size()>0 else 0.0))/tot*.86; await get_tree().process_frame
+			var r=ResourceLoader.load_threaded_get(c); if r: garde.append(r)
+		n+=1; intro.prog=float(n)/tot*.86
+		if Time.get_ticks_msec()-t>40: await get_tree().process_frame; t=Time.get_ticks_msec()
 	intro.prog=maxf(intro.prog,.86)
 func _vitrine()->void: if not is_instance_valid(vit): vit=Vitrine.new(); add_child(vit)
 func _titre()->void:

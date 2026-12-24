@@ -121,7 +121,7 @@ func _clavier(e:InputEventKey)->void:
 	if TOUCHES.has(e.keycode) and dispo(TOUCHES[e.keycode]): _action(TOUCHES[e.keycode],e.pressed)
 	var v:=Vector2(float(Input.is_physical_key_pressed(KEY_D))-float(Input.is_physical_key_pressed(KEY_A)),float(Input.is_physical_key_pressed(KEY_S))-float(Input.is_physical_key_pressed(KEY_W))); if joy_id==-1 and e.physical_keycode in [KEY_W,KEY_A,KEY_S,KEY_D]: Jeu.joueur.entree=v.normalized()
 func _process(dt:float)->void:
-	var r:=dt/maxf(Engine.time_scale,.05); t+=r; titre_t+=r; choix_t+=r; st_a=move_toward(st_a,0.0 if st_fin else 1.0,r*4); flash=maxf(0,flash-r*2.2); lettre=lerpf(lettre,1.0 if Jeu.en_cine else 0.0,minf(1,r*5)); petit[1]+=r; tuto_a=move_toward(tuto_a,1.0 if tuto!="" else 0.0,r*3)
+	var r:=dt/maxf(Engine.time_scale,.05); t+=r; titre_t+=r; choix_t+=r; st_a=move_toward(st_a,0.0 if st_fin else 1.0,r*4); flash=maxf(0,flash-r*2.2); lettre=lerpf(lettre,1.0 if Jeu.en_cine else 0.0,minf(1,r*5)); petit[1]+=r; tuto_a=move_toward(tuto_a,1.0 if tuto!="" and titre_t>4.0 else 0.0,r*3)
 	if toasts.size()>0: toasts[0][2]+=r; if toasts[0][2]>toasts[0][3]: toasts.pop_front()
 	for k in boutons: boutons[k]["a"]=maxf(0,boutons[k].get("a",0.0)-r*5) if boutons[k].get("id",-1)==-1 else 1.0
 	if _joue():

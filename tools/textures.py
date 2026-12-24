@@ -9,11 +9,15 @@ def layers():
         d,n,r,h,a=[I(f'{T}ph/{l}_{k}.jpg',s) for k in('diff','nor_gl','rough','disp','ao')]; g=lambda x:x.convert('L'); hh=np.asarray(g(h)).astype(float); hh=(hh-hh.min())/(max(1,hh.max()-hh.min()))*255
         d=Image.merge('RGBA',(*d.split(),Image.fromarray(hh.astype(np.uint8)))); nn=n.split(); A.paste(d,(0,i*s)); B.paste(Image.merge('RGBA',(nn[0],nn[1],g(r),g(a))),(0,i*s))
     A.save(G+'assets/tex/sol_a.png'); B.save(G+'assets/tex/sol_n.png')
+def masque(i,r,w): # vert = vitre ; sur 021A et 025A le métal est l'allège, la vitre est le reste sombre
+    q=np.asarray(Image.merge('RGB',(r,Image.fromarray(w.astype(np.uint8)),Image.fromarray(w.astype(np.uint8)))).resize((512,512))).copy()
+    if i in(3,5): v=((np.maximum(q[...,0],q[...,1])<76)*255).astype(np.uint8); q[...,1]=v; q[...,2]=v
+    Image.fromarray(q).save(G+f'assets/tex/fac{i}_m.png')
 def facades():
     for i,f in enumerate(['018A','019A','020A','021A','006','025A']):
         p=f'{T}acg/Facade{f}/Facade{f}_1K-JPG_'; c=I(p+'Color.jpg'); r=I(p+'Roughness.jpg').convert('L') if os.path.exists(p+'Roughness.jpg') else Image.new('L',(1024,1024),160); m=I(p+'Metalness.jpg').convert('L') if os.path.exists(p+'Metalness.jpg') else None
         # vitres = zones lisses : elles s'allument la nuit
-        rr=np.asarray(r).astype(float); w=np.clip((110-rr)/50,0,1)*255 if m is None else np.asarray(m).astype(float); c.save(G+f'assets/tex/fac{i}_a.jpg',quality=88); I(p+'NormalGL.jpg').save(G+f'assets/tex/fac{i}_n.jpg',quality=88); Image.merge('RGB',(r,Image.fromarray(w.astype(np.uint8)),Image.fromarray(w.astype(np.uint8)))).resize((512,512)).save(G+f'assets/tex/fac{i}_m.png'); print(f,w.mean())
+        rr=np.asarray(r).astype(float); w=np.clip((110-rr)/50,0,1)*255 if m is None else np.asarray(m).astype(float); c.save(G+f'assets/tex/fac{i}_a.jpg',quality=88); I(p+'NormalGL.jpg').save(G+f'assets/tex/fac{i}_n.jpg',quality=88); masque(i,r,w); print(f,w.mean())
 def divers():
     for n in('concrete_pavement_02','rock_boulder_cracked','dark_rock_02','volcanic_herringbone_01','marble_cliff_01','moon_04','herringbone_pavement_02','burned_ground_01'):
         for k in('diff','nor_gl'): I(f'{T}ph/{n}_{k}.jpg').save(G+f'assets/tex/{n}_{k}.jpg',quality=88)

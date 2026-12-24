@@ -140,7 +140,7 @@ func _e_titre()->void:
 	for i in L.size():
 		var d:=smoothstep(.7+i*.12,1.2+i*.12,age); if d<=0: continue
 		z.draw_set_transform(Vector2((1-d)*-60,0)); plaque(L[i][0],Rect2(x-6,by+i*(h+8),340,h),L[i][1],L[i][2],true,28); z.draw_set_transform(Vector2.ZERO)
-	if Jeu.a_partie(): txt(Vector2(ga.end.x-4,ga.end.y-34),"Niveau %d"%Jeu.d.niv,22,Color(BL,a*.75),2,GRAS); txt(Vector2(ga.end.x-4,ga.end.y-8),_lieu()+"  ·  "+_duree(),20,Color(CENDRE,a*.9),2)
+	if Jeu.a_partie(): txt(Vector2(x+352,by+h*.5-2),"Niveau %d"%Jeu.d.niv,23,Color(BL,a),0,GRAS); txt(Vector2(x+352,by+h*.5+24),_lieu()+"  ·  "+_duree(),20,Color(CENDRE.lightened(.35),a),0)
 func _lieu()->String: return ["","La Pensée","La Prison","La Terre","Le Tribunal"][clampi(int(Jeu.d.chapitre),0,4)]
 func _duree()->String: var s:=int(Jeu.d.temps); return "%d h %02d"%[s/3600,(s/60)%60] if s>=3600 else "%d min"%(s/60)
 # --- pause
@@ -149,7 +149,7 @@ func _e_pause()->void:
 	L.append(["e:reglages","Réglages","reglages"]); L.append(["quitter","Revenir au titre","esquive"]); var y0:=ga.position.y+92; var h:=minf(82,(ga.end.y-y0)/L.size()-10); for i in L.size(): plaque(L[i][0],Rect2(ga.position.x+20,y0+i*(h+10),370,h),L[i][1],L[i][2])
 	var x:=ga.position.x+450; var y:=y0+24; txt(Vector2(x,y),"Objectif",21,ROUGE.lightened(.2),0,GRAS,0); y=para(Vector2(x,y+34),Jeu.niveau.objectif if is_instance_valid(Jeu.niveau) and "objectif" in Jeu.niveau and Jeu.niveau.objectif!="" else "Aucun. Fais ce que tu veux.",28,ga.end.x-x-10,BL)+18
 	var S:=[["Niveau",str(Jeu.d.niv)],["Essence",str(int(Jeu.d.essence))],["Vaincus",str(int(Jeu.d.tues))],["Temps",_duree()]]; if m: S+=[["Âmes ensorcelées",str(int(Jeu.d.envoutes))],["Juges tombés","%d sur 3"%Jeu.d.juges.size()],["Camps rasés","%d sur 8"%Jeu.d.camps.size()],["Failles refermées",str(maxi(Jeu.d.failles.size(),int(Jeu.d.faille_max)))],["Souvenirs","%d sur 8"%Jeu.d.souvenirs.size()],["Coffres","%d sur 24"%Jeu.d.coffres.size()]]
-	fissure(Vector2(x,y-6),Vector2(ga.end.x-10,y-6),Color(CENDRE,.35),1.4); y+=30; var co:=(ga.end.x-x)/2; for i in S.size(): var p:=Vector2(x+(i%2)*co,y+(i/2)*44); txt(p,S[i][0],22,CENDRE,0,TEXTE,0); txt(p+Vector2(co-46,0),S[i][1],25,BL,2,GRAS,0)
+	fissure(Vector2(x,y-6),Vector2(ga.end.x-10,y-6),Color(CENDRE,.35),1.4); y+=30; var co:=minf((ga.end.x-x)/2,430.0); for i in S.size(): var p:=Vector2(x+(i%2)*co,y+(i/2)*44); txt(p,S[i][0],22,CENDRE,0,TEXTE,0); txt(p+Vector2(co-70,0),S[i][1],25,BL,2,GRAS,0)
 # --- pouvoirs
 func _e_pouvoirs()->void:
 	tete("Pouvoirs"); z.draw_texture_rect(ic("souvenir"),Rect2(ga.end.x-190,ga.position.y+10,38,38),false,ROUGE.lightened(.15)); txt(Vector2(ga.end.x-144,ga.position.y+42),str(int(Jeu.d.essence)),32,BL,0,GRAS)

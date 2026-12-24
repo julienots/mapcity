@@ -100,7 +100,7 @@ func _maj()->void: # objectif et repère
 	Jeu.quete_change.emit()
 func _libre()->String:
 	var n:=0; for i in info.failles.size(): if failles_n[i].visible: var p:=Vector3(info.failles[i][0],0,info.failles[i][1]); if repere==Vector3.INF or p.distance_to(joueur.global_position)<repere.distance_to(joueur.global_position): p.y=sol(p); repere=p
-	n=int(Jeu.d.faille_max); return "Failles : profondeur %d atteinte. Ouvre la suivante."%n
+	n=int(Jeu.d.faille_max); return "Ouvre une première Faille." if n==0 else "Failles : profondeur %d atteinte. Ouvre la suivante."%n
 func _repere_civil()->void:
 	var b=null; var bd:=INF
 	for x in Jeu.etres: if x.vivant and x.camp==2 and x.K.get("civil",false): var d:float=x.global_position.distance_to(joueur.global_position); if d<bd: bd=d; b=x
@@ -331,7 +331,7 @@ func _siege_debut()->void:
 	villes.clear(); await Jeu.hud.voile(1,.5); if not is_inside_tree(): return
 	joueur.global_position=e; joueur.etat=Joueur.SOL; joueur.vis.rotation.y=-PI/2; camr.lacet=-PI/2; for i in fideles.size(): if is_instance_valid(fideles[i]): fideles[i].global_position=e+Vector3(-3-i*.6,0,(i-fideles.size()*.5)*2.0)
 	for i in 10: var t:String=["civil_h1","soldat","civil_f1","civil_h2","soldat","civil_f2"][i%6]; var x:=apparait(t,e+Vector3(-6-(i/5)*2.4,0,(i%5-2)*2.8),0,false); x.suit=true; x.rang_suite=8+i; x.pv*=1.8; x.pv_max=x.pv; x.rotation.y=-PI/2; armee.append(x)
-	Jeu.d.heure=.735; Jeu.hud.voile(0,.8); var k:=Cine.lancer(self); create_tween().tween_property(terre,"menace",.6,8); var g:=Vector3(c[0]-190,0,c[1]); g.y=sol(g); var ke:=Perso.creer("maelle",1.0); add_child(ke); ke.global_position=g; ke.rotation.y=PI/2; ke.jouer("Pistol_Idle"); k.dire("s01"); await k.plan(g+Vector3(-7,1.5,3),g+Vector3(0,1.4,0),g+Vector3(-3.0,1.6,.9),g+Vector3(0,1.55,0),7.6,44,34); k.dire("s02"); await k.plan(e+Vector3(16,2.2,7),e+Vector3(-4,1.6,0),e+Vector3(8,1.5,3.5),e+Vector3(0,1.9,0),7.0,52,42); k.fin(); ke.queue_free(); Jeu.hud.titre("Le Siège","Tes morts-vivants d'obéissance marchent derrière toi"); camr.lacet=-PI/2; objectif="Perce la première ligne."
+	Jeu.d.heure=.735; Jeu.hud.voile(0,.8); var k:=Cine.lancer(self); create_tween().tween_property(terre,"menace",.6,8); var g:=Vector3(c[0]-190,0,c[1]); g.y=sol(g); var ke:=Perso.creer("maelle",1.0); add_child(ke); ke.global_position=g; ke.rotation.y=PI/2; ke.jouer("Pistol_Idle"); k.dire("s01"); await k.plan(g+Vector3(-7,1.5,3),g+Vector3(0,1.4,0),g+Vector3(-3.0,1.6,.9),g+Vector3(0,1.55,0),7.6,44,34); k.dire("s02"); await k.plan(e+Vector3(16,2.2,7),e+Vector3(-4,1.6,0),e+Vector3(8,1.5,3.5),e+Vector3(0,1.9,0),7.0,52,42); k.fin(); ke.queue_free(); Jeu.hud.titre("Le Siège","Tes envoûtés marchent derrière toi"); camr.lacet=-PI/2; objectif="Perce la première ligne."
 	for v in 3:
 		siege=v+1; var q:=Vector3(c[0]-196+v*84,0,c[1]); q.y=sol(q); for b in 5: var bz:=q+Vector3(3,0,(b-2)*3.0); bz.y=sol(bz)-.05; if v>0 or absf(b-2)>0: Decor.pose(self,"concrete_road_barrier",bz,PI/2,1.5)
 		var l:=[]; var ty:Array=[["soldat","soldat","roquettier","soldat","soldat","soldat","soldat","soldat","roquettier","soldat"],["soldat","roquettier","soldat","soldat","roquettier","soldat","soldat","soldat","roquettier","soldat","soldat","soldat"],["sentinelle","lancier","elite","sentinelle","veilleur","veilleur","lancier","soldat","roquettier","elite","colosse"]][v]

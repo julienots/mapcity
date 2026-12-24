@@ -21,6 +21,7 @@ void fragment(){
 	a3=max(a3,0.0); float m=clamp((a2-a3)/max(a1+a2-2.0*a3,.001),0.0,.5);
 	vec2 t=wp.xz*.24; if(i1==2){ vec3 an=abs(n); t=(an.x>an.z?wp.zy:wp.xy)*.13; if(n.y>.80) t=wp.xz*.13; } vec2 t2=wp.xz*.24; if(i2==2) t2=(abs(n.x)>abs(n.z)?wp.zy:wp.xy)*.13;
 	vec4 c1=texture(ta,vec3(t,float(i1))); vec4 n1=texture(tn,vec3(t,float(i1))); vec4 c=c1; vec4 nn=n1;
+	if(i1!=2){ vec4 cb=texture(ta,vec3(vec2(wp.x*.143-wp.z*.118,wp.x*.118+wp.z*.143)+.37,float(i1))); float kb=smoothstep(.40,.60,texture(bruit,wp.xz*.041).r+(cb.a-c1.a)*.35); c1=mix(c1,cb,kb); c=c1; } // second échantillon tourné : casse la répétition
 	if(m>.02){ vec4 c2=texture(ta,vec3(t2,float(i2))); vec4 n2=texture(tn,vec3(t2,float(i2))); float k=smoothstep(-.14,.14,(m-.5)*.9+(c2.a-c1.a)*.55+.20*step(.42,m)); k*=smoothstep(.02,.10,m); c=mix(c1,c2,k); nn=mix(n1,n2,k); }
 	float loin=smoothstep(24.0,140.0,dv); vec3 cl=texture(ta,vec3(wp.xz*.031,float(i1))).rgb; vec3 col=mix(c.rgb,cl,loin*.65)*(.72+.62*br2.r)*(.86+.28*br.r);
 	float ro=clamp(nn.b,.45,1.0); vec2 d=(nn.rg*2.0-1.0)*(1.0-loin*.75)*1.15;
