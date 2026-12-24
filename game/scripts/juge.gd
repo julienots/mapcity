@@ -5,10 +5,15 @@ const J:={
 "iskara":{"nom":"Iskara, la Balance","pv":3300,"ech":1.9,"vit":7.5,"deg":17,"dist":15.0,"ess":700,"flotte":true,"seuils":[.66,.33],"mots":["c11"],"actes":[["volee","piliers","lames","onde_sol"],["volee3","piliers","rayon","lames","renfort"],["volee3","croix","rayon","piliers","lames","onde_sol3"]]},
 "vespre":{"nom":"Vespre, l'Aiguille","pv":2900,"ech":1.7,"vit":13.0,"deg":15,"dist":9.0,"ess":700,"flotte":false,"seuils":[.66,.33],"mots":["c13"],"actes":[["dash3","aiguilles","combo"],["dash3","aiguilles","cage","combo3","clones"],["dash5","cage","aiguilles3","combo3","clones"]]},
 "othmar":{"nom":"Othmar, le Poids","pv":4300,"ech":3.1,"vit":4.4,"deg":25,"dist":9.0,"ess":900,"flotte":false,"seuils":[.66,.33],"mots":["c12"],"actes":[["ecrase","rocs","onde_sol"],["ecrase","rocs","gravite","onde_sol3","combo"],["ecrase3","pluie","gravite","rocs","onde_sol3"]]},
-"tanhel":{"nom":"Tanhel, Premier Juge","pv":6800,"ech":2.5,"vit":9.0,"deg":18,"dist":18.0,"ess":2500,"flotte":true,"seuils":[.75,.5,.25],"mots":["c14"],"actes":[["volee","piliers","rayon"],["croix","volee3","lames","gravite","onde_sol"],["pluie","rayon","renfort","piliers","volee3","dash3"],["croix","pluie","rayon2","volee3","gravite","onde_sol3","lames"]]}}
+"tanhel":{"nom":"Tanhel, Premier Juge","pv":5600,"ech":2.5,"vit":9.0,"deg":18,"dist":18.0,"ess":2500,"flotte":true,"seuils":[.75,.5,.25],"mots":["c14"],"actes":[["volee","piliers","rayon"],["croix","volee3","lames","gravite","onde_sol"],["pluie","rayon","renfort","piliers","volee3","dash3"],["croix","pluie","rayon2","volee3","gravite","onde_sol3","lames"]]}}
 var B:Dictionary; var qui:=""; var seuils:Array=[]; var phase:=0; var occupe:=false; var attente:=1.6; var invul_:=false; var sonne:=0.0; var choc:=0.0; var ordre:Array=[]; var centre_arene:=Vector3.ZERO; var rayon_arene:=30.0; var haut:=0.0; var haut_v:=0.0; var actif_:=false; var col:MeshInstance3D; var renforts:Array=[]; var jeton_:=0; var aura:OmniLight3D; var vit_dash:=Vector3.ZERO; var tr:Trainee; var tr_on:=0.0
 signal phase_change(n:int)
 signal vaincu
+var fige_t:=0.0
+func _process(dt:float)->void: # garde-fou : un juge que rien n'atteint depuis 30 s revient au centre de son arène
+	if not vivant or not actif_ or Jeu.en_cine or not is_instance_valid(Jeu.joueur) or not Jeu.joueur.vivant: fige_t=0.0; return
+	fige_t+=dt
+	if fige_t>30.0: fige_t=0.0; jeton_+=1; occupe=false; attente=.8; menace=0; invul_=false; sonne=0; haut_v=0; vit_dash=Vector3.ZERO; frappes.clear(); _rayon_off(); Fx.explosion(centre(),3.0,Fx.OR); global_position=origine; _repos()
 static func naitre(q:String)->Juge:
 	var j:=Juge.new(); j.qui=q; j.B=J[q]; j.type=q; j.nom=j.B.nom; j.K={"m":q,"pv":j.B.pv,"vit":j.B.vit,"deg":j.B.deg,"por":4.0,"ess":j.B.ess,"ech":j.B.ech,"r":.55*j.B.ech,"att":["Sword_Regular_A"],"tenace":true,"masse":9.0,"boss":true}; j.pv=j.B.pv*(1.0+.09*(Jeu.d.niv-1)); j.pv_max=j.pv; j.rayon=j.K.r; j.masse=9; j.force_=1.0+.05*(Jeu.d.niv-1); j.seuils=j.B.seuils; j.fixe=true; return j
 func _ready()->void:
@@ -189,7 +194,7 @@ func _rayon_off()->void:
 func subir(d:float,recul:=Vector3.ZERO,de=null,leger:=false)->void:
 	if not vivant or invul_ or not actif_ or Jeu.en_cine: return
 	if sonne>0: d*=1.35
-	pv-=d; tv=1.0; perso.param("touche",.7); choc+=d
+	pv-=d; tv=1.0; perso.param("touche",.7); choc+=d; fige_t=0.0
 	if pv<=0: pv=0; _fin_juge(); return
 	if phase<seuils.size() and pv<pv_max*seuils[phase]: _phase_suivante(); return
 	if choc>pv_max*.11 and sonne<=0 and not invul_: choc=0; sonne=2.4; jeton_+=1; occupe=false; vit_dash=Vector3.ZERO; menace=0; haut_v=0; _rayon_off(); _jouer("Hit_Knockback" if not B.flotte else "Hit_Head",.08,.9,true); Fx.explosion(centre(),2.4*B.ech*.6,Fx.ROUGE); Jeu.message.emit("","Garde brisée",1.2); _genou()

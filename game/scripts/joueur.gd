@@ -243,6 +243,7 @@ func _fin_fusion()->void: create_tween().tween_method(func(v): perso.p_umna("sym
 func subir(deg:float,recul:=Vector3.ZERO,_de=null,_leger:=false)->void:
 	if not vivant or invul>0 or Jeu.en_cine or not actif: return
 	hors_combat=0; if fusion>0: deg*=.35
+	if is_instance_valid(Jeu.niveau) and Jeu.niveau.boss!=null: deg*=Jeu.niveau.clemence
 	vie-=deg; touche_v=1.0; change.emit(); Fx.secousse(clampf(deg*.012,.05,.5),.2); Jeu.vibrer(int(clampf(deg,10,60)))
 	if deg>1.5: Son.ici("touche",centre(),-3)
 	if deg>=24 and bloque<=0 and fusion<=0 and etat!=VOL: anim("Hit_Knockback" if deg>=40 else "Hit_Chest",1.3); bloque=.32; action=0; _frappes.clear(); velocity+=recul

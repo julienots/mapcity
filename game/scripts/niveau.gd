@@ -2,7 +2,7 @@ class_name Niveau extends Node3D
 ## Base commune des lieux : sol analytique, apparitions, fidèles, récompenses, temps figé.
 signal termine(suivant)
 var joueur:Joueur; var camr:CameraJeu; var env:Environment; var we:WorldEnvironment; var soleil:DirectionalLight3D; var fini:=false; var actif:=false; var reapparition:=Vector3.ZERO; var fideles:Array=[]; var legion:Array=[]
-var objectif:=""; var repere:Vector3=Vector3.INF; var en_combat:=0.0; var mus_calme:=""; var mus_combat:=""; var mus_boss:=""; var boss=null
+var objectif:=""; var repere:Vector3=Vector3.INF; var en_combat:=0.0; var mus_calme:=""; var mus_combat:=""; var mus_boss:=""; var boss=null; var clemence:=1.0; var clem_b:=""
 func ressources()->Array: return []
 func construire()->void: pass
 func demarrer()->void: pass
@@ -46,6 +46,9 @@ func _mort_etre(e)->void:
 	elif e.camp==0:
 		fideles.erase(e); legion.erase(e)
 func _mort_joueur()->void:
+	if boss!=null and is_instance_valid(boss): # chaque défaite contre un même juge émousse un peu ses coups
+		clemence=maxf(.45,(clemence if clem_b==boss.type else 1.0)*.84); clem_b=boss.type
+	else: clemence=1.0
 	Engine.time_scale=.35; await get_tree().create_timer(1.6,true,false,true).timeout; Engine.time_scale=1.0; if not is_inside_tree(): return
 	await Jeu.hud.voile(1.0,.6); if not is_inside_tree(): return
 	reprise(); joueur.ressusciter(reapparition); Projectile.tout_effacer(); Jeu.sauver(); Son.dire("c15",true); await Jeu.hud.voile(0.0,.9)

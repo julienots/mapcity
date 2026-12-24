@@ -44,16 +44,17 @@ func bot(du):
 			if bt>1.0 and H.passer and H.passer_cb.is_valid(): H.passer_cb.call(); bt=0
 			continue
 		if not j.vivant: if bv>0: bmorts+=1; bv=-1; print("  [%.0f] MORT à %s boss %.2f"%[t,j.global_position,N.boss.pv/N.boss.pv_max if N.boss and is_instance_valid(N.boss) else -1]) 
+		if fmod(t,20.0)<dt and N.boss and is_instance_valid(N.boss): print("  [%.0f] boss %s pv %.2f etat %s cible %s dist %.1f | joueur %s vie %.0f etat %s"%[t,N.boss.global_position,N.boss.pv/N.boss.pv_max,str(N.boss.get('etape_att')),N.boss.cible!=null,N.boss.global_position.distance_to(j.global_position),j.global_position,j.vie,j.etat])
 		if not j.vivant: continue
 		bv=j.vie; if N.has_method("bot"): N.bot(j,t); continue
-		var c=null; var bd=60.0
+		var c=null; var bd=(60.0 if N.boss==null else 160.0)
 		for e in J.etres: if e.vivant and e.camp==1 and (e.alerte or e.global_position.distance_to(j.global_position)<25): var d=e.global_position.distance_to(j.global_position); if d<bd: bd=d; c=e
 		var fr=Engine.get_physics_frames()
 		if not N.interactions().is_empty() and fr%40==0:
 			for i in N.interactions(): if i.pos.distance_to(j.global_position)<i.rayon: N.interagir(i); break
 		if J.d.symbiote and j.fusion_prete(): j.fusionner()
 		if c:
-			var v=c.centre()-j.centre(); N.camr.lacet=atan2(-v.x,-v.z); N.camr.tangage=clampf(atan2(v.y,Vector2(v.x,v.z).length()),-.9,.9); var dev=j.global_position+Vector3(v.x,0,v.z).normalized()*3; j.entree=Vector2(0,-1) if bd>3.5 and N.sol(dev)>-50 else Vector2.ZERO
+			var v=c.centre()-j.centre(); N.camr.lacet=atan2(-v.x,-v.z); N.camr.tangage=clampf(atan2(v.y,Vector2(v.x,v.z).length()),-.9,.9); var dev=j.global_position+Vector3(v.x,0,v.z).normalized()*3; j.entree=Vector2(0,-1) if bd>3.5 and (j.etat==2 or N.sol(dev)>-50) else Vector2.ZERO
 			if v.y>4 and j.etat!=2: if fr%30==0: j.sauter(true)
 			if fr%30==15: j.saut_tenu=false
 			if c.menace>0 and c.menace<.3 and c.cible==j and randf()<.35: j.entree=Vector2(1,0); j.esquiver()

@@ -126,7 +126,7 @@ L = [
 ("c05","umna","Assez."),("c06","umna","Que le ciel tombe."),("c07","umna","Plus rien ne bouge."),("c08","umna","Tous ensemble, mes fidèles."),
 ("c09","umna","La pierre se souvient."),("c10","korvane","Reviens dans ta cage !"),("c11","iskara","Insuffisant."),("c12","othmar","Plie."),
 ("c13","vespre","Trop lent !"),("c14","tanhel","Silence dans la salle."),("c15","coeur","Relève-toi. Tu ne peux pas mourir. Tu peux seulement avoir mal."),
-("c16","soldat","Feu ! Feu à volonté !"),("c17","villageoise","Courez !"),("c18","vhorr","Nous mangeons."),
+("c16","soldat","Feu ! Feu à volonté !"),("c17","villageoise","Courez !"),("c18","vhorr","Ensemble, nous avons faim."),
 # --- Souvenirs à trouver
 ("r01","umna","Premier souvenir. Une étoile m'a demandé son nom. Je ne lui ai pas répondu. J'y pense encore."),
 ("r02","umna","Deuxième souvenir. Tanhel n'était pas un juge. C'était mon élève."),
