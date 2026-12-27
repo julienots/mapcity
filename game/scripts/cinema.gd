@@ -8,7 +8,7 @@ func ton(ombres:Vector3,lum:Vector3,contraste:=1.1,satur:=1.06,vign:=.38)->Cinem
 	return self
 func rais(dir:Vector3,coul:Color,f:float)->void: astre=dir; force_r=f; m.set_shader_parameter("teinte_rais",coul) # dir : vers l'astre
 func _process(dt:float)->void:
-	var q:=int(Jeu.reglages.qualite); var k:=0.0; m.set_shader_parameter("pique",[.35,.55,.35][q]); _c=lerpf(_c,Fx.secousse_f,minf(1,dt*12)); m.set_shader_parameter("choc",_c if _c>.25 else 0.0)
+	var q:=int(Jeu.reglages.qualite); var k:=0.0; m.set_shader_parameter("pique",[.35,.55,.35][q]); m.set_shader_parameter("clarte",pow(2.0,(.5-float(Jeu.reglages.clarte))*1.2)); _c=lerpf(_c,Fx.secousse_f,minf(1,dt*12)); m.set_shader_parameter("choc",_c if _c>.25 else 0.0)
 	if q>0 and astre!=Vector3.INF and is_instance_valid(Jeu.cam) and Jeu.cam.is_inside_tree():
 		var c:Camera3D=Jeu.cam; var f:float=(-c.global_basis.z).dot(astre)
 		if f>.12: var p:=c.unproject_position(c.global_position+astre*100.0)/c.get_viewport().get_visible_rect().size; m.set_shader_parameter("soleil",p); k=force_r*smoothstep(.12,.55,f)

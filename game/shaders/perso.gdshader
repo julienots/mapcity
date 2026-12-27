@@ -13,6 +13,7 @@ instance uniform float envoute = 0.0;
 instance uniform float touche = 0.0;
 instance uniform float cendre = 0.0; // 0 vivant, 1 réduit en cendres
 instance uniform float fige = 0.0;
+instance uniform float juges = 0.0; // 1 : du camp des Juges, cerné d'or pour rester lisible dans le noir
 varying float haut;
 void vertex(){
 	haut=VERTEX.y; float k=civil?0.0:COLOR.r;
@@ -26,6 +27,7 @@ void fragment(){
 	vec3 em=lueur*m.r*energie*(3.2+1.2*sin(TIME*2.0+b.r*6.0));
 	// envoûtement : veines rouges, yeux vides, peau grise
 	if(envoute>0.001){ float v=smoothstep(.055,.0,abs(b.r-.5))*(.5+.5*sin(TIME*2.0+haut*5.0)); al=mix(al,vec3(dot(al,vec3(.33)))*vec3(.62,.50,.52),envoute*.75); em+=vec3(1.0,.06,.03)*envoute*(v*1.5+f*.8); if(!civil) em=mix(em,vec3(1.0,.08,.03)*m.r*4.0,envoute); }
+	{ float c=1.0-clamp(abs(dot(NORMAL,VIEW)),0.0,1.0); em+=vec3(1.0,.44,.11)*juges*(civil?1.0:.22)*(c*c*(.26+.40*smoothstep(3.0,30.0,length(VERTEX)))+.014)+vec3(.10,.12,.16)*f*(1.0-juges); }
 	al=mix(al,vec3(.45,.40,.42)*dot(al,vec3(.6)),fige*.8); em+=vec3(.55,.5,.6)*f*fige;
 	if(cendre>0.001){ float d=b.r*.75+b.b*.35-1.12*(1.0-cendre)+.12; if(d>0.12) discard; float e=smoothstep(-.12,.12,d); al=mix(al,vec3(.02),smoothstep(-.35,.0,d)); em+=vec3(1.0,.16,.04)*e*e*7.0; }
 	ALBEDO=al; EMISSION=em+vec3(1.0,.35,.25)*touche*(.12+f*1.4);

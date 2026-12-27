@@ -185,8 +185,8 @@ func _e_reglages()->void:
 		txt(Vector2(px,py+26),nom,24,BL,0,TEXTE,0); var q:=Rect2(px+170,py-6,co-240,48); var l:=q.size.x-20; var c:=q.position+Vector2(10,24); z.draw_line(c,c+Vector2(l,0),Color(.42,.38,.39),6); fissure(c,c+Vector2(l*v,0),ROUGE,5); var p:=c+Vector2(l*v,0); var e:=15.0 if cur!="g:"+k or appui<0 else 19.0; z.draw_colored_polygon(PackedVector2Array([p+Vector2(0,-e*1.25),p+Vector2(e*.8,-e*.1),p+Vector2(e*.1,e*1.25),p+Vector2(-e*.8,e*.1)]),BL); zones.append(["g:"+k,q])
 	gl.call(x,y+pas*2,"Caméra","sensibilite",inverse_lerp(.4,2.0,r.sensibilite)); var bas:=func(px:float,py:float,nom:String,k:String)->void:
 		txt(Vector2(px,py+26),nom,24,BL,0,TEXTE,0); var v:bool=r[k]; plaque("r:"+k,Rect2(px+co-206,py-8,136,54),"Oui" if v else "Non","",true,22,v)
-	bas.call(x,y+pas*3,"Inverser haut et bas","inverser"); bas.call(x,y+pas*4,"Sous-titres","soustitres"); var x2:=x+co; gl.call(x2,y,"Musique","musique",r.musique); gl.call(x2,y+pas,"Effets","effets",r.effets); gl.call(x2,y+pas*2,"Voix","voix",r.voix); bas.call(x2,y+pas*3,"Vibrations","vibration")
-	para(Vector2(x2,y+pas*4+16),"Si l'image saccade ou si le téléphone chauffe, choisis « Légère » ou 30 i/s.",20,co-70,CENDRE)
+	bas.call(x,y+pas*3,"Inverser haut et bas","inverser"); bas.call(x,y+pas*4,"Sous-titres","soustitres"); var x2:=x+co; gl.call(x2,y,"Musique","musique",r.musique); gl.call(x2,y+pas,"Effets","effets",r.effets); gl.call(x2,y+pas*2,"Voix","voix",r.voix); bas.call(x2,y+pas*3,"Vibrations","vibration"); gl.call(x2,y+pas*4,"Luminosité","clarte",r.clarte)
+	para(Vector2(x2,y+pas*5-4),"Si l'image saccade ou si le téléphone chauffe, choisis « Légère » ou 30 i/s.",20,co-70,CENDRE)
 # --- carte
 func _kc()->float: return (ga.end.y-ga.position.y-84)/2048.0*czoom
 func _e_carte()->void:

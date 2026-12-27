@@ -29,6 +29,7 @@ func _ready()->void:
 		if K.has("teinte"): _teinter(K.teinte)
 		if type=="colosse": perso.ap.speed_scale=.7
 	else: corps=(load("res://assets/decor/oeil.glb") as PackedScene).instantiate(); add_child(corps)
+	if perso: perso.param("juges",1.0 if camp==1 else 0.0)
 	if camp==0: _envouter_visuel(1.0)
 func _exit_tree()->void: Jeu.etres.erase(self)
 static var _teintes:={}
@@ -289,6 +290,7 @@ func _mourir(recul:Vector3)->void:
 # --- ensorcellement
 func ensorceler()->void:
 	if camp==0 or not vivant: return
+	if perso: perso.param("juges",0.0)
 	camp=0; hostile=false; alerte=false; cible=null; pv_max=K.pv*2.2*(1.0+.14*(Jeu.d.niv-1)); pv=pv_max; force_=1.3+.17*(Jeu.d.niv-1); etat=E.GENOUX; _jouer("Genoux",.35); create_tween().tween_method(_envouter_visuel,0.0,1.0,1.4); Fx.etincelles(centre(),Fx.ROUGE,.6); Fx.onde(global_position,2.6,Fx.ROUGE,1.0); Son.ici("envoute",centre(),0)
 	await get_tree().create_timer(2.1).timeout
 	if is_instance_valid(self) and vivant and etat==E.GENOUX: etat=E.REPOS; _jouer("Idle",.4)

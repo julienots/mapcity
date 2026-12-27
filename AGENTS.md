@@ -25,6 +25,13 @@ Demande du propriétaire : personnage plus proche, plus stylé, plus réaliste, 
 - **Image finale** : `cinema.gd` et `cinema.gdshader` (rais, étalonnage, netteté, vignette), réglés par lieu.
 - **Contrôle** : `outils/studio.gd` fait le portrait du héros dans le moteur ; `essai` connaît `repere` et `ennemi:<mètres>`.
 
+## Passage au noir 1.2.0 (27 décembre 2026)
+Demande du propriétaire : « Plus dark ».
+- **Terre sous l'éclipse** (`ciel_terre.gdshader`, `terre.gd` fonction `heure`) : disque noir et couronne, ciel de cendre, étoiles en plein jour, végétation et tuiles sous la suie, cendres qui tombent, fenêtres et lampes toujours allumées.
+- Brume (`fog_light_color`) : la couleur est en sRGB, celle du ciel en linéaire. Les garder accordées, sinon une bande apparaît à l'horizon.
+- **Lisibilité** : liseré or sur le camp des Juges (paramètre `juges` de `perso.gdshader`), liseré froid sur le héros. Ne pas assombrir la nuit sans regarder un camp de soldats à `heure` 0.95.
+- Réglage « Luminosité » (`clarte`, 0.5 = image voulue), appliqué dans `cinema.gdshader`.
+
 ## Tâches restantes
 Fait le 24 décembre 2026 : tâches 1, 3, 4 et 6. APK 1.0.0 signé et remis au propriétaire (277 Mo). Bot sans erreur de script : Prison 0 mort, Tribunal 4 morts, Terre 4 à 8 morts selon l'étape de départ, objectifs qui avancent mais pas de fin atteinte dans le temps donné. La fin normale du film (sans « Passer ») reste à voir.
 
@@ -66,7 +73,7 @@ Commandes d'`essai` : `set:clé=json`, `niv:pensee|prison|monde|tribunal`, `w:se
 - `XDG_DATA_HOME=/tmp/xx` isole la sauvegarde. Pas plus de deux rendus logiciels à la fois sur 4 cœurs.
 
 ## Exporter
-**L'APK (1.1.1, code 5) a été remis au propriétaire : toute mise à jour doit utiliser la même clé**, qu'il a reçue à part. La lui demander. N'en créer une neuve que si elle est perdue (il faudra alors désinstaller le jeu, sauvegarde comprise).
+**L'APK (1.2.0, code 6) a été remis au propriétaire : toute mise à jour doit utiliser la même clé**, qu'il a reçue à part. La lui demander. N'en créer une neuve que si elle est perdue (il faudra alors désinstaller le jeu, sauvegarde comprise).
 ```
 mkdir -p ~/cles && (umask 077; openssl rand -hex 16 | tr -d '\n' > ~/cles/mdp)
 keytool -genkeypair -keystore ~/cles/umna.keystore -alias umna -keyalg RSA -keysize 2048 -validity 10000 -storepass "$(cat ~/cles/mdp)" -keypass "$(cat ~/cles/mdp)" -dname "CN=Super Essence Studio"

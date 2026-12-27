@@ -3,7 +3,7 @@ class_name Terre extends Node3D
 signal progres(f:float)
 const DIMS:=[Vector2(18,18),Vector2(19,18),Vector2(18,20),Vector2(20,20),Vector2(16,20),Vector2(20,18)]
 const ETAGES:=[5,7,9,12,16,21]; const ARB:=["sapin_a","sapin_b","chene_a","chene_b","mort_a"]; const LARG:=[13.53,10.40,10.57,8.48,6.25]
-var info:Dictionary; var ter:Terrain; var bats:Array=[]; var maisons:Array=[]; var grille:={}; var chutes:Array=[]; var mats_bat:Array=[]; var vitres:Array=[]; var herbe:MultiMeshInstance3D; var mat_herbe:ShaderMaterial; var soleil:DirectionalLight3D; var env:Environment; var ciel:ShaderMaterial; var proches_a:Array=[]; var loins_a:Array=[]; var menace:=0.0; var couvert:=.42; var pluie:GPUParticles3D; var lampes:Array=[]; var feux:Array=[]; var nuit:=0.0; var forcer_h:=-1.0
+var info:Dictionary; var ter:Terrain; var bats:Array=[]; var maisons:Array=[]; var grille:={}; var chutes:Array=[]; var mats_bat:Array=[]; var vitres:Array=[]; var herbe:MultiMeshInstance3D; var mat_herbe:ShaderMaterial; var soleil:DirectionalLight3D; var env:Environment; var ciel:ShaderMaterial; var proches_a:Array=[]; var loins_a:Array=[]; var menace:=0.0; var couvert:=.42; var cendres:GPUParticles3D; var pluie:GPUParticles3D; var lampes:Array=[]; var feux:Array=[]; var nuit:=0.0; var forcer_h:=-1.0
 func construire()->void:
 	info=JSON.parse_string(FileAccess.get_file_as_string("res://assets/monde/monde.json")); ter=Terrain.new(); add_child(ter); ter.charger(); progres.emit(.15); await get_tree().process_frame
 	_cite(); progres.emit(.35); await get_tree().process_frame
@@ -58,7 +58,7 @@ func _villages()->void:
 		var t:=int(m[2]); var y:=sol(m[0],m[1]); var o:=Decor.pose(self,noms[t],Vector3(m[0],y,m[1]),m[3]+(PI if t!=3 else 0.0)); if t==3: _cadran(o)
 		var d:Vector3=[Vector3(8.6,6,7),Vector3(9.6,8,7.8),Vector3(9.5,6,7),Vector3(9,14,19)][t]; var b:=Decor.boite(self,Vector3(m[0],y+d.y*.5-.5,m[1]),d,m[3]); var e:={"rond":true,"x":m[0],"z":m[1],"r":5.4 if t!=3 else 9.0,"n":o,"corps":b,"pv":170.0 if t!=3 else 520.0,"mort":false,"village":m[4],"maison":true,"y":y,"h":d.y}; maisons.append(e); _inscrire(m[0],m[1],e.r,e)
 		for q in o.find_children("*","MeshInstance3D",true,false):
-			q.visibility_range_end=520; for s in q.mesh.get_surface_count(): var a=q.mesh.surface_get_material(s); if a and "Vitre" in a.resource_name and not a in vitres: vitres.append(a)
+			q.visibility_range_end=520; for s in q.mesh.get_surface_count(): var a=q.mesh.surface_get_material(s); _matiere(a)
 		for k in 2: var an:float=m[3]+r.randf_range(-1,1); var p:=Vector3(m[0]-sin(an)*7.4,0,m[1]-cos(an)*7.4); p.y=sol(p.x,p.z); (ca if r.randf()<.5 else fu).append(Transform3D(Basis(Vector3.UP,r.randf()*6).scaled(Vector3.ONE*r.randf_range(1.1,1.7)),p))
 	for v in info.villages:
 		var c=info.villages[v]
@@ -68,9 +68,10 @@ func _villages()->void:
 			else: bo.append(Transform3D(Basis(Vector3.UP,a).scaled(Vector3.ONE*1.1),p))
 	_tuiles("res://assets/decor/","wooden_crate_01",ca,256,120,false); _tuiles("res://assets/decor/","Barrel_01",fu,256,120,false); _tuiles("res://assets/decor/","tree_stump_01",bo,256,160,false)
 func _flamme(p:Vector3)->void:
-	var g:=GPUParticles3D.new(); g.amount=18; g.lifetime=1.1; g.visibility_range_end=140; g.visibility_aabb=AABB(Vector3(-2,-1,-2),Vector3(4,6,4)); var m:=ParticleProcessMaterial.new(); m.direction=Vector3.UP; m.spread=12; m.initial_velocity_min=1.2; m.initial_velocity_max=2.4; m.gravity=Vector3(0,1,0); m.scale_min=.5; m.scale_max=1.2; m.emission_shape=ParticleProcessMaterial.EMISSION_SHAPE_SPHERE; m.emission_sphere_radius=.35; m.color=Color(3.2,.9,.22,.8); var cu:=CurveTexture.new(); var c:=Curve.new(); c.add_point(Vector2(0,.5)); c.add_point(Vector2(.2,1)); c.add_point(Vector2(1,0)); cu.curve=c; m.scale_curve=cu; g.process_material=m
-	var q:=QuadMesh.new(); q.size=Vector2(.7,.9); var s:=StandardMaterial3D.new(); s.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED; s.blend_mode=BaseMaterial3D.BLEND_MODE_ADD; s.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA; s.albedo_texture=Fx.point(); s.vertex_color_use_as_albedo=true; s.billboard_mode=BaseMaterial3D.BILLBOARD_PARTICLES; q.material=s; g.draw_pass_1=q; g.position=p+Vector3(0,.3,0); g.cast_shadow=0; add_child(g)
-	var l:=OmniLight3D.new(); l.light_color=Color(1,.5,.2); l.omni_range=12; l.light_energy=2.2; l.position=p+Vector3(0,1.4,0); l.distance_fade_enabled=true; l.distance_fade_begin=60; l.distance_fade_length=20; add_child(l)
+	var f:=MeshInstance3D.new(); var qf:=QuadMesh.new(); qf.size=Vector2(1.7,2.3); qf.center_offset=Vector3(0,1.05,0); f.mesh=qf; f.material_override=Fx._sm("flamme"); f.position=p; f.cast_shadow=0; f.visibility_range_end=160; f.custom_aabb=AABB(Vector3(-2,-1,-2),Vector3(4,5,4)); add_child(f)
+	var g:=GPUParticles3D.new(); g.amount=14; g.lifetime=2.2; g.visibility_range_end=70; g.visibility_aabb=AABB(Vector3(-3,-1,-3),Vector3(6,8,6)); var m:=ParticleProcessMaterial.new(); m.direction=Vector3.UP; m.spread=22; m.initial_velocity_min=1.0; m.initial_velocity_max=2.6; m.gravity=Vector3(.15,.5,0); m.turbulence_enabled=true; m.turbulence_noise_strength=1.4; m.turbulence_noise_scale=2.0; m.scale_min=.4; m.scale_max=1.1; m.emission_shape=ParticleProcessMaterial.EMISSION_SHAPE_SPHERE; m.emission_sphere_radius=.35; m.color=Color(3.6,.8,.18,1); var cu:=CurveTexture.new(); var c:=Curve.new(); c.add_point(Vector2(0,1)); c.add_point(Vector2(1,0)); cu.curve=c; m.scale_curve=cu; g.process_material=m
+	var q:=QuadMesh.new(); q.size=Vector2(.05,.05); var s:=StandardMaterial3D.new(); s.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED; s.blend_mode=BaseMaterial3D.BLEND_MODE_ADD; s.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA; s.albedo_texture=Fx.point(); s.vertex_color_use_as_albedo=true; s.billboard_mode=BaseMaterial3D.BILLBOARD_PARTICLES; s.billboard_keep_scale=true; q.material=s; g.draw_pass_1=q; g.position=p+Vector3(0,.5,0); g.cast_shadow=0; add_child(g)
+	var l:=OmniLight3D.new(); l.light_color=Color(1,.5,.2); l.omni_range=12; l.light_energy=3.0; l.position=p+Vector3(0,1.4,0); l.distance_fade_enabled=true; l.distance_fade_begin=60; l.distance_fade_length=20; add_child(l)
 func _arbres()->void:
 	var q:=int(Jeu.reglages.qualite); var ec:=[]; for c in [Color(.36,.27,.20),Color(.34,.25,.19),Color(.38,.33,.26),Color(.46,.42,.36),Color(.42,.38,.33)]: var m:=ShaderMaterial.new(); m.shader=load("res://shaders/ecorce.gdshader"); m.set_shader_parameter("ta",load("res://assets/tex/rock_boulder_cracked_diff.jpg")); m.set_shader_parameter("teinte",c); ec.append(m)
 	for t in 5:
@@ -93,29 +94,40 @@ func _herbe()->void:
 	var r:=RandomNumberGenerator.new(); r.seed=1; var tr:=[]; for i in n: var e:=r.randf_range(.65,1.15); tr.append(Transform3D(Basis(Vector3.UP,r.randf()*TAU).scaled(Vector3(e*1.15,e,e*1.15)),Vector3(r.randf_range(-po,po),0,r.randf_range(-po,po))))
 	if herbe: herbe.queue_free()
 	herbe=Decor.semis(self,me,tr); herbe.custom_aabb=AABB(Vector3(-3000,-100,-3000),Vector3(6000,900,6000))
+func _matiere(a)->void:
+	if not a is StandardMaterial3D: return
+	if not "Vitre" in a.resource_name: _cendrer(a)
+	elif not a in vitres: vitres.append(a)
+func _cendrer(a:StandardMaterial3D)->void: # tuiles et pierres passées sous la suie ; valeur absolue, la ressource est partagée
+	var c:Color=a.get_meta("clair") if a.has_meta("clair") else a.albedo_color; a.set_meta("clair",c); var toit:=a.resource_name.contains("Toit"); a.albedo_color=c*(Color(.40,.34,.36) if toit else Color(.60,.58,.62)); a.albedo_color.a=c.a
+func _cendres()->void: # flocons de cendre et quelques braises, tout autour de la caméra
+	cendres=GPUParticles3D.new(); cendres.amount=110; cendres.lifetime=7.0; cendres.preprocess=6; cendres.cast_shadow=0; cendres.visibility_aabb=AABB(Vector3(-24,-24,-24),Vector3(48,48,48)); var m:=ParticleProcessMaterial.new(); m.emission_shape=ParticleProcessMaterial.EMISSION_SHAPE_BOX; m.emission_box_extents=Vector3(15,6,15); m.direction=Vector3(.7,-1,.2); m.spread=35; m.initial_velocity_min=.3; m.initial_velocity_max=1.1; m.gravity=Vector3(.06,-.10,.02); m.turbulence_enabled=true; m.turbulence_noise_strength=.6; m.turbulence_noise_scale=3.0; m.angle_min=-180; m.angle_max=180; m.angular_velocity_min=-60; m.angular_velocity_max=60; m.scale_min=.35; m.scale_max=1.2
+	var g:=Gradient.new(); g.offsets=PackedFloat32Array([0,.80,.88,.89,1]); g.colors=PackedColorArray([Color(.16,.15,.16,.75),Color(.34,.32,.33,.75),Color(.24,.22,.22,.75),Color(3.2,.55,.14,1),Color(2.2,.30,.08,1)]); g.interpolation_mode=Gradient.GRADIENT_INTERPOLATE_CONSTANT; var gt:=GradientTexture1D.new(); gt.gradient=g; gt.use_hdr=true; m.color_initial_ramp=gt; cendres.process_material=m
+	var q:=QuadMesh.new(); q.size=Vector2(.045,.06); var s:=StandardMaterial3D.new(); s.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED; s.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA; s.albedo_texture=Fx.point(); s.vertex_color_use_as_albedo=true; s.billboard_mode=BaseMaterial3D.BILLBOARD_PARTICLES; s.billboard_keep_scale=true; q.material=s; cendres.draw_pass_1=q; add_child(cendres)
 func _pluie()->void:
+	_cendres()
 	pluie=GPUParticles3D.new(); pluie.amount=420; pluie.lifetime=.9; pluie.emitting=false; pluie.cast_shadow=0; pluie.visibility_aabb=AABB(Vector3(-20,-20,-20),Vector3(40,40,40)); var m:=ParticleProcessMaterial.new(); m.emission_shape=ParticleProcessMaterial.EMISSION_SHAPE_BOX; m.emission_box_extents=Vector3(14,1,14); m.direction=Vector3(.12,-1,0); m.spread=2; m.initial_velocity_min=19; m.initial_velocity_max=24; m.gravity=Vector3(0,-9,0); m.particle_flag_align_y=true; pluie.process_material=m; var q:=QuadMesh.new(); q.size=Vector2(.018,.75); var s:=StandardMaterial3D.new(); s.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED; s.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA; s.albedo_color=Color(.75,.80,.88,.30); s.billboard_mode=BaseMaterial3D.BILLBOARD_FIXED_Y; s.billboard_keep_scale=true; s.cull_mode=BaseMaterial3D.CULL_DISABLED; q.material=s; pluie.draw_pass_1=q; add_child(pluie)
 # --- heure, météo
 func heure(h:float,dt:float)->void: # h 0..1, .5 = midi
 	if forcer_h>=0: h=forcer_h
 	var a:=(h-.25)*TAU; var S:=Vector3(cos(a)*.95,sin(a)*.62,.46).normalized(); var j:=smoothstep(-.06,.24,S.y); var co:=(1.0-smoothstep(.04,.34,absf(S.y)))*smoothstep(-.18,-.02,S.y); nuit=1.0-smoothstep(-.02,.16,S.y); var m:=menace
 	var L:=S if S.y>-.05 else -S; if L.y<.12: L.y=.12
-	soleil.global_basis=Basis.looking_at(-L.normalized(),Vector3.UP); var cs:=Color(1,.90,.74).lerp(Color(1,.50,.24),co) if S.y>-.05 else Color(.55,.66,.95); soleil.light_color=cs.lerp(Color(1,.22,.12),m*.75); soleil.light_energy=lerpf(.80,2.35,j)*(1.0-.35*smoothstep(.55,1,couvert))*(1.0-.25*m)
-	var fo:=Color(.030,.036,.060).lerp(Color(.50,.60,.70),j).lerp(Color(.72,.38,.24),co*.75).lerp(Color(.20,.028,.020),m*.8); env.fog_light_color=fo; env.fog_density=lerpf(.0011,.0020,couvert)*(1+m*.8); env.ambient_light_color=Color(.17,.21,.34).lerp(Color(.42,.54,.74),j).lerp(Color(.56,.42,.50),co*.6).lerp(Color(.42,.14,.12),m*.7); env.ambient_light_energy=lerpf(1.45,.72,j)
+	soleil.global_basis=Basis.looking_at(-L.normalized(),Vector3.UP); var cs:=Color(.74,.76,.86).lerp(Color(1,.34,.16),co) if S.y>-.05 else Color(.55,.66,.95); soleil.light_color=cs.lerp(Color(1,.22,.12),m*.75); soleil.light_energy=lerpf(1.05,1.45,j)*(1.0-.35*smoothstep(.55,1,couvert))*(1.0-.25*m)
+	var fo:=Color(.125,.140,.190).lerp(Color(.275,.265,.285),j).lerp(Color(.42,.20,.15),co*.75).lerp(Color(.20,.028,.020),m*.8); env.fog_light_color=fo; env.fog_density=lerpf(.0034,.0054,couvert)*(1+m*.8); env.ambient_light_color=Color(.20,.23,.33).lerp(Color(.40,.42,.50),j).lerp(Color(.38,.24,.25),co*.6).lerp(Color(.42,.14,.12),m*.7); env.ambient_light_energy=lerpf(2.3,.80,j)
 	if Jeu.niveau and Jeu.niveau.cinema:
-		var ci:Cinema=Jeu.niveau.cinema; ci.rais(S,Color(1,.80,.52).lerp(Color(1,.45,.20),co),(.55+.9*co)*smoothstep(-.05,.05,S.y)); ci.ton(Vector3(-.014,.0,.020)*(1+nuit)+Vector3(.03,-.004,-.012)*m,Vector3(1.05,1.0,.92).lerp(Vector3(.96,1.0,1.06),nuit),1.30,1.12-.12*nuit,.34+.12*nuit)
+		var ci:Cinema=Jeu.niveau.cinema; ci.rais(S,Color(1,.34,.18),(.75+.6*co)*smoothstep(-.05,.05,S.y)); ci.ton(Vector3(-.014,.0,.020)*(1+nuit)+Vector3(.03,-.004,-.012)*m,Vector3(1.05,.98,.94).lerp(Vector3(.96,1.0,1.06),nuit),1.42,.92,.50)
 	ciel.set_shader_parameter("dir_soleil",S); ciel.set_shader_parameter("jour",j); ciel.set_shader_parameter("couche",co*(1-m*.6)); ciel.set_shader_parameter("menace",m); ciel.set_shader_parameter("couvert",couvert)
-	for b in mats_bat: b.set_shader_parameter("nuit",nuit)
-	for v in vitres: v.emission_energy_multiplier=.25+nuit*2.6
+	for b in mats_bat: b.set_shader_parameter("nuit",maxf(nuit,.6))
+	for v in vitres: v.emission_energy_multiplier=1.1+nuit*1.75
 	ter.mat_eau.set_shader_parameter("nuit",nuit)
 	if is_instance_valid(Jeu.cam):
 		var c:=Jeu.cam.global_position; ter.recentrer(c); mat_herbe.set_shader_parameter("centre",c); if is_instance_valid(Jeu.joueur): mat_herbe.set_shader_parameter("pied",Jeu.joueur.global_position)
-		herbe.visible=c.y-sol(c.x,c.z)<60; pluie.global_position=c+Vector3(0,9,0); pluie.emitting=couvert>.80
+		herbe.visible=c.y-sol(c.x,c.z)<60; pluie.global_position=c+Vector3(0,9,0); pluie.emitting=couvert>.80; cendres.global_position=c+Vector3(0,3,0); cendres.emitting=couvert<=.80
 	# lampadaires proches
 	_tl-=dt
 	if _tl<=0 and info.has("lampes") and is_instance_valid(Jeu.joueur):
-		_tl=.6; var p:Vector3=Jeu.joueur.global_position; var l:=[]; if nuit>.2: for q in info.lampes: if q.distance_squared_to(p)<2600: l.append(q)
-		l.sort_custom(func(x,y): return x.distance_squared_to(p)<y.distance_squared_to(p)); for i in lampes.size(): lampes[i].visible=i<l.size(); if i<l.size(): lampes[i].global_position=l[i]+Vector3(0,5.6,0); lampes[i].light_energy=2.4*nuit
+		_tl=.6; var p:Vector3=Jeu.joueur.global_position; var l:=[]; for q in info.lampes: if q.distance_squared_to(p)<2600: l.append(q)
+		l.sort_custom(func(x,y): return x.distance_squared_to(p)<y.distance_squared_to(p)); for i in lampes.size(): lampes[i].visible=i<l.size(); if i<l.size(): lampes[i].global_position=l[i]+Vector3(0,5.6,0); lampes[i].light_energy=2.4*maxf(nuit,.65)
 var _tl:=0.0
 # --- destruction
 func detruire(o:Dictionary,p:Vector3)->void:

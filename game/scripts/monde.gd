@@ -122,7 +122,7 @@ func _process(dt:float)->void:
 	super(dt)
 	if not is_instance_valid(joueur): return
 	if actif: Jeu.d.heure=fposmod(Jeu.d.heure+dt/960.0,1.0)
-	meteo+=dt; terre.couvert=lerpf(terre.couvert,clampf(.45+.42*sin(meteo*.0071)+.22*sin(meteo*.0193+2),.1,1.0),dt*.05); terre.heure(Jeu.d.heure,dt); joueur.noeud_lumiere.light_energy=.10+.8*terre.nuit; Son.boucle("pluie",-14.0 if terre.couvert>.80 else -60.0); Son.boucle("nature",(-17.0 if terre.nuit<.5 else -60.0)-clampf(joueur.global_position.y-sol(joueur.global_position),0,40)*.6); Son.boucle("grillons",-19.0 if terre.nuit>=.5 else -60.0)
+	meteo+=dt; terre.couvert=lerpf(terre.couvert,clampf(.45+.42*sin(meteo*.0071)+.22*sin(meteo*.0193+2),.1,1.0),dt*.05); terre.heure(Jeu.d.heure,dt); joueur.noeud_lumiere.light_energy=.45+.45*terre.nuit; Son.boucle("pluie",-14.0 if terre.couvert>.80 else -60.0); Son.boucle("nature",(-27.0 if terre.nuit<.5 else -60.0)-clampf(joueur.global_position.y-sol(joueur.global_position),0,40)*.6); Son.boucle("grillons",-19.0 if terre.nuit>=.5 else -60.0)
 	if mus_calme in ["terre","terre_nuit"]: mus_calme="terre_nuit" if terre.nuit>.5 else "terre"
 	for o in objets: o.n.rotation.y+=dt*1.3
 	if not actif or Jeu.en_cine: return
@@ -261,7 +261,7 @@ func _arrivee()->void:
 	await c.plan(Vector3(-380,250,560),Vector3(40,110,-300),Vector3(-300,170,420),Vector3(-40,70,-100),5.0,62,52); Meteore.appeler(p,9,0); Son.joue("meteore",3)
 	await c.plan(p+Vector3(26,9,34),p+Vector3(10,34,10),p+Vector3(24,8,31),p+Vector3(0,2,0),1.5,60,56); j.vis.visible=true; j.arbre.active=false; j.perso.jouer("Genoux",0); Fx.secousse(1.2,1); await c.plan(p+Vector3(18,6,24),p+Vector3(0,2,0),p+Vector3(9,3,12),p+Vector3(0,1.2,0),2.6,54,46)
 	j.perso.jouer("Mo_Repos",.9); j.vis.rotation.y=PI*.85; c.dire("t01"); await c.plan(p+Vector3(1.4,1.0,4.4),p+Vector3(0,1.7,0),p+Vector3(.6,1.7,3.2),p+Vector3(0,2.05,0),6.2,44,36); c.dire("t02"); await c.plan(p+Vector3(3,3.2,7),p+Vector3(-60,4,70),p+Vector3(4,5,9),p+Vector3(-110,8,130),6.4,52,46)
-	j.vis.visible=true; j.arbre.active=true; j.vis.rotation.y=PI*.75; camr.lacet=PI*.75; c.fin(); _etape(1); Jeu.hud.titre("La Terre","Votre univers est né pendant qu'il comptait"); Jeu.hud.tuto="Garde le doigt sur le saut : tu t'envoles. Ouvre la carte en haut à droite."; await get_tree().create_timer(9).timeout; if is_inside_tree(): Jeu.hud.tuto=""
+	j.vis.visible=true; j.arbre.active=true; j.vis.rotation.y=PI*.75; camr.lacet=PI*.75; c.fin(); _etape(1); Jeu.hud.titre("La Terre","Il a posé le pied. Le soleil s'est caché"); Jeu.hud.tuto="Garde le doigt sur le saut : tu t'envoles. Ouvre la carte en haut à droite."; await get_tree().create_timer(9).timeout; if is_inside_tree(): Jeu.hud.tuto=""
 func _valombre()->void:
 	occupe=true; var l:Array=peuple.get("Valombre",[]).filter(func(e): return is_instance_valid(e) and e.vivant and e.camp==2); var c:=Cine.lancer(self); var j:=joueur; j.etat=Joueur.SOL; j.global_position.y=sol(j.global_position); var jp:=j.global_position
 	if l.size()>1:

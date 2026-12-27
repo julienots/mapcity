@@ -72,7 +72,7 @@ func _impact(e)->void:
 		"roquette": Fx.explosion(p,4,c); _zone(p,4.5)
 		"balle":
 			if e: e.subir(deg,vel.normalized()*.4,auteur,true)
-			Fx.etincelles(p,c,.35)
+			Fx.etincelles(p,Color(1,.42,.12),.35)
 		_:
 			if e: e.subir(deg,vel.normalized()*4.0,auteur,type!="aiguille")
 			elif camp==0: Jeu.niveau.frapper(p,1.2,deg)

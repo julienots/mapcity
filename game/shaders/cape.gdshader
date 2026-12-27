@@ -13,6 +13,6 @@ void fragment(){
 	float et=smoothstep(.16,.0,length(q-(vec2(fract(h*13.7),fract(h*71.3))-.5)*.6))*step(.90,h)*(.6+.4*sin(TIME*2.0+h*40.0));
 	float dedans=(FRONT_FACING?.35:1.0)*smoothstep(.05,.5,t);
 	float br=smoothstep(.055,.0,bord)*(.55+.45*sin(TIME*3.0+a.g*20.0)); float br2=smoothstep(.14,.0,bord);
-	EMISSION=couleur*(br*3.4+br2*.35)*energie+vec3(1.0,.55,.3)*pow(br,3.0)*1.6*energie+couleur*smoothstep(.50,.85,neb)*.42*dedans+vec3(1.0,.86,.80)*et*1.3*dedans+couleur*f*.10+vec3(1.0,.6,.5)*touche*.15;
+	EMISSION=couleur*(br*3.4+br2*.35)*energie+vec3(1.0,.55,.3)*pow(br,3.0)*1.6*energie+couleur*smoothstep(.50,.85,neb)*.42*dedans+vec3(1.0,.86,.80)*et*1.3*dedans+couleur*f*.10+vec3(1.0,.16,.08)*touche*(.03+f*.4);
 	NORMAL=normalize(NORMAL*(FRONT_FACING?1.0:-1.0)+vec3((pli-.5)*.55,(b.r-.5)*.25,0.0)); ALBEDO=al; ROUGHNESS=.62; SPECULAR=.35; if(apparition<.999&&a.r*.8+a.b*.2>apparition) discard;
 }

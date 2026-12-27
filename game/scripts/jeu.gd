@@ -21,7 +21,7 @@ const PASSIFS:={
 "vie":{"nom":"Cœur dense","desc":"+30 vie par rang.","prix":[90,210,430,800]},
 "flux":{"nom":"Flux","desc":"L'énergie revient 20 % plus vite par rang.","prix":[90,210,430,800]},
 "voix":{"nom":"Voix de l'Umna","desc":"+3 fidèles à tes côtés par rang, ensorcellement plus rapide.","prix":[120,280,560]}}
-var d:={}; var reglages:={"qualite":1,"sensibilite":1.0,"musique":.8,"effets":1.0,"voix":1.0,"vibration":true,"soustitres":true,"inverser":false,"ips":60}
+var d:={}; var reglages:={"qualite":1,"clarte":.5,"sensibilite":1.0,"musique":.8,"effets":1.0,"voix":1.0,"vibration":true,"soustitres":true,"inverser":false,"ips":60}
 var etres:Array=[]; var joueur:Node3D; var niveau:Node; var hud:Node; var cam:Camera3D
 var temps_fige:=0.0; var en_cine:=false; var pause_jeu:=false
 var voix:={}

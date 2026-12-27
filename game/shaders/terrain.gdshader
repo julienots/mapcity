@@ -26,7 +26,8 @@ void fragment(){
 	if(dv<26.0){ float pk=1.0-smoothstep(9.0,26.0,dv); vec4 dt=texture(ta,vec3(t*4.7,float(i1))); vec4 dn=texture(tn,vec3(t*4.7,float(i1))); float lm=dot(dt.rgb,vec3(.33)); float lb=dot(textureLod(ta,vec3(t*4.7,float(i1)),6.0).rgb,vec3(.33)); c.rgb*=mix(1.0,clamp(lm/max(lb,.02),.45,1.8),pk*.75); nn.rg+=(dn.rg-.5)*pk*.8; nn.a*=mix(1.0,clamp(.55+dt.a,.5,1.0),pk); } // grain de près : le sol reste net sous les pieds
 	float loin=smoothstep(24.0,140.0,dv); vec3 cl=mix(texture(ta,vec3(wp.xz*.031,float(i1))).rgb,texture(ta,vec3(wp.xz*.031,float(i2))).rgb,kk); vec3 col=mix(c.rgb,cl,loin*.65)*(.72+.62*br2.r)*(.86+.28*br.r);
 	float ro=clamp(nn.b,.45,1.0); vec2 d=(nn.rg*2.0-1.0)*(1.0-loin*.75)*1.55;
-	{ float hb=(i1<2?1.0-kk:0.0)+(i2<2?kk:0.0); col*=mix(vec3(1.0),vec3(.80,.95,.70),(1.0-b.g)*.8*hb); }
+	{ float hb=(i1<2?1.0-kk:0.0)+(i2<2?kk:0.0); col*=mix(vec3(1.0),vec3(.80,.80,.72),(1.0-b.g)*.8*hb); }
+	col=mix(vec3(dot(col,vec3(.3,.5,.2))),col,.50)*vec3(.56,.50,.48)*(.55+.9*br2.b); // terre de cendre
 	// rues de la cité
 	if(b.a>.5){ vec2 q=mod(wp.xz-cite.xy+28.0,56.0)-28.0; vec2 aq=abs(q); float e=max(aq.x,aq.y); float tro=smoothstep(22.7,22.5,e); float bord=smoothstep(.22,.12,abs(e-22.75)); vec3 pav=vec3(.40,.385,.37)*(.75+.5*br.b); vec2 dl=abs(fract(wp.xz*.5)-.5); pav*=.80+.20*smoothstep(.0,.025,min(dl.x,dl.y)); col=mix(col*.85,pav*(.7+c.a*.5),tro); col=mix(col,vec3(.52,.50,.47),bord*.8);
 		float lim=min(28.0-aq.x,28.0-aq.y); float ax=aq.x>aq.y?wp.z:wp.x; float li=smoothstep(.13,.07,lim)*step(.5,fract(ax*.18))*(1.0-tro)*step(e,29.0)*step(min(aq.x,aq.y),20.0); col=mix(col,vec3(.62,.60,.55),li*.75*(.5+br.b)); float pp=step(22.9,e)*step(abs(min(aq.x,aq.y)-20.6),1.5)*step(.5,fract((aq.x>aq.y?wp.x:wp.z)*.75)); col=mix(col,vec3(.60,.58,.54),pp*.55); ro=mix(ro*.85,.8,tro); d*=mix(1.0,.35,tro); }

@@ -5,7 +5,7 @@ uniform sampler2D tn : hint_normal, filter_linear_mipmap_anisotropic;
 uniform sampler2D tm : filter_linear_mipmap; // R fêlure, G rugosité, B occlusion
 uniform sampler2D bruit : filter_linear_mipmap, repeat_enable;
 uniform vec3 couleur : source_color = vec3(1.0,0.075,0.03);
-uniform float energie = 1.0; uniform vec3 lisere = vec3(.12,.14,.19);
+uniform float energie = 1.0; uniform vec3 lisere = vec3(.24,.27,.36);
 uniform float coeur = 0.0;
 uniform float symbiote : hint_range(0,1) = 0.0;
 uniform float touche = 0.0;
@@ -30,6 +30,6 @@ void fragment(){
 	al=mix(al,vec3(.004,.004,.006),s); ro=mix(ro,.10+.18*b.b,s); em=mix(em,couleur*(ve*1.1*energie*pouls+f*.35)+vec3(.10,.11,.16)*f,s*.93)+couleur*bord*(.35+.9*pouls);
 	NORMAL_MAP_DEPTH=mix(1.15,.5,s);
 	ALBEDO=al; ROUGHNESS=ro; METALLIC=mix(.10,.45,s); SPECULAR=.55; AO=mix(.38,1.0,m.b); AO_LIGHT_AFFECT=.4;
-	EMISSION=em+vec3(1.0,.6,.5)*touche*(.2+f);
+	EMISSION=em+vec3(1.0,.16,.08)*touche*(.05+f*1.3);
 	if(apparition<.999){ float d=b.r*.8+b.b*.2-apparition; if(d>0.0) discard; EMISSION+=couleur*smoothstep(-.06,0.0,d)*8.0; }
 }
