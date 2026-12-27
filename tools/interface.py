@@ -158,8 +158,7 @@ def icone(N=1024):
     ey=Image.new('L',(N,N),0); d=ImageDraw.Draw(ey)
     for s in(-1,1): d.polygon([((.5+s*a)*N,b*N) for a,b in((.055,.485),(.13,.425),(.205,.425),(.165,.475),(.10,.500))],fill=255)
     ea=np.array(ey)/255.; rgb=rgb+(G(ea,14)*1.1+G(ea,50)*1.3)[...,None]*np.array([1,.9,.85]); rgb=np.where(ea[...,None]>.5,1,rgb); rgb*=np.clip(1.25-r*1.1,0,1)[...,None]**.6; return Image.fromarray((np.clip(rgb,0,1)*255).astype(np.uint8))
-ic1=icone(); ic1.resize((512,512),Image.LANCZOS).save(O+'icone.png'); ic1.resize((192,192),Image.LANCZOS).save(O+'icone_192.png'); a=Image.new('RGB',(432,432),(11,10,13)); q=ic1.resize((320,320),Image.LANCZOS)
-fg=ic1.resize((432,432),Image.LANCZOS).convert('RGBA'); fg.save(O+'icone_av.png'); Image.new('RGB',(432,432),(11,10,13)).save(O+'icone_ar.png')
+# L'icône vient désormais de tools/icone.py (portrait 3D)
 sh=Image.new('RGB',(1300,900),(60,50,48)); x=0
 for n in('galet_a','galet_b','galet_c','plaque'): t=Image.open(O+n+'.png'); sh.paste(t,(x,0),t); x+=t.width+10
-t=Image.open(O+'logo.png').resize((720,276)); sh.paste(t,(0,210),t); sh.paste(ic1.resize((380,380)),(740,200)); t=Image.open(O+'panneau.png').resize((480,300)); sh.paste(t,(0,590),t); t=Image.open(O+'carte_p.png'); sh.paste(t,(500,600),t); t=Image.open(O+'plaque_large.png'); sh.paste(t,(500,780),t); sh.save('/opt/src/work/ui.png')
+t=Image.open(O+'logo.png').resize((720,276)); sh.paste(t,(0,210),t); t=Image.open(O+'panneau.png').resize((480,300)); sh.paste(t,(0,590),t); t=Image.open(O+'carte_p.png'); sh.paste(t,(500,600),t); t=Image.open(O+'plaque_large.png'); sh.paste(t,(500,780),t); sh.save('/opt/src/work/ui.png')
