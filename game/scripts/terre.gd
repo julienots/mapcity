@@ -136,7 +136,7 @@ func heure(h:float,dt:float)->void: # h 0..1, .5 = midi
 	if forcer_h>=0: h=forcer_h
 	var a:=(h-.25)*TAU; var S:=Vector3(cos(a)*.95,sin(a)*.62,.46).normalized(); var j:=smoothstep(-.06,.24,S.y); var co:=(1.0-smoothstep(.04,.34,absf(S.y)))*smoothstep(-.18,-.02,S.y); nuit=1.0-smoothstep(-.02,.16,S.y); var m:=menace
 	var L:=S if S.y>-.05 else -S; if L.y<.12: L.y=.12
-	soleil.global_basis=Basis.looking_at(-L.normalized(),Vector3.UP); var cs:=Color(.74,.76,.86).lerp(Color(1,.34,.16),co) if S.y>-.05 else Color(.55,.66,.95); soleil.light_color=cs.lerp(Color(1,.22,.12),m*.75); soleil.light_energy=lerpf(1.05,1.45,j)*(1.0-.35*smoothstep(.55,1,couvert))*(1.0-.25*m)
+	soleil.global_basis=Basis.looking_at(-L.normalized(),Vector3.UP); var cs:=Color(.84,.72,.72).lerp(Color(1,.34,.16),co) if S.y>-.05 else Color(.55,.66,.95); soleil.light_color=cs.lerp(Color(1,.22,.12),m*.75); soleil.light_energy=lerpf(1.05,1.45,j)*(1.0-.35*smoothstep(.55,1,couvert))*(1.0-.25*m)
 	var fo:=Color(.125,.140,.190).lerp(Color(.275,.265,.285),j).lerp(Color(.42,.20,.15),co*.75).lerp(Color(.20,.028,.020),m*.8); env.fog_light_color=fo; env.fog_aerial_perspective=.75; env.fog_density=lerpf(.0034,.0054,couvert)*(1+m*.8); env.ambient_light_color=Color(.20,.23,.33).lerp(Color(.40,.42,.50),j).lerp(Color(.38,.24,.25),co*.6).lerp(Color(.42,.14,.12),m*.7); env.ambient_light_energy=lerpf(2.3,.80,j)
 	if Jeu.niveau and Jeu.niveau.cinema:
 		var ci:Cinema=Jeu.niveau.cinema; ci.rais(S,Color(1,.34,.18),(.75+.6*co)*smoothstep(-.05,.05,S.y)); ci.ton(Vector3(-.014,.0,.020)*(1+nuit)+Vector3(.03,-.004,-.012)*m,Vector3(1.05,.98,.94).lerp(Vector3(.96,1.0,1.06),nuit),1.42,.92,.50)

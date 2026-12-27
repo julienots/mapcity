@@ -62,9 +62,20 @@ func construire()->void:
 func _objet(t:String,i:int,p:Vector3,m:Material,e:Vector3)->void: var o:=MeshInstance3D.new(); o.mesh=Fx.eclat_mesh(); o.material_override=m; o.scale=e*1.4; add_child(o); o.position=p; o.visibility_range_end=260; objets.append({"t":t,"i":i,"n":o,"p":p}); var f:=_faisceau(p-Vector3(0,1,0),Fx.ROUGE,.22 if t=="coffre" else .5,26.0 if t=="coffre" else 90.0); f.visibility_range_end=240 if t=="coffre" else 420; objets[-1]["f"]=f
 func _faisceau(p:Vector3,c:Color,r:float,h:=260.0)->MeshInstance3D:
 	var m:=MeshInstance3D.new(); var q:=QuadMesh.new(); q.size=Vector2(2,1); var s:=ShaderMaterial.new(); s.shader=load("res://shaders/faisceau.gdshader"); s.set_shader_parameter("couleur",c); q.material=s; m.mesh=q; m.scale=Vector3(r,h,r); m.position=p+Vector3(0,h*.5,0); m.cast_shadow=0; m.custom_aabb=AABB(Vector3(-2,-1,-2),Vector3(4,2,4)); add_child(m); return m
+static var _tn:ArrayMesh
+func _tente()->ArrayMesh: # toile tendue sur deux mâts : elle creuse entre les piquets, l'entrée bâille
+	if _tn: return _tn
+	var st:=SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var pan:=func(f:Callable,nu:int,nv:int)->void:
+		for i in nu: for j in nv:
+			for q in [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]: var u:float=(i+q[0])/float(nu); var v:float=(j+q[1])/float(nv); st.set_uv(Vector2(u,v)); st.add_vertex(f.call(u,v))
+	for s in [-1.0,1.0]:
+		pan.call(func(u:float,v:float)->Vector3: var pi_:float=absf(sin(u*PI*4.0)); return Vector3(s*(2.25*v-.24*sin(PI*v)*(.55+.45*pi_)),2.75*(1.0-v)-.16*sin(PI*u)*(1.0-v)-.10-.10*v*(1.0-pi_)*-1.0,(u-.5)*6.0*(1.0+.05*v)),24,8)
+		pan.call(func(u:float,v:float)->Vector3: return Vector3(s*2.25*v*u,2.75*(1.0-v)-.10,-3.0-.15*v-.10*sin(PI*u)*v),6,6)
+		pan.call(func(u:float,v:float)->Vector3: var o:=lerpf(.12+.62*v,1.0,u); return Vector3(s*2.25*v*o,2.75*(1.0-v)-.10,3.0+.15*v+.16*sin(u*PI*2.5)*v),8,6)
+	st.index(); st.generate_normals(); _tn=st.commit(); return _tn
 func _camp_decor(i:int)->void:
-	var c=info.camps[i]; var p:=Vector3(c[0],0,c[1]); p.y=terre.sol(p.x,p.z); var mt:=StandardMaterial3D.new(); mt.albedo_color=Color(.23,.25,.19); mt.roughness=1; mt.cull_mode=BaseMaterial3D.CULL_DISABLED; mt.albedo_texture=load("res://assets/tex/burned_ground_01_diff.jpg"); mt.albedo_color=Color(.95,1.0,.75); mt.uv1_scale=Vector3(2,2,2); mt.uv1_triplanar=true
-	for k in 3: var a:=k*TAU/3+i; var t:=MeshInstance3D.new(); var m:=PrismMesh.new(); m.size=Vector3(4.4,2.8,6); t.mesh=m; t.material_override=mt; add_child(t); var q:=p+Vector3(cos(a)*8,0,sin(a)*8); q.y=terre.sol(q.x,q.z)+1.3; t.position=q; t.rotation.y=a; t.visibility_range_end=300
+	var c=info.camps[i]; var p:=Vector3(c[0],0,c[1]); p.y=terre.sol(p.x,p.z); var mt:=ShaderMaterial.new(); mt.shader=load("res://shaders/toile.gdshader"); mt.set_shader_parameter("bruit",Fx.bruit)
+	for k in 3: var a:=k*TAU/3+i; var t:=MeshInstance3D.new(); t.mesh=_tente(); t.material_override=mt; add_child(t); var q:=p+Vector3(cos(a)*8,0,sin(a)*8); q.y=terre.sol(q.x,q.z); t.position=q; t.rotation.y=a+.35; var n:=terre.ter.normale(q.x,q.z); t.basis=Basis(Quaternion(Vector3.UP,n))*t.basis; t.visibility_range_end=300
 	for k in 8: var a:=k*TAU/8+.3; var q:=p+Vector3(cos(a)*15,0,sin(a)*15); q.y=terre.sol(q.x,q.z)-.05; var b:=Decor.pose(self,"concrete_road_barrier",q,-a+PI/2,1.5,Vector3(2.2,1.2,1)); for m in b.find_children("*","MeshInstance3D",true,false): m.visibility_range_end=200
 	for k in 3: var q:=p+Vector3(randf_range(-4,4),0,randf_range(-4,4)); q.y=terre.sol(q.x,q.z); Decor.pose(self,"Barrel_01" if k<2 else "wooden_crate_01",q,k,1.2)
 	if not Jeu.d.camps.has(i): camps[i]={"f":_faisceau(p,Color(.95,.95,1),.5,70),"p":p,"l":[],"on":false}

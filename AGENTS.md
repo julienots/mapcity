@@ -72,8 +72,17 @@ Commandes d'`essai` : `set:clé=json`, `niv:pensee|prison|monde|tribunal`, `w:se
 - `TMO=600` allonge la durée maximale, `LG=200` le nombre de lignes affichées. Les lignes ne sortent qu'à la fin.
 - `XDG_DATA_HOME=/tmp/xx` isole la sauvegarde. Pas plus de deux rendus logiciels à la fois sur 4 cœurs.
 
+## 1.3.0 « Réalisme »
+- **`shaders/profondeur.gdshader`** (posé par `cinema.gd`) : ombres de contact et brume au ras du sol, à partir de la profondeur de l'image. Actif en Belle et Ultra. `cinema.brume(couleur, force, hauteur)` règle la nappe par lieu, `cinema.coupe` la désactive.
+- **Ne jamais remettre le MSAA** : avec lui, le moteur mobile rend une profondeur vide, donc plus d'ombres de contact et de la brume devant le héros. L'anticrénelage est le SMAA (`jeu.gd`).
+- Arbres : `tools/blender/arbres.py` (vraies ramifications, carte `veg/rameau.png`). Écorce Poly Haven `bark_brown_02` (CC0).
+- Fenêtres des maisons : `terre.gd` `_fenetres()` refait les UV de chaque carreau, `vitre.gdshader` dessine une pièce derrière.
+- Umna : `perso.gd` `_repos()` garde la position de repos dans `CUSTOM0`, pour que le grain de la pierre suive le corps.
+- Sol : flaques, terre mouillée, marquages usés dans `terrain.gdshader`. Foyers `_foyer()`, tentes `_tente()` (`monde.gd`, `toile.gdshader`).
+- Coût mesuré de la passe de profondeur en rendu logiciel : environ 8 % du temps d'image. Jamais mesuré sur un vrai téléphone.
+
 ## Exporter
-**L'APK (1.2.0, code 6) a été remis au propriétaire : toute mise à jour doit utiliser la même clé**, qu'il a reçue à part. La lui demander. N'en créer une neuve que si elle est perdue (il faudra alors désinstaller le jeu, sauvegarde comprise).
+**L'APK (1.3.0, code 7) a été remis au propriétaire : toute mise à jour doit utiliser la même clé**, qu'il a reçue à part. La lui demander. N'en créer une neuve que si elle est perdue (il faudra alors désinstaller le jeu, sauvegarde comprise).
 ```
 mkdir -p ~/cles && (umask 077; openssl rand -hex 16 | tr -d '\n' > ~/cles/mdp)
 keytool -genkeypair -keystore ~/cles/umna.keystore -alias umna -keyalg RSA -keysize 2048 -validity 10000 -storepass "$(cat ~/cles/mdp)" -keypass "$(cat ~/cles/mdp)" -dname "CN=Super Essence Studio"

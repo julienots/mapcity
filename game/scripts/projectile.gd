@@ -24,7 +24,7 @@ func _monter()->void:
 		"eclat": corps.mesh=Fx.eclat_mesh(); corps.rotation.x=-PI/2; corps.scale=Vector3(1.5,2.4,1.5)
 		"or","aiguille":
 			var s:=SphereMesh.new(); s.radius=.09 if type=="or" else .05; s.height=1.7 if type=="or" else 2.3; s.radial_segments=6; s.rings=4; s.material=_lum(c,3.2); corps.mesh=s; corps.rotation.x=PI/2
-		"balle": var s:=SphereMesh.new(); s.radius=.03; s.height=1.5; s.radial_segments=5; s.rings=3; s.material=_lum(c,4); corps.mesh=s; corps.rotation.x=PI/2
+		"balle": var s:=SphereMesh.new(); s.radius=.016; s.height=1.3; s.radial_segments=5; s.rings=3; s.material=_lum(c,4); corps.mesh=s; corps.rotation.x=PI/2
 		"roquette": var s:=CapsuleMesh.new(); s.radius=.09; s.height=.8; s.radial_segments=8; s.rings=2; var m:=StandardMaterial3D.new(); m.albedo_color=Color(.2,.22,.18); s.material=m; corps.mesh=s; corps.rotation.x=PI/2
 		"roc":
 			var g:Node3D=(load("res://assets/decor/moon_rock_01.glb") as PackedScene).instantiate(); add_child(g); g.scale=Vector3.ONE*3.0; corps.visible=false; tour=1

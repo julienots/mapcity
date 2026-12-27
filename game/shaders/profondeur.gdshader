@@ -18,7 +18,7 @@ void fragment(){
 		vec2 px=1.0/VIEWPORT_SIZE; vec3 dx1=vue(SCREEN_UV+vec2(px.x,0.0),INV_PROJECTION_MATRIX)-P; vec3 dx2=P-vue(SCREEN_UV-vec2(px.x,0.0),INV_PROJECTION_MATRIX); vec3 dy1=vue(SCREEN_UV+vec2(0.0,px.y),INV_PROJECTION_MATRIX)-P; vec3 dy2=P-vue(SCREEN_UV-vec2(0.0,px.y),INV_PROJECTION_MATRIX);
 		vec3 N=normalize(cross(abs(dx1.z)<abs(dx2.z)?dx1:dx2,abs(dy1.z)<abs(dy2.z)?dy1:dy2)); if(dot(N,P)>0.0) N=-N;
 		float R=rayon*(1.0+d*.035); float e=clamp(R*PROJECTION_MATRIX[1][1]/d*.5,4.0*px.y,.22); float asp=VIEWPORT_SIZE.y/VIEWPORT_SIZE.x;
-		for(int i=0;i<taps;i++){ float t=(float(i)+.5+(g-.5)*.5)/float(taps); float a=(float(i)*2.399963+g*1.1); vec2 o=vec2(cos(a)*asp,sin(a))*e*mix(.10,1.0,t*t+.12*t); vec3 v=vue(SCREEN_UV+o,INV_PROJECTION_MATRIX)-P; float l=length(v); float f=max(0.0,dot(v,N)/max(l,.001)-.12-.0025*d); ao+=f*smoothstep(R*1.6,R*.35,l); }
+		for(int i=0;i<taps;i++){ float t=(float(i)+.5+(g-.5)*.5)/float(taps); float a=(float(i)*2.399963+g*1.1); vec2 o=vec2(cos(a)*asp,sin(a))*e*mix(.10,1.0,t*t+.12*t); vec3 v=vue(SCREEN_UV+o,INV_PROJECTION_MATRIX)-P; float l=length(v); float f=max(0.0,dot(v,N)/max(l,.001)-.17-.003*d); ao+=f*smoothstep(R*1.6,R*.35,l); }
 		ao=clamp(ao/float(taps)*2.5*occ,0.0,.74)*smoothstep(70.0,38.0,d);
 	}
 	// nappe : intégrale exacte de la densité entre quatre points du regard, sans tramage

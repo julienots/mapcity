@@ -31,11 +31,17 @@ func _monter(e:float)->void:
 			else:
 				mat_umna=ShaderMaterial.new(); mat_umna.shader=load("res://shaders/umna.gdshader"); mat_umna.set_shader_parameter("roche",load("res://assets/tex/dark_rock_02_nor_gl.jpg"))
 				for k in [["tn","umna_n"],["tm","umna_m"]]: mat_umna.set_shader_parameter(k[0],load("res://assets/chars/%s.png"%k[1]))
-				mat_umna.set_shader_parameter("bruit",load("res://assets/tex/bruit.png")); m.material_override=mat_umna
+				mat_umna.set_shader_parameter("bruit",load("res://assets/tex/bruit.png")); m.material_override=mat_umna; m.mesh=_repos(m.mesh)
 		else: m.material_override=materiau(nom)
 	sk.motion_scale=sk.get_bone_rest(sk.find_bone("pelvis")).origin.length()
 	ap=AnimationPlayer.new(); racine.add_child(ap); ap.root_node=NodePath(".."); ap.add_animation_library("",lib()); ap.callback_mode_process=AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
 	if nom=="umna": _cape()
+static var _rp:ArrayMesh
+static func _repos(me:Mesh)->ArrayMesh: # position de repos gardée dans CUSTOM0 : le grain de la pierre reste collé au corps quand il bouge
+	if _rp: return _rp
+	var a:Array=me.surface_get_arrays(0); var f:=PackedFloat32Array(); f.resize(a[0].size()*3); var i:=0
+	for v in a[0]: f[i]=v.x; f[i+1]=v.y; f[i+2]=v.z; i+=3
+	a[Mesh.ARRAY_CUSTOM0]=f; _rp=ArrayMesh.new(); var fo:int=(me.surface_get_format(0)&Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)|(Mesh.ARRAY_CUSTOM_RGB_FLOAT<<Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT); _rp.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a,[],{},fo); return _rp
 func _cape()->void: # cinq lés de six os, pilotés par des ressorts ; le dos et les jambes les repoussent
 	var r:=SpringBoneSimulator3D.new(); ressorts=r; sk.add_child(r); r.setting_count=5
 	for c in 5:
