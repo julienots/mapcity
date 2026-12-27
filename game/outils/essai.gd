@@ -31,6 +31,10 @@ func f():
 				if pc: J.joueur.global_position=pc.global_position+Vector3(2.2,.1,0); N.camr.poser(); N.call_deferred("_parler",pc)
 				else: print("personne")
 			"immortel": J.joueur.invul=9999
+			"appel": # appel:methode ou appel:methode=<json>
+				var q=v.split("=")
+				if q.size()>1: N.call_deferred(q[0],JSON.parse_string(q[1]))
+				else: N.call_deferred(q[0])
 			"repere": var r=N.repere; if r!=Vector3.INF: J.joueur.global_position=Vector3(r.x+9,0,r.z); J.joueur.global_position.y=N.sol(r+Vector3(9,3,0)); N.camr.poser()
 			"ennemi": # se place à <v> m de l'ennemi le plus proche, face à lui
 				var pr=null; for e in J.etres: if is_instance_valid(e) and e.vivant and e.camp==1 and (pr==null or e.global_position.distance_to(J.joueur.global_position)<pr.global_position.distance_to(J.joueur.global_position)): pr=e
