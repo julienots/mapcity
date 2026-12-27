@@ -31,6 +31,7 @@ func f():
 				if pc: J.joueur.global_position=pc.global_position+Vector3(2.2,.1,0); N.camr.poser(); N.call_deferred("_parler",pc)
 				else: print("personne")
 			"immortel": J.joueur.invul=9999
+			"hud": H.visible=v!="0"
 			"appel": # appel:methode ou appel:methode=<json>
 				var q=v.split("=")
 				if q.size()>1: N.call_deferred(q[0],JSON.parse_string(q[1]))
