@@ -43,6 +43,16 @@ func f():
 					var q=pr.global_position+Vector3(float(v),0,.4); q.y=N.sol(q+Vector3(0,3,0)); J.joueur.global_position=q; var d=pr.global_position-q; N.camr.lacet=atan2(-d.x,-d.z)+.18; N.camr.tangage=-.08; N.camr.poser(); print("ennemi ",pr.get("type")," ",pr.global_position)
 				else: print("aucun ennemi")
 			"tue": for e in J.etres.duplicate(): if is_instance_valid(e) and e.vivant and e.camp==1: e.subir(999999,Vector3.ZERO,J.joueur)
+			"cache": # mesure du coût d'une famille : detail, litiere, gens, maisons, arbres
+				match v:
+					"detail": for l in N.terre.det.lots: l[0].hide()
+					"litiere": for l in N.terre.lit: l.scale=Vector3.ONE*.0001; l.queue_free()
+					"gens": for e in J.etres: e.hide()
+					"maisons": for l in N.terre.maisons: l.n.hide()
+					"arbres": for l in N.terre.proches_a: l.hide()
+					"brins": for l in N.terre.pre: l.queue_free()
+				if v=="litiere": N.terre.lit=[]
+				if v=="brins": N.terre.pre=[]
 			"x": var ex=Expression.new(); ex.parse(v,["J","H","N","j"]); print("x ",ex.execute([J,H,N,J.joueur]),ex.get_error_text())
 	print("perf ",RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)," prims ",RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)," appels"); quit()
 

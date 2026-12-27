@@ -19,6 +19,7 @@ func construire()->void:
 	for i in 130: var a:=r.randf()*TAU; var d:=r.randf_range(75,330); var e:=r.randf_range(3,20)*(.5+d/260.0); tr.append(Transform3D(Basis.from_euler(Vector3(r.randf()*6,r.randf()*6,r.randf()*6)).scaled(Vector3(e,e*r.randf_range(.7,1.6),e)),Vector3(cos(a)*d,r.randf_range(-110,70)-(30 if sin(a)<-.5 else 0),sin(a)*d)))
 	var mr:=StandardMaterial3D.new(); mr.albedo_texture=load("res://assets/tex/dark_rock_02_diff.jpg"); mr.normal_enabled=true; mr.normal_texture=load("res://assets/tex/dark_rock_02_nor_gl.jpg"); mr.uv1_triplanar=true; mr.uv1_scale=Vector3.ONE*1.5; mr.roughness=.7; mr.albedo_color=Color(.55,.52,.52); rocs=Decor.semis(self,Decor.maillage("moon_rock_01"),tr); rocs.material_override=mr
 	planete=MeshInstance3D.new(); var s:=SphereMesh.new(); s.radius=430; s.height=860; s.radial_segments=96; s.rings=60; planete.mesh=s; pm=Fx._sm("planete"); planete.material_override=pm; planete.position=TERRE; planete.cast_shadow=0; add_child(planete)
+	Decor.patiner(self,{"flaque":.8,"cendre":Color(.22,.19,.16),"gain":1.3,"ciel":Vector3(.42,.31,.19)},"t")
 	creer_joueur(Vector3(0,0,22)); camr.lacet=0; camr.cam.far=1700
 func sol(p:Vector3)->float: return 0.0 if Vector2(p.x,p.z).length()<36.0 or p.y<-8 else -60.0
 func demarrer()->void:

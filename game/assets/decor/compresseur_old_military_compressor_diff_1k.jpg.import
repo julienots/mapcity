@@ -2,32 +2,33 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b40120e56cim1"
-path.s3tc="res://.godot/imported/soldat_m.png-3aeed95144a0693fb71844874892a65a.s3tc.ctex"
-path.etc2="res://.godot/imported/soldat_m.png-3aeed95144a0693fb71844874892a65a.etc2.ctex"
+uid="uid://bupyceruo0vb4"
+path="res://.godot/imported/compresseur_old_military_compressor_diff_1k.jpg-df9a748681a3ca7bba9a2a7d3781d0cf.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
+}
+generator_parameters={
+"md5": "1209662633b4f99d8651ce0b21d5cb48"
 }
 
 [deps]
 
-source_file="res://assets/chars/soldat_m.png"
-dest_files=["res://.godot/imported/soldat_m.png-3aeed95144a0693fb71844874892a65a.s3tc.ctex", "res://.godot/imported/soldat_m.png-3aeed95144a0693fb71844874892a65a.etc2.ctex"]
+source_file="res://assets/decor/compresseur_old_military_compressor_diff_1k.jpg"
+dest_files=["res://.godot/imported/compresseur_old_military_compressor_diff_1k.jpg-df9a748681a3ca7bba9a2a7d3781d0cf.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=2
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
-roughness/mode=1
+roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0
 process/channel_remap/green=1
@@ -39,4 +40,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=0
+detect_3d/compress_to=1

@@ -42,6 +42,78 @@ def models():
             s=1/max(o.dimensions); 
             for v in o.data.vertices: v.co*=s
         print(k,n,[round(x,2) for x in o.dimensions]); exp([o],k)
+# nom : (dossier, morceaux gardés, triangles, texture, position debout)
+MOB={'tonneau':('wooden_barrels_01','barrel01',900,512),'tonneau_casse':('wooden_barrels_01','piece',900,512),'barrique':('wine_barrel_01','',800,512),'seau':('wooden_bucket_01','',420,256),'echelle':('wooden_ladder','',500,256),'panier':('wicker_basket_01','',500,256),'banc':('painted_wooden_bench','',630,512),'hache':('wooden_axe','',300,256),'beche':('rusted_spade_01','',260,256),'branche_a':('dry_branches_medium_01','_a',260,256),'branche_b':('dry_branches_medium_01','_b',220,256),'ecorce':('bark_debris_01','_b',90,256),'souche':('tree_stump_02','',900,512),'tronc':('dead_tree_trunk','',900,512),'racines':('root_cluster_01','',2200,512),'pneu':('old_tyre','',420,512),'lanterne':('wooden_lantern_01','',700,256),'ortie':('nettle_plant','tall_a',500,256),'mousse_a':('rock_moss_set_01','rock01',900,512),'mousse_b':('rock_moss_set_01','rock04',800,512),'mousse_c':('rock_moss_set_01','rock05',900,512),'caillou_a':('namaqualand_rocks_01','_a',70,256),'caillou_b':('namaqualand_rocks_01','_c',60,256),'galet':('namaqualand_stones_01','_e',36,256),'poubelle':('metal_trash_can','trash_can_rust',900,512),'sac':('trashbag','',520,512),'carton':('cardboard_box_01','',420,512),'borne':('fire_hydrant','aged',900,512),'coffret':('utility_box_01','',500,512),'clim':('exterior_aircon_unit','rusted',700,512),'plaque_egout':('water_manhole_cover','',400,512),'jante':('rusted_wheel_rim_01','',500,256),'jardiniere':('planter_box_01','',600,512),'cageot':('plastic_crate_01','',900,256),'caisse_mil':('old_military_crate','_a',900,512),'caisse_longue':('wooden_military_crate','',900,512),'munitions':('ammo_box','',500,256),'jerrican':('metal_jerrycan_green','',700,256),'groupe':('portable_generator','',1800,512),'projecteur':('portable_searchlight','',900,256),'table_camp':('wooden_picnic_table','',900,512),'diable':('hand_truck','',900,256),'ciment':('cement_bag','',300,256),'barriere':('concrete_road_barrier_02','',600,512),'compresseur':('old_military_compressor','',2600,512),'sacs':('compost_bags','stacked',500,256)}
+def mobilier(noms=None):
+    for n,(k,filt,lim,tx) in MOB.items():
+        if noms and n not in noms: continue
+        reset(); bpy.ops.import_scene.gltf(filepath=f'{T}mod/{k}/{k}.gltf'); ms=[o for o in bpy.data.objects if o.type=='MESH']; f_=[o for o in ms if filt in o.name] or ms
+        if k=='metal_trash_can': f_=[o for o in ms if 'rust' in o.name]
+        for o in f_:
+            if o.data.users>1: o.data=o.data.copy()
+            if o.data.shape_keys: o.shape_key_clear()
+        for o in f_: mw=o.matrix_world.copy(); o.parent=None; o.matrix_world=mw
+        o=join(f_,n) if len(f_)>1 else f_[0]; o.name=n; sel(o); bpy.ops.object.transform_apply(location=True,rotation=True,scale=True)
+        c=sum(len(p.vertices)-2 for p in o.data.polygons)
+        while c>lim*1.05:
+            d=o.modifiers.new('D','DECIMATE'); d.ratio=max(.02,lim/c); bpy.ops.object.modifier_apply(modifier='D'); c2=sum(len(p.vertices)-2 for p in o.data.polygons)
+            if c2>c*.97: break
+            c=c2
+        co=[v.co for v in o.data.vertices]; m=Vector(((min(v.x for v in co)+max(v.x for v in co))/2,(min(v.y for v in co)+max(v.y for v in co))/2,min(v.z for v in co)))
+        for v in o.data.vertices: v.co-=m
+        for im in bpy.data.images:
+            if im.size[0]>tx: im.scale(tx,tx)
+        if n in('sacs','ciment'):   # toile de jute : l'impression du sac disparaît
+            import numpy as np
+            im=[i for i in bpy.data.images if 'diff' in i.name][0]; W_,H_=im.size; a=np.empty(W_*H_*4,np.float32); im.pixels.foreach_get(a); a=a.reshape(H_,W_,4); yy,xx=np.mgrid[0:H_,0:W_]; g=np.random.default_rng(2).random((H_,W_)); w=.80+.10*np.sin(xx*1.6)+.10*np.sin(yy*1.6)+.22*(g-.5); a[...,:3]=np.array([.47,.39,.27])*w[...,None]; im.pixels.foreach_set(a.ravel()); im.update(); im.pack()
+        print(n,[round(x,2) for x in o.dimensions]); exp([o],n,'AUTO' if n=='ortie' else 'JPEG')
+def ruines():
+    """clôture de piquets, bûcher, charrette, gravats, poutres brûlées"""
+    rng=random.Random(5)
+    def planche(a,b,l,e,mat,tw=0):
+        a,b=Vector(a),Vector(b); d=(b-a).normalized(); u=d.cross(Vector((0,0,1))) if abs(d.z)<.9 else Vector((1,0,0)); u.normalize(); v=d.cross(u); V=[]
+        for p,k in((a,1),(b,1)): V+=[p+u*(x*l/2)+v*(y*e/2) for x,y in((-1,-1),(1,-1),(1,1),(-1,1))]
+        return poly(V,[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],mat,'pl')
+    reset(); P=ph('brown_planks_03','Bois'); ob=[]
+    for x in(-1.5,0): ob.append(poly(*tube((x,0,-.4),(x+rng.uniform(-.05,.05),rng.uniform(-.05,.05),1.18),.060,.048,7),P,'pieu',True))
+    for z in(.38,.86): ob.append(planche((-1.62,-.055,z+rng.uniform(-.04,.04)),(1.62,-.055,z+rng.uniform(-.05,.05)),.10,.035,P))
+    for i in range(13):
+        x=-1.42+i*.235
+        if i in(5,): continue
+        t=rng.uniform(-.05,.05)+(.30 if i==9 else 0); h=rng.uniform(.98,1.16)*(.55 if i==3 else 1); ob.append(planche((x,-.095,.04),(x+t,-.095+rng.uniform(-.02,.02),h),.135,.024,P))
+    for o in ob: boxuv(o,1.6)
+    exp([join(ob,'cloture')],'cloture')
+    reset(); B=ph('bark_brown_02','Ecorce'); C=ph('brown_planks_03','Bois'); ob=[]
+    for r in range(5):
+        for i in range(9-(r%2)):
+            x=-1.0+i*.25+(r%2)*.125+rng.uniform(-.015,.015); z=.12+r*.215; q=rng.uniform(.105,.128); y=rng.uniform(-.06,.06); V,F=tube((x,y-.27,z),(x+rng.uniform(-.02,.02),y+.27,z),q,q*rng.uniform(.9,1),8,False); ob.append(poly(V,F,B,'b',True)); ob.append(poly(V[:8],[tuple(range(8))],C,'t')); ob.append(poly(V[8:],[tuple(range(8))[::-1]],C,'t'))
+    for x in(-1.16,1.16): ob.append(poly(*tube((x,0,-.2),(x,0,1.30),.045,.04,6),C,'p'))
+    for o in ob: boxuv(o,1.2)
+    exp([join(ob,'bucher')],'bucher')
+    reset(); P=ph('brown_planks_03','Bois'); K=flat('Fer',(.03,.022,.018),.7,.7); ob=[]
+    for i in range(6): ob.append(planche((-.55+.22*i,-1.0,.62),(-.55+.22*i,1.0,.62),.205,.035,P))
+    for s in(-1,1):
+        for z in(.74,.93): ob.append(planche((s*.68,-1.02,z),(s*.72,1.02,z),.15,.028,P))
+        for y in(-.95,0,.95): ob.append(planche((s*.67,y,.50),(s*.75,y,1.06),.07,.05,P))
+        ob.append(planche((s*.50,-1.0,.56),(s*.34,-2.5,.10),.075,.075,P))
+        c=(s*.90,.12,.46); ob.append(poly(*torus(c,.43,.038,(1,0,0),28,6,flat=1.0),P,'roue',True)); ob.append(poly(*torus(c,.472,.014,(1,0,0),28,4,flat=2.6),K,'cercle',True)); ob.append(poly(*tube((s*.80,.12,.46),(s*1.02,.12,.46),.075,.055,10),P,'moyeu',True))
+        for i in range(10): a=.6283*i; ob.append(poly(*tube((s*.90,.12+math.cos(a)*.05,.46+math.sin(a)*.05),(s*.90,.12+math.cos(a)*.41,.46+math.sin(a)*.41),.020,.016,5),P,'rais'))
+    ob.append(poly(*tube((-.9,.12,.46),(.9,.12,.46),.035,.035,8),K,'essieu',True)); ob.append(planche((-.66,1.02,.72),(.66,1.02,.72),.22,.03,P))
+    for o in ob: boxuv(o,1.4)
+    exp([join(ob,'charrette')],'charrette')
+    for n,nb,ray,base in(('gravats_a',34,1.9,'concrete_pavement_02'),('gravats_b',26,1.3,'castle_wall_slates')):
+        reset(); B=ph(base,'Beton'); K=flat('Fer',(.05,.025,.015),.8,.6); P=ph('brown_planks_03','Bois'); ob=[]
+        for i in range(nb):
+            a=rng.uniform(0,6.28); q=ray*rng.random()**.7; e=rng.uniform(.12,.55)*(1.15-q/ray*.75); z=max(0,(1-q/ray))*.75*rng.random()
+            bpy.ops.mesh.primitive_cube_add(size=1,location=(math.cos(a)*q,math.sin(a)*q,z+e*.18)); o=bpy.context.object; bm=bmesh.new(); bm.from_mesh(o.data)
+            bmesh.ops.subdivide_edges(bm,edges=bm.edges[:],cuts=1,use_grid_fill=True)
+            for v in bm.verts: v.co*=1; v.co+=Vector([rng.uniform(-.13,.13) for _ in range(3)])
+            bm.to_mesh(o.data); bm.free(); o.scale=(e,e*rng.uniform(.5,1),e*rng.uniform(.25,.6)); o.rotation_euler=[rng.uniform(-.5,.5),rng.uniform(-.5,.5),rng.uniform(0,3)]; bpy.ops.object.transform_apply(location=True,rotation=True,scale=True); o.data.materials.append(B); ob.append(o)
+        for i in range(7 if n=='gravats_a' else 0):
+            a=rng.uniform(0,6.28); p=Vector((math.cos(a)*ray*.4,math.sin(a)*ray*.4,.25)); d=Vector((rng.uniform(-.6,.6),rng.uniform(-.6,.6),rng.uniform(.3,1))).normalized(); q=p+d*rng.uniform(.5,.9); ob.append(poly(*tube(p,q,.012,.012,5),K,'fer',True)); ob.append(poly(*tube(q,q+Vector((d.x+rng.uniform(-.5,.5),d.y,-.1))*.35,.012,.012,5),K,'fer',True))
+        for i in range(0 if n=='gravats_a' else 5): a=rng.uniform(0,6.28); p=Vector((math.cos(a)*ray,math.sin(a)*ray,.02)); ob.append(planche(p,Vector((-p.x*.3,-p.y*.3,rng.uniform(.5,1.1))),.16,.12,P))
+        for o in ob: boxuv(o,1.5)
+        exp([join(ob,n)],n)
 def boxuv(o,sc=2.2):
     """projection cubique à l'échelle du monde"""
     me=o.data; l=me.uv_layers[0] if me.uv_layers else me.uv_layers.new(name='UVMap')
@@ -63,10 +135,10 @@ def box(c,s,mat,name='b',bev=0,rot=0):
 def poly(V,F,mat,name='p',smooth=False):
     return new_mesh(name,V,F,mat,smooth)
 def house(n,w,d,h,rh,floors,wall,seed,annex=False):
-    rng=random.Random(seed); reset(); W=ph(wall,'Mur'); R=ph('clay_roof_tiles_02','Toit'); P=ph('brown_planks_03','Bois'); G=flat('Vitre',(.03,.035,.045),.12,.3,(1,.62,.28)); S=ph('castle_wall_slates','Pierre'); ob=[]
+    rng=random.Random(seed); reset(); W=ph(wall,'Mur'); R=ph('clay_roof_tiles_02','Toit'); P=ph('brown_planks_03','Bois'); G=flat('Vitre',(.03,.035,.045),.12,.3,(1,.62,.28)); S=ph('castle_wall_slates','Pierre'); Z=flat('Zinc',(.055,.055,.058),.55,.7); K=flat('Fer',(.018,.016,.015),.6,.8); ob=[]
     def body(x,y,w,d,h,rh,ax=0):
         V=[(x-w/2,y-d/2,-1.2),(x+w/2,y-d/2,-1.2),(x+w/2,y+d/2,-1.2),(x-w/2,y+d/2,-1.2),(x-w/2,y-d/2,h),(x+w/2,y-d/2,h),(x+w/2,y+d/2,h),(x-w/2,y+d/2,h),(x-w/2,y,h+rh),(x+w/2,y,h+rh)]
-        ob.append(poly(V,[(0,1,5,4),(2,3,7,6),(1,2,6,9,5),(3,0,4,8,7)],W,'mur')); e=.45; t=.16; k=rh/(d/2)
+        ob.append(poly(V,[(0,1,5,4),(2,3,7,6),(1,2,6,9,5),(3,0,4,8,7)],W,'mur')); e=.45; t=.16; k=rh/(d/2); e_,t_,k_=e,t,k
         for s in(-1,1):   # pans de toit épais, faîtage légèrement affaissé
             VV=[];N=6
             for i in range(N+1):
@@ -80,11 +152,38 @@ def house(n,w,d,h,rh,floors,wall,seed,annex=False):
         ob.append(box((x,y-d/2-.02,.15),(w+.12,.14,1.0),S,'soub')); ob.append(box((x,y+d/2+.02,.15),(w+.12,.14,1.0),S,'soub'))
         for s in(-1,1): ob.append(box((x+s*(w/2+.02),y,.15),(.14,d+.12,1.0),S,'soub'))
         for sx in(-1,1):
-            for sy in(-1,1): ob.append(box((x+sx*w/2,y+sy*d/2,h/2),(.30,.30,h),S,'chaine',.03))
+            for sy in(-1,1):   # chaînage d'angle : pierres alternées, jamais alignées
+                z=-.2; i=0
+                while z<h-.10:
+                    e=min(rng.uniform(.26,.40),h-z); L_=(.46,.30) if i%2 else (.30,.46); j=rng.uniform(-.012,.012); ob.append(box((x+sx*(w/2-L_[0]/2+.055+j),y+sy*(d/2-L_[1]/2+.055-j),z+e/2),(L_[0],L_[1],e-.018),S,'chaine',.022)); z+=e; i+=1
+        n=int((w+2*e_)/.55)
+        for i in range(n+1):   # chevrons apparents sous l'avant-toit
+            xx=x-w/2-e_+.08+i*(w+2*e_-.16)/n
+            for s in(-1,1): q=.52; V=[(xx+a*.04,y+s*(d/2+b*q),h-k_*b*q-.02-c*.11) for a in(-1,1) for b in(-.15,.80) for c in(0,1)]; ob.append(poly(V,[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)],P,'chevron'))
+        for s in(-1,1):   # gouttière bosselée et descente
+            yg=y+s*(d/2+e_+.05); zg=h-k_*e_+.02; V=[];F=[]; N=8; m=7
+            for i in range(N+1):
+                xx=x-w/2-e_+(w+2*e_)*i/N; dz=-.05*i/N+rng.uniform(-.012,.012)
+                for j in range(m): a=math.pi*j/(m-1); V.append((xx,yg+math.cos(a)*.075,zg+dz-math.sin(a)*.075))
+            for i in range(N):
+                for j in range(m-1): q=i*m+j; F+=[(q,q+1,q+m+1,q+m),(q+m,q+m+1,q+1,q)]
+            ob.append(poly(V,F,Z,'gout',True)); xd=x+w/2-.02; yp=y+s*(d/2+.10); T_=[(xd,yg,zg-.10),(xd,yp,zg-.42),(xd,yp,.18),(xd+.03,yp+s*.16,.06)]
+            for a,b in zip(T_,T_[1:]): ob.append(poly(*tube(a,b,.042,.042,8),Z,'desc',True))
+            for zc in(.9,h*.62): ob.append(poly(*torus((xd,yp,zc),.047,.012,(0,0,1),10,4),Z,'collier',True))
+        nf=int((w+2*e_)/.34)
+        for i in range(nf):   # tuiles faîtières
+            xx=x-w/2-e_+(i+.5)*(w+2*e_)/nf; sag=-.10*math.sin(math.pi*(i+.5)/nf); V=[];F=[]; m=6; j_=rng.uniform(-.015,.015)
+            for a_,rr in((-.19,.115),(.19,.130)):
+                for j in range(m): a=math.pi*j/(m-1); V.append((xx+a_,y+math.cos(a)*rr*1.15+j_,h+rh+t_+sag-.035+math.sin(a)*rr*.8))
+            for j in range(m-1): F.append((j,j+m,j+m+1,j+1))
+            ob.append(poly(V,F,R,'faite',True))
     def win(c,nx,ny,ww=.9,hh=1.2):
         t=(abs(ny)*ww+abs(nx)*.10,abs(nx)*ww+abs(ny)*.10,hh); ob.append(box(c,t,G,'vitre')); q=Vector((nx,ny,0))*.05
         for dz in(-hh/2,0,hh/2): ob.append(box((c[0]+q.x,c[1]+q.y,c[2]+dz),(abs(ny)*(ww+.16)+abs(nx)*.12,abs(nx)*(ww+.16)+abs(ny)*.12,.09 if dz else .05),P,'cadre'))
         for s in(-1,0,1): ob.append(box((c[0]+q.x+abs(ny)*s*ww/2,c[1]+q.y+abs(nx)*s*ww/2,c[2]),(abs(ny)*.09+abs(nx)*.12,abs(nx)*.09+abs(ny)*.12,hh) if s else (abs(ny)*.05+abs(nx)*.12,abs(nx)*.05+abs(ny)*.12,hh),P,'cadre'))
+        ob.append(box((c[0]+q.x*1.6,c[1]+q.y*1.6,c[2]-hh/2-.10),(abs(ny)*(ww+.42)+abs(nx)*.26,abs(nx)*(ww+.42)+abs(ny)*.26,.10),S,'appui',.015)); ob.append(box((c[0]+q.x*.8,c[1]+q.y*.8,c[2]+hh/2+.16),(abs(ny)*(ww+.50)+abs(nx)*.16,abs(nx)*(ww+.50)+abs(ny)*.16,.20),P,'linteau',.015))
+        for s in(-1,1):   # écharpes et pentures des volets
+            for dz in(-.36,.36): ob.append(box((c[0]+q.x*2.1+abs(ny)*s*(ww*.5+.27),c[1]+q.y*2.1+abs(nx)*s*(ww*.5+.27),c[2]+dz*hh),(abs(ny)*.40+abs(nx)*.035,abs(nx)*.40+abs(ny)*.035,.085),P,'traverse')); ob.append(box((c[0]+q.x*2.5+abs(ny)*s*(ww*.5+.16),c[1]+q.y*2.5+abs(nx)*s*(ww*.5+.16),c[2]+dz*hh),(abs(ny)*.26+abs(nx)*.012,abs(nx)*.26+abs(ny)*.012,.028),K,'penture'))
         for s in(-1,1): ob.append(box((c[0]+q.x*1.4+abs(ny)*s*(ww*.5+.27),c[1]+q.y*1.4+abs(nx)*s*(ww*.5+.27),c[2]),(abs(ny)*.42+abs(nx)*.06,abs(nx)*.42+abs(ny)*.06,hh+.06),P,'volet'))
     body(0,0,w,d,h,rh); 
     for f in range(floors):
@@ -94,8 +193,27 @@ def house(n,w,d,h,rh,floors,wall,seed,annex=False):
             if not(f==0 and abs(x)<1.0): win((x,-d/2-.02,z),0,-1)
             if rng.random()<.8: win((x,d/2+.02,z),0,1)
         for s in(-1,1): win((s*(w/2+.02),rng.uniform(-.8,.8),z),s,0)
-    ob.append(box((0,-d/2-.06,1.05),(1.15,.12,2.2),P,'porte',.02)); ob.append(box((0,-d/2-.10,2.22),(1.5,.24,.18),S,'linteau')); ob.append(box((0,-d/2-.5,-.05),(1.7,1.0,.22),S,'seuil',.04))
-    ob.append(box((w*.28,.6,h+rh*.9),(.75,.75,rh*1.25),S,'chem')); ob.append(box((w*.28,.6,h+rh*1.55),(.92,.92,.14),S,'chem'))
+    # porte : planches, traverses, pentures, anneau ; encadrement de pierre, marches usées, auvent
+    ob.append(box((0,-d/2+.02,1.05),(1.10,.06,2.10),K,'fond'))
+    for i in range(5): ob.append(box((-.44+.22*i,-d/2-.045+rng.uniform(-.006,.006),1.05),(.205,.06,2.10),P,'planche',.008))
+    for z in(.45,1.70): ob.append(box((0,-d/2-.085,z),(1.0,.035,.15),P,'trav',.006)); ob.append(box((-.18,-d/2-.108,z),(.72,.012,.045),K,'pent'))
+    ob.append(poly(*torus((.38,-d/2-.12,1.08),.055,.010,(0,1,.25),16,6),K,'anneau',True))
+    for s in(-1,1):
+        z=0;i=0
+        while z<2.12: e=min(rng.uniform(.28,.42),2.14-z); q=.36 if i%2 else .26; ob.append(box((s*(.56+q/2),-d/2-.05,z+e/2),(q,.22,e-.015),S,'jamb',.02)); z+=e;i+=1
+    ob.append(box((0,-d/2-.06,2.27),(1.75,.26,.26),S,'linteau',.03)); ob.append(box((0,-d/2-.42,-.03),(1.75,.80,.22),S,'seuil',.05)); ob.append(box((.04,-d/2-1.02,-.13),(2.05,.62,.20),S,'marche',.05))
+    for s in(-1,1):
+        ob.append(box((s*.88,-d/2-.50,2.62),(.10,1.0,.10),P,'bras',.01)); V,F=tube((s*.88,-d/2-.04,2.02),(s*.88,-d/2-.80,2.58),.045,.045,6); ob.append(poly(V,F,P,'jambe'))
+    A=[(x_,y_,z_+dz) for dz in(0,.09) for x_,y_,z_ in((-1.15,-d/2+.02,3.06),(1.15,-d/2+.02,3.06),(1.15,-d/2-1.18,2.62),(-1.15,-d/2-1.18,2.62))]; ob.append(poly(A,[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],R,'auvent'))
+    if floors>1:   # pans de bois à l'étage
+        for s in(-1,1):
+            yb=s*(d/2+.035)
+            for z in(3.02,h-.10): ob.append(box((0,yb,z),(w-.55,.11,.20),P,'sabliere',.01))
+            for i in range(7):
+                xx=-w/2+.55+i*(w-1.1)/6
+                if all(abs(xx-(-w/2+1.4+q*(w-2.8)/max(1,int(w//2.4)-1)))>1.0 for q in range(int(w//2.4))): ob.append(box((xx,yb,(3.02+h)/2),(.17,.10,h-3.1),P,'poteau',.01))
+    cx,cy_=w*.28,.6; ob.append(box((cx,cy_,h+rh*.9),(.75,.75,rh*1.25),S,'chem',.02)); ob.append(box((cx,cy_,h+rh*1.55),(.94,.94,.13),S,'chem',.03)); ob.append(box((cx,cy_,h+rh*1.25),(.84,.84,.09),S,'chem',.02))
+    for s in(-1,1): ob.append(poly(*tube((cx+s*.18,cy_,h+rh*1.55),(cx+s*.18+rng.uniform(-.02,.02),cy_,h+rh*1.55+.42),.125,.10,12),R,'mitron',True))
     if annex: body(w/2+1.7,.6,3.6,d*.62,h*.55,rh*.55)
     for o in ob: boxuv(o,2.4)
     exp([join(ob,n)],n)
@@ -203,4 +321,5 @@ if __name__=='__main__':
     for f in a or ['models','houses','chapel','seal','heart','prison']:
         if f=='houses':
             house('maison_a',8.5,6.2,3.2,2.6,1,'plastered_stone_wall',1); house('maison_b',9.5,7,5.7,2.8,2,'medieval_wall_02',2); house('maison_c',7.2,6,3.0,2.7,1,'medieval_wall_02',3,True)
+        elif f.startswith('mob:'): mobilier(f[4:].split(','))
         else: globals()[f]()

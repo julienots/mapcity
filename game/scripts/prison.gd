@@ -5,7 +5,7 @@ const G:=[ # x, y, z, rayon utile, modèle
 const TX:=["Quitte la cellule.","Détruis les Sentinelles.","Brûle les Veilleurs du regard.","Ouvre le vide au milieu d'eux.","Fais tomber le Colosse.","Affronte Korvane, le Geôlier."]
 var sols:Array=[]; var etape:=0; var pierres:={}; var pierres_m:={}; var ds_ile:=-1; var ciel_m:ShaderMaterial; var coque:Node3D; var coeur:Node3D; var korv:Juge; var vague:Array=[]; var evasion:=false; var breche:Node3D; var anneaux:Array=[]; var chaines:Array=[]; var lum_c:OmniLight3D; var porte:Node3D; var gardes_vus:=false; var chute:=false
 func ressources()->Array:
-	var r:=["res://assets/anims/anims.res"]; for n in ["ile_grande","ile_moyenne","ile_petite","pilier","arche","chaine","coque","coeur","anneau","oeil","gothic_statue","lame","moon_rock_01","moon_rock_03"]: r.append("res://assets/decor/%s.glb"%n)
+	var r:=["res://assets/anims/anims.res"]; for n in ["ile_grande","ile_moyenne","ile_petite","pilier","arche","chaine","coque","coeur","anneau","oeil","gothic_statue","lame","moon_rock_01","moon_rock_03","caillou_a","gravats_a"]: r.append("res://assets/decor/%s.glb"%n)
 	for n in ["umna","sentinelle","colosse","korvane"]: r.append("res://assets/chars/%s.glb"%n); r.append("res://assets/chars/%s_n.png"%n); r.append("res://assets/chars/%s_m.png"%n); if n!="umna": r.append("res://assets/chars/%s_a.png"%n)
 	return r
 func construire()->void:
@@ -32,9 +32,20 @@ func construire()->void:
 	var s:=Vector3(G[5][0],G[5][1],G[5][2]-13); coeur=Decor.pose(self,"coeur",s+Vector3(0,3.4,0),0,.95); for k in 3: var a:=Decor.pose(self,"anneau",s+Vector3(0,3.6,0),0,.52+.1*k,Vector3.ZERO,4.0); a.rotation=Vector3(k*1.1,0,k*.7); anneaux.append(a)
 	Decor.pose(self,"sceau",s+Vector3(0,-1.2,0),0,.42); lum_c=OmniLight3D.new(); lum_c.light_color=Fx.ROUGE; lum_c.omni_range=20; lum_c.light_energy=4; add_child(lum_c); lum_c.position=s+Vector3(0,3.6,0)
 	var mc:=ShaderMaterial.new(); mc.shader=load("res://shaders/coeur.gdshader"); mc.set_shader_parameter("bruit",Fx.bruit); for m in coeur.find_children("*","MeshInstance3D",true,false): m.material_override=mc
+	_gravats(); Decor.patiner(self,{"flaque":1.0,"cendre":Color(.17,.10,.09),"gain":1.25,"ciel":Vector3(.62,.13,.07)},"p")
 	etape=clampi(int(Jeu.d.etape),0,6); creer_joueur(Vector3(0,0,0) if etape==0 else _p(mini(etape,5))+Vector3(0,0,8)); camr.lacet=0.0
 	for i in 5: if i<etape: _lever(i,true)
 	if Jeu.d.coeur: coeur.visible=false; lum_c.visible=false
+func _gravats()->void: # chaînes rompues, éclats de colonne et gravier au pied de chaque pilier
+	var r:=RandomNumberGenerator.new(); r.seed=9; var gr:=[]; var ca:=[]; var bl:=[]
+	for i in G.size():
+		var g=G[i]; var p:=_p(i)
+		for k in int(g[3]*g[3]*.55): var a:=r.randf()*TAU; var d:float=g[3]*pow(r.randf(),.42)*.97; var e:=r.randf_range(.35,1.5); ca.append(Transform3D(Basis.from_euler(Vector3(r.randf()*.6,r.randf()*6,r.randf()*.6)).scaled(Vector3.ONE*e),p+Vector3(cos(a)*d,-.02,sin(a)*d)))
+		for k in int(g[3]*.7):
+			var a:=r.randf()*TAU; var d:float=g[3]-r.randf_range(.8,3.0); var q:=p+Vector3(cos(a)*d,-.10,sin(a)*d); if _vers(i,q)<6: continue
+			gr.append(Transform3D(Basis(Vector3.UP,r.randf()*6).scaled(Vector3.ONE*r.randf_range(.45,.95)),q)); for u in 3: var e:=r.randf_range(.15,.62); bl.append(Transform3D(Basis.from_euler(Vector3(r.randf()*6,r.randf()*6,r.randf()*6)).scaled(Vector3(e,e*.8,e*1.2)),q+Vector3(r.randf_range(-1.4,1.4),e*.18,r.randf_range(-1.4,1.4))))
+	var mr:=StandardMaterial3D.new(); mr.albedo_texture=load("res://assets/tex/dark_rock_02_diff.jpg"); mr.normal_enabled=true; mr.normal_texture=load("res://assets/tex/dark_rock_02_nor_gl.jpg"); mr.uv1_triplanar=true; mr.uv1_scale=Vector3.ONE*2.0; mr.roughness=.85; mr.albedo_color=Color(.55,.42,.40)
+	for x in [["caillou_a",ca,30.0],["gravats_a",gr,70.0],["moon_rock_01",bl,70.0]]: var m:=Decor.semis(self,Decor.maillage(x[0]),x[1],x[0]!="caillou_a",0,0); m.material_override=mr
 func _p(i:int)->Vector3: return Vector3(G[i][0],G[i][1],G[i][2])
 func _vers(i:int,q:Vector3)->float:
 	var d:=INF

@@ -28,6 +28,8 @@ void fragment(){
 	float ro=clamp(nn.b,.45,1.0); vec2 d=(nn.rg*2.0-1.0)*(1.0-loin*.75)*1.55;
 	{ float hb=(i1<2?1.0-kk:0.0)+(i2<2?kk:0.0); col*=mix(vec3(1.0),vec3(.80,.80,.72),(1.0-b.g)*.8*hb); }
 	col=mix(vec3(dot(col,vec3(.3,.5,.2))),col,.50)*vec3(.56,.50,.48)*(.55+.9*br2.b); // terre de cendre
+	{ float ga=(1.0-smoothstep(.10,.30,b.a))*(1.0-smoothstep(.12,.50,r.b+r.a))*smoothstep(1.5,2.7,wp.y)*(1.0-smoothstep(.22,.40,length(n.xz)))*(1.0-smoothstep(.05,.40,b.b)); vec4 h1=texture(bruit,wp.xz*.017); vec4 h2=texture(bruit,wp.xz*vec2(.9,1.3)); ga*=smoothstep(.10,.45,.62+.75*h1.r-.2*b.g-.2*b.r-.35); // sous le pré, le sol est un chaume et non de la boue
+	vec3 gz=mix(vec3(.046,.052,.024),vec3(.100,.082,.044),clamp(b.g*.8+(h1.b-.45)*1.2+.25*h2.r,0.0,1.0))*(.55+.5*h2.b+.5*c.a)*(.7+.55*h1.r); col=mix(col,gz,ga*.72); ro=mix(ro,.92,ga*.6); }
 	if(max(w[4],0.0)>.0){ float ne=(i1==4?1.0-kk:0.0)+(i2==4?kk:0.0); col*=mix(vec3(1.0),vec3(.34,.33,.35),ne); } // la neige est grise de cendre
 	// rues de la cité
 	if(b.a>.5){ vec2 q=mod(wp.xz-cite.xy+28.0,56.0)-28.0; vec2 aq=abs(q); float e=max(aq.x,aq.y); float tro=smoothstep(22.7,22.5,e); float bord=smoothstep(.22,.12,abs(e-22.75)); vec4 us=texture(bruit,wp.xz*.13); vec4 us2=texture(bruit,wp.xz*.71); float use_=smoothstep(.34,.60,us.r*.55+us2.b*.45); vec3 pav=vec3(.150,.140,.136)*(.45+.55*br.b+.45*us.r)*(.80+.35*us2.b); vec2 dl=abs(fract(wp.xz*.5)-.5); pav*=.80+.20*smoothstep(.0,.025,min(dl.x,dl.y)); col=mix(col*.85,pav*(.7+c.a*.5),tro); col=mix(col,vec3(.20,.19,.18)*(.6+.6*us2.b),bord*.8);

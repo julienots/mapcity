@@ -75,7 +75,7 @@ func _tente()->ArrayMesh: # toile tendue sur deux mâts : elle creuse entre les 
 	st.index(); st.generate_normals(); _tn=st.commit(); return _tn
 func _camp_decor(i:int)->void:
 	var c=info.camps[i]; var p:=Vector3(c[0],0,c[1]); p.y=terre.sol(p.x,p.z); var mt:=ShaderMaterial.new(); mt.shader=load("res://shaders/toile.gdshader"); mt.set_shader_parameter("bruit",Fx.bruit)
-	for k in 3: var a:=k*TAU/3+i; var t:=MeshInstance3D.new(); t.mesh=_tente(); t.material_override=mt; add_child(t); var q:=p+Vector3(cos(a)*8,0,sin(a)*8); q.y=terre.sol(q.x,q.z); t.position=q; t.rotation.y=a+.35; var n:=terre.ter.normale(q.x,q.z); t.basis=Basis(Quaternion(Vector3.UP,n))*t.basis; t.visibility_range_end=300
+	for k in 3: var a:=k*TAU/3+i; var t:=MeshInstance3D.new(); t.mesh=_tente(); t.material_override=mt; add_child(t); var q:=p+Vector3(cos(a)*8,0,sin(a)*8); q.y=terre.sol(q.x,q.z); t.position=q; t.rotation.y=a+.35; var n:=terre.ter.normale(q.x,q.z); t.basis=Basis(Quaternion(Vector3.UP,n))*t.basis; t.visibility_range_end=300; for u in [-1.5,1.5]: var w:=t.to_global(Vector3(0,0,u)); terre._inscrire(w.x,w.z,2.6,{"rond":true,"x":w.x,"z":w.z,"r":1.9}) # on contourne la tente
 	for k in 8: var a:=k*TAU/8+.3; var q:=p+Vector3(cos(a)*15,0,sin(a)*15); q.y=terre.sol(q.x,q.z)-.05; var b:=Decor.pose(self,"concrete_road_barrier",q,-a+PI/2,1.5,Vector3(2.2,1.2,1)); for m in b.find_children("*","MeshInstance3D",true,false): m.visibility_range_end=200
 	for k in 3: var q:=p+Vector3(randf_range(-4,4),0,randf_range(-4,4)); q.y=terre.sol(q.x,q.z); Decor.pose(self,"Barrel_01" if k<2 else "wooden_crate_01",q,k,1.2)
 	if not Jeu.d.camps.has(i): camps[i]={"f":_faisceau(p,Color(.95,.95,1),.5,70),"p":p,"l":[],"on":false}
@@ -245,7 +245,7 @@ func interagir(i:Dictionary)->void:
 func _parler(e)->void:
 	occupe=true; var j:=joueur; e.etat=Etre.E.PARLE; e._jouer("Idle_Talking",.3); var v:Vector3=e.global_position-j.global_position; v.y=0; v=v.normalized() if v.length()>.1 else j.avant(); j.velocity=Vector3.ZERO; j.etat=Joueur.SOL; j.vis.rotation.y=atan2(-v.x,-v.z); if v.length()>0 and e.global_position.distance_to(j.global_position)<1.7: j.global_position=e.global_position-v*1.9; j.global_position.y=sol(j.global_position)
 	var c:=Cine.lancer(self,false); var s:=v.cross(Vector3.UP); var tete:Vector3=e.global_position+Vector3(0,1.55,0); var vj:=j.global_position+Vector3(0,2.1,0); var t:String=e.get_meta("temp","peur"); Son.sous_titre.emit("villageoise" if "_f" in e.type else "villageois",PHRASES[t].pick_random()); Son.joue("murmure",-6,1.15 if "_f" in e.type else .85)
-	_cam_fixe(c,vj-v*.55+s*.95+Vector3(0,-.12,0),tete-Vector3(0,.42,0),40); var r:int=await Jeu.hud.demander("Que lui dis-tu ?",REPONSES); if not is_inside_tree(): return
+	_cam_fixe(c,vj-v*.10+s*.98+Vector3(0,-.34,0),tete-Vector3(0,.20,0),31); var r:int=await Jeu.hud.demander("Que lui dis-tu ?",REPONSES); if not is_inside_tree(): return
 	Son.sous_titre.emit("",""); if not is_instance_valid(e) or not e.vivant: c.fin(); occupe=false; return
 	if r==3: Son.dire("t19",true) if randf()<.3 else null; c.fin(); e.etat=Etre.E.FUITE; e.but=j.global_position; e.tps=9; occupe=false; return
 	var juste:bool=REPONSES[r][3]==t or e.has_meta("vu") or randf()<.18*int(Jeu.d.passifs.voix)

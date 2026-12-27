@@ -1,7 +1,7 @@
 """Distribution : Juges, gardes, soldats, colosse. Usage : blender -b --python cast.py -- nom [--look]"""
 import sys; sys.path.insert(0,'/home/user/umna/tools/blender')
 from charlib import *
-INFO={}
+INFO={}; CLASSE={}
 def M(name,kind,col=(.5,.5,.5),scale=1.0,muscle=None,glow=0,orn=0.0):
     m,nt,b=mat_nodes(name); n=N(nt); co=n.add('ShaderNodeTexCoord').outputs['Object']; metal=0.0; nrm=None
     if muscle:
@@ -23,7 +23,7 @@ def M(name,kind,col=(.5,.5,.5),scale=1.0,muscle=None,glow=0,orn=0.0):
     elif kind=='cloth':
         w1=n.add('ShaderNodeTexWave',bands_direction='X'); w1.inputs['Scale'].default_value=150; w2=n.add('ShaderNodeTexWave',bands_direction='Z'); w2.inputs['Scale'].default_value=150; n.link(co,w1.inputs[0]); n.link(co,w2.inputs[0])
         fo=n.noise(5*scale,5,vec=co,dist=1.6).outputs[0]; a=n.ramp(n.math('ADD',n.math('MULTIPLY',fo,.7),n.math('MULTIPLY',fin,.3)),[(.3,dark(.45)),(.5,col),(.72,lite(1.35))]); r=n.ramp(fin,[(.2,(.72,)*3),(.8,(.95,)*3)])
-        h=n.math('ADD',n.math('MULTIPLY',n.math('ADD',w1.outputs[1],w2.outputs[1]),.05),n.math('MULTIPLY',fo,2.2)); bp=n.bump(h,.7,.012,nrm)
+        h=n.math('MULTIPLY',fo,2.2); bp=n.bump(h,.7,.012,nrm)
         if orn:
             z=n.add('ShaderNodeSeparateXYZ'); n.link(co,z.inputs[0]); s=n.math('FRACT',n.math('MULTIPLY',z.outputs[2],orn)); g=n.ramp(s,[(0,(1,1,1)),(.10,(1,1,1)),(.13,(0,0,0))]); a=n.mix(g,a,(.62,.42,.16)); metal=g
     elif kind=='stone':
@@ -43,7 +43,8 @@ def M(name,kind,col=(.5,.5,.5),scale=1.0,muscle=None,glow=0,orn=0.0):
     b.inputs['Emission Color'].default_value=(1,.72,.32,1)
     if isinstance(em,float): b.inputs['Emission Strength'].default_value=em*7
     else: n.link(n.math('MULTIPLY',em,7),b.inputs['Emission Strength'])
-    INFO[m.name]=(a,r,metal,em); return m
+    INFO[m.name]=(a,r,metal,em); CLASSE[m.name]=.15 if name=='Maille' else MAT[kind]; return m
+MAT={'gold':.14,'iron':.14,'bronze':.14,'ivory':.13,'cloth':.11,'stone':.12,'skin':.13,'glow':.16}
 def put(o,mat): o.data.materials.clear(); o.data.materials.append(mat); return o
 def lathe(name,arm,mat,rings,seg=40,folds=9,famp=.0,weights='pelvis',center=(0,0),gap=None,thick=0,seed=1,jag=0):
     """rings : (z, rx, ry, plis, yoff). Étoffe à plis."""
@@ -113,9 +114,40 @@ def blade(p,d,l,w,t,side=(1,0,0),curve=0):
     for k in range(K-1):
         for i in range(4): j=(i+1)%4; F.append((k*4+i,k*4+j,k*4+4+j,k*4+4+i))
     F+=[(3,2,1,0),tuple(range((K-1)*4,K*4))]; return V,F
+def boxe(c,s,haut=1.0):
+    """pavé centré ; haut : resserrement du dessus"""
+    c=Vector(c); V=[c+Vector((a*s[0]*(haut if d>0 else 1),e*s[1]*(haut if d>0 else 1),d*s[2])) for a in(-1,1) for e in(-1,1) for d in(-1,1)]; return V,[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)]
+def fusil(h):
+    """fusil d'assaut dans l'axe -Y, dessus +Z"""
+    B=lambda c,s,k=1.0:boxe(h+Vector(c),s,k); L=lambda a,b,r,r2=None,n=12:tube(h+Vector(a),h+Vector(b),r,r2 or r,n); w=[B((0,-.02,.052),(.0155,.105,.024)),B((0,-.02,.030),(.0135,.085,.016)),B((0,.005,-.012),(.0125,.017,.040),1.0),B((0,-.045,.006),(.0040,.030,.0030))]
+    w+=[B((0,-.250,.056),(.0185,.125,.021),.86),L((0,-.36,.058),(0,-.560,.058),.0085),L((0,-.555,.058),(0,-.615,.058),.0125,.0115),L((0,-.44,.058),(0,-.455,.058),.0135)]
+    for i in range(22): w.append(B((0,.075-.0205*i,.080 if i<9 else .0795),(.0095,.0055,.0045)))
+    for s in(-1,1):
+        for i in range(9): w.append(B((s*.0205,-.145-.0255*i,.056),(.0025,.0065,.0075)))
+    for k in range(6): a=.05*k*k/6; w.append(B((0,-.082-.010*k*.45-a*.10,-.004-.024*k),(.0105,.0275,.0140)))
+    w+=[L((0,.085,.056),(0,.235,.056),.0145),B((0,.225,.040),(.0155,.060,.030),.9),B((0,.288,.032),(.0165,.006,.054)),B((0,.10,.024),(.004,.012,.012))]
+    w+=[B((0,-.035,.098),(.013,.036,.006)),L((0,-.075,.121),(0,.010,.121),.0175,.0165,16),L((0,-.090,.121),(0,-.075,.121),.0205,.0175,16),B((0,-.055,.104),(.007,.007,.010)),B((0,-.350,.096),(.003,.004,.020)),L((-.026,-.30,.056),(-.026,-.235,.056),.0095)]
+    return merge_lists(w)
 def add(arm,bone,mat,*parts,smooth=False,name='P'):
     v,f=merge_lists(parts); o=new_mesh(name,v,f,mat,smooth); bind(o,arm,bone); return o
-def mask(body,arm,mat_,off=.012,sm=26,cut=-.005): return put(region_shell(body,arm,('Head',),off,'Masque',.5,.006,sm,lambda c:c.y<cut and c.z>1.575 and abs(c.x)<.085),bpy.data.materials.get('Masque') or M('Masque','gold',(.86,.62,.30),scale=.8))
+def mask(body,arm,mat_,off=.012,sm=26,cut=-.005):
+    o=put(region_shell(body,arm,('Head',),off,'Masque',.5,.006,sm,lambda c:c.y<cut and c.z>1.575 and abs(c.x)<.085),bpy.data.materials.get('Masque') or M('Masque','gold',(.86,.62,.30),scale=.8))
+    for v in body.data.vertices:   # le visage recule sous le masque : rien ne perce
+        c=v.co
+        if c.z>1.575 and abs(c.x)<.10 and c.y<cut+.03:
+            k=max(0,min(1,(cut+.03-c.y)/.04)); v.co=c.lerp(Vector((0,.03,1.67))+(c-Vector((0,.03,1.67)))*.80,k)
+    return o
+def colle(o,sur,ec=.0025):
+    """plaque une fente lumineuse sur le masque"""
+    from mathutils.bvhtree import BVHTree
+    t=BVHTree.FromPolygons([v.co[:] for v in sur.data.vertices],[p.vertices[:] for p in sur.data.polygons]); y0=min(v.co.y for v in o.data.vertices)
+    for v in o.data.vertices:
+        h=t.ray_cast(Vector((v.co.x,-1,v.co.z)),Vector((0,1,0)))
+        if h[0]: v.co.y=h[0].y-ec+min(.004,(v.co.y-y0)*.3)
+    return o
+def oreilles(body):
+    for v in body.data.vertices:
+        if v.co.z>1.6 and abs(v.co.x)>.071: v.co.x=math.copysign(.071+(abs(v.co.x)-.071)*.15,v.co.x)
 def hood(body,arm,mat,off=.040): return put(region_shell(body,arm,('Head','neck_01','spine_03','clavicle_l','clavicle_r'),off,'Capuche',.45,.010,22,lambda c:(c.y>-.035 or c.z>1.735) and c.z>1.44 and abs(c.x)<.2),mat)
 def plates(body,arm,mat,which,off=.02,thick=.012):
     R=[]
@@ -168,10 +200,10 @@ def korvane():
     for k,(l,t) in enumerate(((.42,.62),(.30,.80),(.42,.98))): w.append(blade(h+ax*t,(0,-.12,1),l,.075,.022,(0,1,0))); w.append(blade(h+ax*t,(0,-.12,-1),l*.55,.06,.02,(0,1,0)))
     P.append(add(arm,'hand_r',iron,*w,smooth=False,name='Arme')); return arm,[b]+P
 def iskara():
-    arm,b,_=base('Female',()); g=M('Or','gold',GOLD,orn=.6); iv=M('Ivoire','ivory',(.82,.78,.70),muscle='T_Superhero_Female_Normal.png'); cl=M('Robe','cloth',(.62,.58,.52)); ck=M('Voile','cloth',(.10,.085,.10)); glow=M('Lueur','glow',(1,.8,.5)); put(b,iv); P=[mask(b,arm,g,.010,30)]
-    H=1.0; P+=plates(b,arm,g,('torse','bassin','avantbras'),.012,.008); P.append(skirt(arm,cl,-.02,.50,6,.13,11,top=1.02,rt=.165)); P.append(cape(arm,ck,.20,.46,-.02,7,z0=1.46)); P+=[sleeve(arm,ck,s) for s in(-1,1)]
+    arm,b,_=base('Female',()); g=M('Or','gold',GOLD,orn=.6); iv=M('Ivoire','ivory',(.82,.78,.70),muscle='T_Superhero_Female_Normal.png'); cl=M('Robe','cloth',(.62,.58,.52)); ck=M('Voile','cloth',(.10,.085,.10)); glow=M('Lueur','glow',(1,.8,.5)); put(b,iv); oreilles(b); P=[mask(b,arm,g,.010,30)]
+    H=1.0; P+=plates(b,arm,g,('torse','ventre','bassin','avantbras'),.012,.008); P+=[put(region_shell(b,arm,(f'upperarm_{S}',f'lowerarm_{S}',f'clavicle_{S}'),.022,'Bras'+S,.5,.004,3,lambda c:abs(c.x)>.165 and abs(c.x)<.60),ck) for S in 'lr']; P.append(skirt(arm,cl,-.02,.50,6,.13,11,top=1.02,rt=.165)); P.append(cape(arm,ck,.20,.46,-.02,7,z0=1.46)); P+=[sleeve(arm,ck,s) for s in(-1,1)]
     P.append(add(arm,'Head',g,torus((0,.06,1.66),.19,.007,(0,1,0),64,6),torus((0,.07,1.66),.235,.004,(0,1,0),64,6),*[blade((math.sin(a)*.19,.06,1.66+math.cos(a)*.19),(math.sin(a),0,math.cos(a)),.10+.10*(i%2==0),.012,.005,(math.cos(a),0,-math.sin(a))) for i,a in enumerate([j*.3927 for j in range(-5,6)])],smooth=True)); 
-    P.append(add(arm,'Head',glow,blade((0,-.115,1.60),(0,0,1),.13,.004,.004)))
+    P.append(colle(add(arm,'Head',glow,blade((0,-.115,1.61),(0,0,1),.13,.004,.004)),P[0]))
     # fléau de balance dans le dos
     y=.30; w=[tube((-.62,y,1.52),(.62,y,1.52),.012,.012,8),tube((0,y,1.30),(0,y,1.72),.016,.006,8),torus((0,y,1.52),.05,.012,(0,1,0),20,6)]
     for s in(-1,1):
@@ -189,7 +221,7 @@ def othmar():
         k=max(0,min(1,(c.z-.8)/.5)); r=1+.30*k*(1 if c.z<1.5 else max(0,1-(c.z-1.5)/.08)); y=.03+(c.y-.03)*(1+.38*k*(1 if c.z<1.5 else 0))
         if abs(c.x)>.22: d=1.38; return Vector((c.x*1.07,.066+(c.y-.066)*d,1.456+(c.z-1.456)*d))
         return Vector((c.x*r,y,c.z))
-    shape(b,arm,f); put(b,st); glow=M('Lueur','glow',(1,.72,.35)); P=[mask(b,arm,g,.018,14)]; V=[]; P.append(add(arm,'Head',glow,*[blade((x*.012,-.128,1.668),(x,.42,-.10),.055,.0050,.004,(0,0,1)) for x in(-1,1)])); P.append(add(arm,'Head',g,*[blade((x*.022*k,-.100+.012*k,1.592+.006*k),(x*.10*k,-.18,-1),.17-.028*k,.013,.007) for k in range(4) for x in ((-1,1) if k else (1,))],*[blade((x*(.02+.03*k),-.085+.03*k,1.735+.006*(2-k)),(x*.28*k,.25,1),.10+.03*(2-k),.013,.007) for k in range(3) for x in(-1,1)]))
+    shape(b,arm,f); put(b,st); glow=M('Lueur','glow',(1,.72,.35)); P=[mask(b,arm,g,.018,14)]; V=[]; P.append(colle(add(arm,'Head',glow,*[blade((x*.012,-.128,1.668),(x,.42,-.10),.055,.0050,.004,(0,0,1)) for x in(-1,1)]),P[0],.0060)); P.append(add(arm,'Head',g,*[blade((x*.022*k,-.100+.012*k,1.592+.006*k),(x*.10*k,-.18,-1),.17-.028*k,.013,.007) for k in range(4) for x in ((-1,1) if k else (1,))],*[blade((x*(.02+.03*k),-.085+.03*k,1.735+.006*(2-k)),(x*.28*k,.25,1),.10+.03*(2-k),.013,.007) for k in range(3) for x in(-1,1)]))
     def rock(p,r,bone):
         o=bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=r,location=p); o=bpy.context.object; bpy.ops.object.transform_apply(location=True)
         for v in o.data.vertices:
@@ -198,24 +230,24 @@ def othmar():
     for p,r,bn in(((0,.26,1.50),.22,'spine_03'),((.20,.22,1.55),.17,'spine_03'),((-.21,.22,1.54),.18,'spine_03'),((.10,.30,1.30),.16,'spine_02'),((-.12,.29,1.28),.16,'spine_02'),((.33,.07,1.53),.12,'upperarm_l'),((-.33,.07,1.53),.12,'upperarm_r'),((.62,.07,1.50),.085,'lowerarm_l'),((-.62,.07,1.50),.085,'lowerarm_r'),((0,.33,1.72),.14,'spine_03'),((.16,.32,1.76),.10,'spine_03')): P.append(rock(p,r,bn))
     P.append(add(arm,'spine_03',g,torus((0,.24,1.62),.42,.022,(0,1,0),40,8,arc=(-.9,3.9)),torus((0,.24,1.62),.50,.012,(0,1,0),40,8,arc=(.2,2.7)),smooth=True)); P.append(skirt(arm,cl,.02,.44,9,.12,7,top=1.02,rt=.24)); P+=plates(b,arm,g,('avantbras','bassin','tibia'),.03,.018); return arm,[b]+P
 def vespre():
-    arm,b,_=base(keep=()); bl=M('Noir','cloth',(.035,.032,.040),muscle='T_Superhero_Male_Normal.png',orn=11); g=M('Or','gold',(.85,.60,.28),orn=.3,scale=1.4); cl=M('Queue','cloth',(.05,.045,.055)); glow=M('Lueur','glow',(1,.8,.45))
+    arm,b,_=base(keep=()); bl=M('Noir','cloth',(.035,.032,.040),muscle='T_Superhero_Male_Normal.png'); g=M('Or','gold',(.85,.60,.28),orn=.3,scale=1.4); cl=M('Queue','cloth',(.05,.045,.055)); glow=M('Lueur','glow',(1,.8,.45))
     shape(b,arm,lambda c:Vector((c.x*(.86 if abs(c.x)<.2 else 1),.02+(c.y-.02)*.84,c.z)) if abs(c.x)<.2 else Vector((c.x-math.copysign(.028,c.x),.066+(c.y-.066)*.80,1.456+(c.z-1.456)*.80))); put(b,bl); P=[mask(b,arm,g,.012,34)]
-    P.append(add(arm,'Head',glow,blade((0,-.112,1.585),(0,0,1),.20,.0035,.004))); P.append(add(arm,'Head',g,*[blade((s*.05,.02+.02*k,1.70+.02*k),(s*(.35+.25*k),.55+.3*k,1-.2*k),.30-.05*k,.018,.006,(s,0,0)) for s in(-1,1) for k in range(3)]))
-    P+=plates(b,arm,g,('avantbras','tibia'),.010,.006); P+=[pauldron(arm,g,s,.095,2) for s in(-1,1)]
+    P.append(colle(add(arm,'Head',glow,blade((0,-.112,1.60),(0,0,1),.17,.0035,.004)),P[0])); P.append(add(arm,'Head',g,*[blade((s*.05,.02+.02*k,1.70+.02*k),(s*(.35+.25*k),.55+.3*k,1-.2*k),.30-.05*k,.018,.006,(s,0,0)) for s in(-1,1) for k in range(3)]))
+    P+=plates(b,arm,g,('avantbras','tibia','pied'),.010,.006); P+=[pauldron(arm,g,s,.095,2) for s in(-1,1)]
     P.append(skirt(arm,cl,.12,.36,12,.10,8,gap=(.75,5.53),top=1.04,rt=.165,jag=.22)); P.append(add(arm,'spine_03',g,*[blade((s*.05,.10,1.40-.07*k),(s*(1-.12*k),.55,.35-.35*k),.55-.08*k,.020,.005,(0,0,1)) for s in(-1,1) for k in range(4)]))
     h=Vector(bpos(arm,'hand_r',1.4))+Vector((0,-.02,-.03)); P.append(add(arm,'hand_r',g,blade(h+Vector((0,-.10,0)),(0,-1,0),1.75,.020,.009,(0,0,1)),tube(h+Vector((0,.35,0)),h+Vector((0,-.12,0)),.012,.014,8),torus(h+Vector((0,.42,0)),.055,.010,(1,0,0),18,6),name='Arme')); return arm,[b]+P
 def tanhel():
-    arm,b,_=base(keep=()); g=M('Or','gold',GOLD,orn=.7); iv=M('Robe','cloth',(.70,.66,.58)); ck=M('Bure','cloth',(.42,.33,.20)); glow=M('Lueur','glow',(1,.85,.55)); sk=M('Peau','ivory',(.72,.66,.56),muscle='T_Superhero_Male_Normal.png'); put(b,sk); P=[mask(b,arm,g,.014,40),hood(b,arm,iv)]
-    P.append(put(region_shell(b,arm,('spine_01','spine_02','spine_03','clavicle_l','clavicle_r','upperarm_l','upperarm_r','pelvis'),.022,'Tunique',.4,.008,14,lambda c:c.z<1.50),iv)); P.append(skirt(arm,iv,-.06,.55,21,.12,13,rt=.20)); P.append(cape(arm,ck,.27,.62,-.06,22)); P+=[sleeve(arm,iv,s,.07,.21,.12) for s in(-1,1)]
+    arm,b,_=base(keep=()); g=M('Or','gold',GOLD,orn=.7); iv=M('Robe','cloth',(.70,.66,.58)); ck=M('Bure','cloth',(.42,.33,.20)); glow=M('Lueur','glow',(1,.85,.55)); sk=M('Peau','ivory',(.72,.66,.56),muscle='T_Superhero_Male_Normal.png'); put(b,sk); oreilles(b); hd=hood(b,arm,iv); P=[mask(b,arm,g,.012,30),hd]
+    P.append(put(region_shell(b,arm,('spine_01','spine_02','spine_03','clavicle_l','clavicle_r','upperarm_l','upperarm_r','lowerarm_l','lowerarm_r','pelvis','neck_01'),.022,'Tunique',.4,.008,14,lambda c:c.z<1.575 and abs(c.x)<.62),iv)); P.append(skirt(arm,iv,-.06,.55,21,.12,13,rt=.20)); P.append(cape(arm,ck,.27,.62,-.06,22)); P+=[sleeve(arm,iv,s,.07,.21,.12) for s in(-1,1)]
     P+=plates(b,arm,g,('bassin',),.040,.012); P+=[pauldron(arm,g,s,.15,3,(0,0,.02)) for s in(-1,1)]
     P.append(lathe('Etole',arm,g,[(1.50,.12,.115,0,.0),(1.44,.20,.15,0,.0),(1.38,.215,.165,0,.0)],36,1,0,'spine_03',thick=.012))
     ha=[torus((0,.16,1.70),R,r,(0,1,0),72,6) for R,r in((.34,.012),(.40,.005),(.55,.008))]+[blade((math.sin(a)*.40,.16,1.70+math.cos(a)*.40),(math.sin(a),0,math.cos(a)),.16+.20*(i%3==0),.018,.006,(math.cos(a),0,-math.sin(a))) for i,a in enumerate([j*.2618 for j in range(24)])]
-    P.append(add(arm,'spine_03',g,*ha,smooth=False)); P.append(add(arm,'Head',glow,*[blade((x*.016,-.118,1.664),(x,.30,.34),.036,.0042,.004,(0,0,1)) for x in(-1,1)],blade((0,-.121,1.690),(0,.25,1),.055,.0032,.004)))
+    P.append(add(arm,'spine_03',g,*ha,smooth=False)); P.append(colle(add(arm,'Head',glow,*[blade((x*.016,-.118,1.664),(x,.30,.34),.036,.0042,.004,(0,0,1)) for x in(-1,1)],blade((0,-.121,1.690),(0,.25,1),.055,.0032,.004)),P[0],.0060))
     P.append(add(arm,'spine_03',g,*[blade((s*.10,.20,1.46-.05*k),(s*(1-.10*k),.35,.75-.45*k),1.05-.14*k,.055,.010,(0,0,1),curve=.12) for s in(-1,1) for k in range(4)])); return arm,[b]+P
 def sentinelle():
-    arm,b,_=base(keep=()); d=M('Acier','iron',(.16,.145,.135),orn=.4); g=M('Or','gold',(.70,.46,.19)); u=M('Maille','iron',(.05,.048,.052),scale=3,muscle='T_Superhero_Male_Normal.png'); glow=M('Lueur','glow',(1,.75,.35)); cl=M('Toile','cloth',(.30,.26,.21)); deci(b,.42); P=plates(b,arm,d,('torse','avantbras','tibia','cuisse','bassin'),.020,.010); cutbody(b,lambda c:c.z<1.60); put(b,u)
+    arm,b,_=base(keep=()); d=M('Acier','iron',(.16,.145,.135),orn=.4); g=M('Or','gold',(.70,.46,.19)); u=M('Maille','iron',(.05,.048,.052),scale=3,muscle='T_Superhero_Male_Normal.png'); glow=M('Lueur','glow',(1,.75,.35)); cl=M('Toile','cloth',(.30,.26,.21)); deci(b,.42); P=plates(b,arm,d,('torse','avantbras','tibia','cuisse','bassin','pied'),.020,.010); cutbody(b,lambda c:c.z<1.60); put(b,u)
     b2=base(keep=())  # tête pour le casque
-    a2,bb,_=b2; put(bb,u); hlm=put(region_shell(bb,arm,('Head',),.022,'Casque',.5,.008,22,lambda c:c.z>1.575),d); bpy.data.objects.remove(bb); bpy.data.objects.remove(a2)
+    a2,bb,_=b2; oreilles(bb); put(bb,u); hlm=put(region_shell(bb,arm,('Head',),.022,'Casque',.5,.008,22,lambda c:c.z>1.575),d); bpy.data.objects.remove(bb); bpy.data.objects.remove(a2)
     for e in list(bpy.data.objects):
         if e.name.startswith('Eyes'): bpy.data.objects.remove(e)
     P.append(hlm); P.append(add(arm,'Head',glow,blade((0,-.128,1.62),(0,0,1),.10,.006,.005),blade((-.055,-.118,1.672),(1,0,0),.11,.006,.005,(0,0,1)))); P.append(add(arm,'Head',g,blade((0,.02,1.79),(0,.45,1),.20,.05,.008,(0,1,0)),torus((0,.0,1.60),.118,.010,(0,0,1),24,6)))
@@ -268,17 +300,22 @@ def finish(arm,objs,name,size=1024,look=False,cam=None):
     mods=[m for m in o.modifiers if m.type=='ARMATURE']; [o.modifiers.remove(m) for m in mods[1:]]
     o.data.uv_layers.new(name='UVMap'); o.data.uv_layers.active=o.data.uv_layers['UVMap']; o.data.uv_layers['UVMap'].active_render=True
     sel(o); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=1.1,island_margin=.003); bpy.ops.object.mode_set(mode='OBJECT')
+    bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.triangulate(bm,faces=[f for f in bm.faces if len(f.verts)>4]); bm.to_mesh(o.data); bm.free()
     print('TRIS',name,sum(len(p.vertices)-2 for p in o.data.polygons))
     if look: preview(WORK+name+'.png',*(cam or ((0,0,1.0),(1.5,-3.6,1.25),46,(560,760),16))); return
-    K=[s.material.name for s in o.material_slots]; nI=image('n',size,col=(.5,.5,1,1)); bake(o,'NORMAL',nI,2,4); save(nI,name+'_n.png')
+    K=[s.material.name for s in o.material_slots]; nI=image('n',size,col=(.5,.5,1,1)); bake(o,'NORMAL',nI,2,8); save(nI,name+'_n.png')
     aI=image('a',size,data=False); emit_bake(o,{k:INFO[k][0] for k in K},aI); rI=image('r',size); emit_bake(o,{k:INFO[k][1] for k in K},rI); mI=image('mt',size); emit_bake(o,{k:INFO[k][2] for k in K},mI); eI=image('e',size); emit_bake(o,{k:INFO[k][3] for k in K},eI); oI=image('o',size); bake(o,'AO',oI,12,4)
     save(pack(eI,rI,oI,'m',size),name+'_m.png')
     import numpy as np
     A=np.empty(size*size*4,np.float32); aI.pixels.foreach_get(A); Q=np.empty_like(A); mI.pixels.foreach_get(Q); A[3::4]=.02+.98*Q[0::4]; fi=bpy.data.images.new('fa',size,size,alpha=True); fi.alpha_mode='CHANNEL_PACKED'; fi.pixels.foreach_set(A); fi.filepath_raw=OUT+name+'_a.png'; fi.file_format='PNG'; fi.save()
-    o.data.uv_layers.remove(o.data.uv_layers['UVold']); o.data.materials.clear(); a,_,_=mat_nodes('Corps'); o.data.materials.append(a)
+    me=o.data; me.uv_layers.remove(me.uv_layers['UVold']); u2=me.uv_layers.new(name='R1'); u3=me.uv_layers.new(name='R2')
+    for p in me.polygons:
+        c=CLASSE[K[p.material_index]]*10
+        for li in p.loop_indices: v=me.vertices[me.loops[li].vertex_index].co; u2.data[li].uv=(v.x,v.z); u3.data[li].uv=(v.y,c)
+    me.uv_layers.active=me.uv_layers['UVMap']; me.uv_layers['UVMap'].active_render=True; o.data.materials.clear(); a,_,_=mat_nodes('Corps'); o.data.materials.append(a)
     for p in o.data.polygons: p.material_index=0
     sel(o,arm); bpy.ops.export_scene.gltf(filepath=OUT+name+'.glb',export_format='GLB',use_selection=True,export_animations=False,export_materials='PLACEHOLDER',export_tangents=True,export_vertex_color='ACTIVE',export_all_vertex_colors=True)
 if __name__=='__main__':
     a=sys.argv[sys.argv.index('--')+1:]; look='--look' in a
     for k in [x for x in a if not x.startswith('-')] or ALL:
-        reset(); INFO.clear(); random.seed(5); arm,objs=ALL[k](); finish(arm,objs,k,1024 if k not in('tanhel','korvane') else 2048,look)
+        reset(); INFO.clear(); random.seed(5); arm,objs=ALL[k](); finish(arm,objs,k,2048,look)

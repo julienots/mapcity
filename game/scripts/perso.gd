@@ -1,14 +1,26 @@
 class_name Perso extends Node3D
 ## Corps animé. Tous les humanoïdes partagent le même squelette et la même bibliothèque d'animations.
 const HANCHE_REF:=1.0
-const MASQUE:={"civil_h1":true,"civil_h2":true,"civil_f1":true,"civil_f2":true,"maelle":true}
+const MASQUE:={"civil_h1":true,"civil_h2":true,"civil_f1":true,"civil_f2":true,"maelle":true,"soldat":true}
 static var _mats:={}
 static var _lib:AnimationLibrary
 var nom:=""; var racine:Node3D; var sk:Skeleton3D; var ap:AnimationPlayer; var maillages:Array[MeshInstance3D]=[]
 var courante:=""; var mat_umna:ShaderMaterial; var mat_cape:ShaderMaterial; var ressorts:SpringBoneSimulator3D
 static func lib()->AnimationLibrary:
-	if _lib==null: _lib=load("res://assets/anims/anims.res")
+	if _lib==null:
+		_lib=load("res://assets/anims/anims.res")
+		for x in [["Civ_Parle","Idle_Talking"],["Civ_Bras","Idle_FoldArms"],["Civ_Tel","Idle_TalkingPhone"],["Civ_Non","Idle_No"]]: if not _lib.has_animation(x[0]): _lib.add_animation(x[0],_greffe(x[1]))
 	return _lib
+const HUMAIN:={"Idle":"Mo_Repos","Idle_Talking":"Civ_Parle","Idle_FoldArms":"Civ_Bras","Idle_TalkingPhone":"Civ_Tel","Idle_No":"Civ_Non"} # les gens se tiennent debout, pas en garde de combat
+static func _greffe(haut:String)->Animation: # jambes et bassin de la capture de mouvement, buste et bras du geste
+	var b:Animation=_lib.get_animation("Mo_Repos"); var h:Animation=_lib.get_animation(haut); var o:=Animation.new(); o.length=h.length; o.loop_mode=Animation.LOOP_LINEAR
+	for src in [b,h]:
+		for i in src.get_track_count():
+			var os:String=str(src.track_get_path(i)).get_slice(":",1); var bas:=false; for k in ["root","pelvis","spine_01","thigh","calf","foot","ball"]: if os.begins_with(k): bas=true
+			if bas!=(src==b): continue
+			var n:=o.add_track(src.track_get_type(i)); o.track_set_path(n,src.track_get_path(i)); var kf:float=o.length/src.length
+			for q in src.track_get_key_count(i): o.track_insert_key(n,src.track_get_key_time(i,q)*kf,src.track_get_key_value(i,q),src.track_get_key_transition(i,q))
+	return o
 static func creer(n:String,echelle:=1.0)->Perso:
 	var p:=Perso.new(); p.nom=n; p.name=n.capitalize(); p._monter(echelle); return p
 static func materiau(n:String)->ShaderMaterial:
@@ -16,7 +28,7 @@ static func materiau(n:String)->ShaderMaterial:
 	var m:=ShaderMaterial.new(); var c:="res://assets/chars/"
 	m.shader=load("res://shaders/perso.gdshader"); m.set_shader_parameter("bruit",load("res://assets/tex/bruit.png"))
 	m.set_shader_parameter("ta",load(c+n+"_a.png")); m.set_shader_parameter("tn",load(c+n+"_n.png"))
-	if MASQUE.has(n): m.set_shader_parameter("civil",true)
+	if MASQUE.has(n): m.set_shader_parameter("civil",true); m.set_shader_parameter("camo",n=="soldat")
 	else: m.set_shader_parameter("tm",load(c+n+"_m.png"))
 	_mats[n]=m; return m
 func _monter(e:float)->void:
@@ -56,6 +68,7 @@ func yeux()->ShaderMaterial:
 	_yx=ShaderMaterial.new(); _yx.shader=load("res://shaders/yeux.gdshader"); return _yx
 func regard(v:float)->void: if _yx: _yx.set_shader_parameter("force",v)
 func jouer(a:String,fondu:=.2,vitesse:=1.0,force:=false)->float:
+	if MASQUE.has(nom): a=HUMAIN.get(a,a)
 	if a==courante and not force and ap.is_playing(): ap.speed_scale=vitesse; return duree(a)
 	courante=a; ap.speed_scale=vitesse
 	if force and ap.current_animation==a: ap.stop(true)

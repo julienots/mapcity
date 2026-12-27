@@ -3,13 +3,15 @@ class_name Terre extends Node3D
 signal progres(f:float)
 const DIMS:=[Vector2(18,18),Vector2(19,18),Vector2(18,20),Vector2(20,20),Vector2(16,20),Vector2(20,18)]
 const ETAGES:=[5,7,9,12,16,21]; const ARB:=["sapin_a","sapin_b","chene_a","chene_b","mort_a"]; const LARG:=[13.53,10.40,10.95,8.40,8.14]
-var info:Dictionary; var ter:Terrain; var bats:Array=[]; var maisons:Array=[]; var grille:={}; var chutes:Array=[]; var mats_bat:Array=[]; var mat_vitre:=ShaderMaterial.new(); var _fen:={}; var herbe:MultiMeshInstance3D; var mat_herbe:ShaderMaterial; var soleil:DirectionalLight3D; var env:Environment; var ciel:ShaderMaterial; var proches_a:Array=[]; var loins_a:Array=[]; var menace:=0.0; var couvert:=.42; var cendres:GPUParticles3D; var pluie:GPUParticles3D; var lampes:Array=[]; var feux:Array=[]; var nuit:=0.0; var forcer_h:=-1.0
+var info:Dictionary; var ter:Terrain; var bats:Array=[]; var maisons:Array=[]; var grille:={}; var chutes:Array=[]; var mats_bat:Array=[]; var mat_vitre:=ShaderMaterial.new(); var _fen:={}; var herbe:MultiMeshInstance3D; var mat_herbe:ShaderMaterial; var soleil:DirectionalLight3D; var env:Environment; var ciel:ShaderMaterial; var proches_a:Array=[]; var loins_a:Array=[]; var menace:=0.0; var couvert:=.42; var cendres:GPUParticles3D; var pluie:GPUParticles3D; var lampes:Array=[]; var feux:Array=[]; var nuit:=0.0; var forcer_h:=-1.0; var det:Details; var lit:Array=[]; var pre:Array=[]
 func construire()->void:
 	info=JSON.parse_string(FileAccess.get_file_as_string("res://assets/monde/monde.json")); ter=Terrain.new(); add_child(ter); ter.charger(); progres.emit(.15); await get_tree().process_frame
 	_cite(); progres.emit(.35); await get_tree().process_frame
 	_villages(); progres.emit(.5); await get_tree().process_frame
 	_arbres(); progres.emit(.75); await get_tree().process_frame
-	_rochers(); _herbe(); _pluie(); progres.emit(.9); await get_tree().process_frame
+	_rochers(); _herbe(); _brins(); _pluie(); progres.emit(.85); await get_tree().process_frame
+	det=Details.new(self); det.villages(); det.cite(); await get_tree().process_frame
+	det.forets(); det.camps(); _litiere(); progres.emit(.9); await get_tree().process_frame
 	soleil=DirectionalLight3D.new(); soleil.shadow_enabled=true; soleil.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; soleil.directional_shadow_split_1=.18; soleil.directional_shadow_max_distance=95; soleil.directional_shadow_blend_splits=false; soleil.shadow_bias=.06; soleil.shadow_normal_bias=1.4; add_child(soleil)
 func sol(x:float,z:float)->float: return ter.hauteur(x,z)
 func _case(x:float,z:float)->Vector2i: return Vector2i(floori(x/32.0),floori(z/32.0))
@@ -56,9 +58,10 @@ func _villages()->void:
 	var noms:=["maison_a","maison_b","maison_c","chapelle"]; var r:=RandomNumberGenerator.new(); r.seed=3; var ca:=[]; var fu:=[]; var bo:=[]
 	for m in info.maisons:
 		var t:=int(m[2]); var y:=sol(m[0],m[1]); var o:=Decor.pose(self,noms[t],Vector3(m[0],y,m[1]),m[3]+(PI if t!=3 else 0.0)); if t==3: _cadran(o)
-		var d:Vector3=[Vector3(8.6,6,7),Vector3(9.6,8,7.8),Vector3(9.5,6,7),Vector3(9,14,19)][t]; var b:=Decor.boite(self,Vector3(m[0],y+d.y*.5-.5,m[1]),d,m[3]); var e:={"rond":true,"x":m[0],"z":m[1],"r":5.4 if t!=3 else 9.0,"n":o,"corps":b,"pv":170.0 if t!=3 else 520.0,"mort":false,"village":m[4],"maison":true,"y":y,"h":d.y}; maisons.append(e); _inscrire(m[0],m[1],e.r,e)
+		var d:Vector3=[Vector3(8.6,6,7),Vector3(9.6,8,7.8),Vector3(9.5,6,7),Vector3(9,14,19)][t]; var b:=Decor.boite(self,Vector3(m[0],y+d.y*.5-.5,m[1]),d,m[3]); var e:={"rond":true,"x":m[0],"z":m[1],"r":5.4 if t!=3 else 9.0,"n":o,"corps":b,"pv":170.0 if t!=3 else 520.0,"mort":false,"village":m[4],"maison":true,"t":t,"y":y,"h":d.y}; maisons.append(e); _inscrire(m[0],m[1],e.r,e)
 		for q in o.find_children("*","MeshInstance3D",true,false):
 			_fenetres(q); q.visibility_range_end=520; for s in q.mesh.get_surface_count(): var a=q.mesh.surface_get_material(s); _matiere(a)
+		Decor.patiner(o,{"pied":1.0,"gain":1.55},"m")
 		for k in 2:
 			var an:float=m[3]+r.randf_range(-1,1); var p:=Vector3(m[0]-sin(an)*7.4,0,m[1]-cos(an)*7.4); p.y=sol(p.x,p.z)
 			if k==0: info.lampes.append(Vector3(p.x,p.y-3.5,p.z))
@@ -70,8 +73,8 @@ func _villages()->void:
 			if k==0: _foyer(p,r); feux.append(p); _flamme(p)
 			else: bo.append(Transform3D(Basis(Vector3.UP,a).scaled(Vector3.ONE*1.1),p))
 	_tuiles("res://assets/decor/","wooden_crate_01",ca,256,120,false); _tuiles("res://assets/decor/","Barrel_01",fu,256,120,false); _tuiles("res://assets/decor/","tree_stump_01",bo,256,160,false)
-func _flamme(p:Vector3)->void:
-	var f:=MeshInstance3D.new(); var qf:=QuadMesh.new(); qf.size=Vector2(1.7,2.3); qf.center_offset=Vector3(0,1.05,0); f.mesh=qf; f.material_override=Fx._sm("flamme"); f.position=p; f.cast_shadow=0; f.visibility_range_end=160; f.custom_aabb=AABB(Vector3(-2,-1,-2),Vector3(4,5,4)); add_child(f)
+func _flamme(p:Vector3,ta:=1.0)->void:
+	var f:=MeshInstance3D.new(); var qf:=QuadMesh.new(); qf.size=Vector2(1.7,2.3)*ta; qf.center_offset=Vector3(0,1.05*ta-(.18 if ta<1 else 0.0),0); f.mesh=qf; f.material_override=Fx._sm("flamme"); f.position=p; f.cast_shadow=0; f.visibility_range_end=160; f.custom_aabb=AABB(Vector3(-2,-1,-2),Vector3(4,5,4)); add_child(f)
 	var g:=GPUParticles3D.new(); g.amount=14; g.lifetime=2.2; g.visibility_range_end=70; g.visibility_aabb=AABB(Vector3(-3,-1,-3),Vector3(6,8,6)); var m:=ParticleProcessMaterial.new(); m.direction=Vector3.UP; m.spread=22; m.initial_velocity_min=1.0; m.initial_velocity_max=2.6; m.gravity=Vector3(.15,.5,0); m.turbulence_enabled=true; m.turbulence_noise_strength=1.4; m.turbulence_noise_scale=2.0; m.scale_min=.4; m.scale_max=1.1; m.emission_shape=ParticleProcessMaterial.EMISSION_SHAPE_SPHERE; m.emission_sphere_radius=.35; m.color=Color(3.6,.8,.18,1); var cu:=CurveTexture.new(); var c:=Curve.new(); c.add_point(Vector2(0,1)); c.add_point(Vector2(1,0)); cu.curve=c; m.scale_curve=cu; g.process_material=m
 	var q:=QuadMesh.new(); q.size=Vector2(.05,.05); var s:=StandardMaterial3D.new(); s.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED; s.blend_mode=BaseMaterial3D.BLEND_MODE_ADD; s.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA; s.albedo_texture=Fx.point(); s.vertex_color_use_as_albedo=true; s.billboard_mode=BaseMaterial3D.BILLBOARD_PARTICLES; s.billboard_keep_scale=true; q.material=s; g.draw_pass_1=q; g.position=p+Vector3(0,.5,0); g.cast_shadow=0; add_child(g)
 	var l:=OmniLight3D.new(); l.light_color=Color(1,.5,.2); l.omni_range=12; l.light_energy=3.0; l.position=p+Vector3(0,1.4,0); l.distance_fade_enabled=true; l.distance_fade_begin=60; l.distance_fade_length=20; add_child(l)
@@ -91,12 +94,55 @@ func _rochers()->void:
 	for i in 9000: var x:=r.randf_range(-930,930); var z:=r.randf_range(-930,930); var c:=bi.get_pixel(int((x+1024)/2048*1024),int((z+1024)/2048*1024)); if c.r>.4 and c.b<.2 and sol(x,z)>3: fo.append(Transform3D(Basis(Vector3.UP,r.randf()*6).scaled(Vector3.ONE*r.randf_range(1.2,2.6)),Vector3(x,sol(x,z)-.05,z)))
 	_tuiles("res://assets/decor/","fern_02",fo,48,46,false)
 func _herbe()->void:
-	mat_herbe=ShaderMaterial.new(); mat_herbe.shader=load("res://shaders/herbe.gdshader"); ter.communs(mat_herbe); mat_herbe.set_shader_parameter("tex",load("res://assets/veg/herbe.png")); var n:int=[2600,6500,11000][int(Jeu.reglages.qualite)]; var po:float=[26.0,36.0,44.0][int(Jeu.reglages.qualite)]; mat_herbe.set_shader_parameter("portee",po)
+	mat_herbe=ShaderMaterial.new(); mat_herbe.shader=load("res://shaders/herbe.gdshader"); ter.communs(mat_herbe); mat_herbe.set_shader_parameter("tex",load("res://assets/veg/herbe.png")); var n:int=[3400,9000,15000][int(Jeu.reglages.qualite)]; var po:float=[26.0,36.0,44.0][int(Jeu.reglages.qualite)]; mat_herbe.set_shader_parameter("portee",po)
 	var v:=PackedVector3Array(); var u:=PackedVector2Array(); var ix:=PackedInt32Array(); for k in 2: var a:=k*PI/2+.3; var d:=Vector3(cos(a),0,sin(a))*.52; var b:=v.size(); v.append_array([-d,d,d+Vector3.UP,-d+Vector3.UP]); u.append_array([Vector2(0,1),Vector2(1,1),Vector2(1,0),Vector2(0,0)]); ix.append_array([b,b+1,b+2,b,b+2,b+3])
 	var ar:=[]; ar.resize(Mesh.ARRAY_MAX); ar[Mesh.ARRAY_VERTEX]=v; ar[Mesh.ARRAY_TEX_UV]=u; ar[Mesh.ARRAY_INDEX]=ix; var nn:=PackedVector3Array(); nn.resize(v.size()); nn.fill(Vector3.UP); ar[Mesh.ARRAY_NORMAL]=nn; var me:=ArrayMesh.new(); me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,ar); me.surface_set_material(0,mat_herbe)
 	var r:=RandomNumberGenerator.new(); r.seed=1; var tr:=[]; for i in n: var e:=r.randf_range(.65,1.15); tr.append(Transform3D(Basis(Vector3.UP,r.randf()*TAU).scaled(Vector3(e*1.15,e,e*1.15)),Vector3(r.randf_range(-po,po),0,r.randf_range(-po,po))))
 	if herbe: herbe.queue_free()
 	herbe=Decor.semis(self,me,tr); herbe.custom_aabb=AABB(Vector3(-3000,-100,-3000),Vector3(6000,900,6000))
+func _brins()->void: # le pré : brins modélisés un à un, serrés sous les pieds, plus larges et plus rares au loin
+	for m in pre: m.queue_free()
+	pre=[]; var q:=int(Jeu.reglages.qualite); var r:=RandomNumberGenerator.new(); r.seed=12
+	for k in 2: # carreau, nombre, brins par m², largeur, étages
+		var c:Array=[[[4,3,130,.0105,1],[5,5,42,.020,1]],[[4,5,215,.0110,1],[6,7,54,.024,1]],[[4,7,330,.0090,2],[7,9,90,.019,1]]][q][k]; var ca:int=c[0]; var nc:int=c[1]; var po:float=ca*(nc-1)*.5; var et:int=c[4] # côté d'un carreau, carreaux par côté
+		var v:=PackedVector3Array(); var n:=PackedVector3Array(); var u:=PackedVector2Array(); var u2:=PackedVector2Array(); var co:=PackedColorArray(); var ix:=PackedInt32Array()
+		var tf:=[]; for i in int(c[2]/9.0)+1: tf.append(Vector2(r.randf()-.5,r.randf()-.5))
+		for i in int(c[2]):
+			var b:=Vector2(r.randf()-.5,r.randf()-.5)
+			if i%3: var f:Vector2=tf[r.randi()%tf.size()]; b=f+Vector2.from_angle(r.randf()*TAU)*r.randf()*.09 # deux brins sur trois poussent en touffe
+			var a:=r.randf()*TAU; var d:=Vector3(cos(a),0,sin(a)); var l:=Vector3(-d.z,0,d.x); var pe:=r.randf_range(.05,.34); var la:float=c[3]*r.randf_range(.65,1.35); var h:=Color(r.randf(),r.randf(),r.randf()); var o:=v.size()
+			for e in et+1:
+				var t:=float(e)/(et+1); var x:=d*pe*.42*t*t; var no:=(d+Vector3.UP*pe*t).normalized()
+				for s in [-1.0,1.0]: v.append(x+Vector3(0,t,0)+l*s*la*(1.0-t*.55)); n.append((no+l*s*.45).normalized()); u.append(Vector2(s*.5+.5,t)); u2.append(b); co.append(h)
+				if e<et: var j:=o+e*2; ix.append_array([j,j+1,j+2,j+1,j+3,j+2])
+			v.append(d*pe*.42+Vector3.UP*(1.0-pe*.25)); n.append((d+Vector3.UP*pe).normalized()); u.append(Vector2(.5,1)); u2.append(b); co.append(h); var j:=o+et*2; ix.append_array([j,j+1,j+2])
+		var ar:=[]; ar.resize(Mesh.ARRAY_MAX); ar[Mesh.ARRAY_VERTEX]=v; ar[Mesh.ARRAY_NORMAL]=n; ar[Mesh.ARRAY_TEX_UV]=u; ar[Mesh.ARRAY_TEX_UV2]=u2; ar[Mesh.ARRAY_COLOR]=co; ar[Mesh.ARRAY_INDEX]=ix; var me:=ArrayMesh.new(); me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,ar)
+		var ma:=ShaderMaterial.new(); ma.shader=load("res://shaders/brins.gdshader"); ter.communs(ma); ma.set_shader_parameter("portee",po); ma.set_shader_parameter("debut",0.0 if k==0 else [4.0,8.0,12.0][q]-1.6); ma.set_shader_parameter("taille",.40 if k==0 else .46); me.surface_set_material(0,ma)
+		for i in nc*nc:
+			var tr:=[]; for x in ca: for z in ca: tr.append(Transform3D(Basis(Vector3.UP,(r.randi()%4)*PI*.5),Vector3(x-ca*.5+.5,0,z-ca*.5+.5)))
+			var m:=Decor.semis(self,me,tr); m.cast_shadow=0; m.custom_aabb=AABB(Vector3(-ca*.5-.4,-5,-ca*.5-.4),Vector3(ca+.8,10,ca+.8)); m.set_meta("k",[ma,Vector2(i%nc,i/nc)*ca,float(ca*nc),po,(0.0 if k==0 else [4.0,8.0,12.0][q]-3.2),ca*.71]); pre.append(m)
+	mat_herbe.set_shader_parameter("proche",[8.0,13.0,18.0][q])
+func _suivre_pre(c:Vector3)->void: # chaque carreau se range autour de la caméra ; ceux qu'on ne voit pas ne coûtent rien
+	var bas:=c.y-sol(c.x,c.z)<22; var pi_:Vector3=Jeu.joueur.global_position if is_instance_valid(Jeu.joueur) else c; var der:ShaderMaterial
+	for m in pre:
+		var k:Array=m.get_meta("k"); if not bas: m.visible=false; continue
+		if k[0]!=der: der=k[0]; der.set_shader_parameter("centre",c); der.set_shader_parameter("pied",pi_)
+		var T:float=k[2]; var o:Vector2=k[1]; var x:=c.x+fposmod(o.x-c.x+T*.5,T)-T*.5; var z:=c.z+fposmod(o.y-c.z+T*.5,T)-T*.5; var d:=Vector2(x-c.x,z-c.z).length(); m.visible=d-k[5]<k[3] and d+k[5]>k[4]
+		if m.visible and (absf(m.position.x-x)>.1 or absf(m.position.z-z)>.1): m.position=Vector3(x,sol(x,z),z)
+func _litiere()->void: # cailloux, brindilles et feuilles mortes sous les pieds
+	for m in lit: m.queue_free()
+	lit=[]; var q:=int(Jeu.reglages.qualite); var r:=RandomNumberGenerator.new(); r.seed=4
+	for g in 3:
+		var n:int=[[260,60,500],[700,130,1500],[1100,200,2600]][q][g]; var po:float=[[11.0,12.0,10.0],[17.0,18.0,16.0],[22.0,24.0,21.0]][q][g]; var ma:=ShaderMaterial.new(); ma.shader=load("res://shaders/litiere.gdshader"); ter.communs(ma); ma.set_shader_parameter("genre",g); ma.set_shader_parameter("portee",po); var me:Mesh
+		if g==2:
+			var st:=SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES) # feuille pliée sur sa nervure
+			for s in [-1.0,1.0]:
+				for v in [[0,-1],[s,-1],[s,1],[0,-1],[s,1],[0,1]]: st.set_normal(Vector3(-s*.35,1,0).normalized()); st.set_uv(Vector2(v[0]*.5+.5,v[1]*.5+.5)); st.add_vertex(Vector3(v[0]*.034,absf(v[0])*.014+.006+(v[1]*v[1])*.006,v[1]*.045))
+			me=st.commit()
+		else: var s:Mesh=Decor.maillage(["galet","branche_b"][g]); ma.set_shader_parameter("tex",s.surface_get_material(0).albedo_texture); me=ArrayMesh.new(); me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,s.surface_get_arrays(0))
+		me.surface_set_material(0,ma); var tr:=[]
+		for i in n: var e:float=[r.randf_range(.25,1.25)*r.randf_range(.5,1.2),r.randf_range(.25,.75),r.randf_range(.7,1.35)][g]; tr.append(Transform3D((Basis(Vector3.UP,r.randf()*TAU)*Basis(Vector3.RIGHT,r.randf_range(-.4,.4) if g!=1 else 0.0)).scaled(Vector3(e,e*(1.0 if g else r.randf_range(.6,1.1)),e)),Vector3(r.randf_range(-po,po),0,r.randf_range(-po,po))))
+		var m:=Decor.semis(self,me,tr); m.custom_aabb=AABB(Vector3(-3000,-100,-3000),Vector3(6000,900,6000)); m.set_meta("mat",ma); lit.append(m)
 func _fenetres(q:MeshInstance3D)->void: # chaque carreau devient une pièce : UV refaites face par face
 	if mat_vitre.shader==null: mat_vitre.shader=load("res://shaders/vitre.gdshader"); mat_vitre.set_shader_parameter("bruit",Fx.bruit)
 	if not _fen.has(q.mesh):
@@ -146,7 +192,9 @@ func heure(h:float,dt:float)->void: # h 0..1, .5 = midi
 	mat_vitre.set_shader_parameter("force",1.15+nuit*.75)
 	ter.mat_eau.set_shader_parameter("nuit",nuit)
 	if is_instance_valid(Jeu.cam):
-		var c:=Jeu.cam.global_position; ter.recentrer(c); mat_herbe.set_shader_parameter("centre",c); if is_instance_valid(Jeu.joueur): mat_herbe.set_shader_parameter("pied",Jeu.joueur.global_position)
+		var c:=Jeu.cam.global_position; ter.recentrer(c); mat_herbe.set_shader_parameter("centre",c); for li in lit: li.get_meta("mat").set_shader_parameter("centre",c); li.visible=herbe.visible
+		_suivre_pre(c)
+		if is_instance_valid(Jeu.joueur): mat_herbe.set_shader_parameter("pied",Jeu.joueur.global_position)
 		herbe.visible=c.y-sol(c.x,c.z)<60; pluie.global_position=c+Vector3(0,9,0); pluie.emitting=couvert>.80; cendres.global_position=c+Vector3(0,3,0); cendres.emitting=couvert<=.80
 	# lampadaires proches
 	_tl-=dt
@@ -198,7 +246,8 @@ func qualite(q:int)->void:
 	if soleil: soleil.shadow_enabled=true; soleil.directional_shadow_max_distance=[45,95,130][q]; soleil.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL if q==0 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	var d:float=[62,88,125][q]; for m in proches_a: m.visibility_range_end=d; m.cast_shadow=1 if q>0 else 0
 	for m in loins_a: m.visibility_range_begin=d; m.visibility_range_end=[620,850,1100][q]
-	if herbe: _herbe()
+	if herbe: _herbe(); _brins(); _litiere()
+	if det: det.qualite(q)
 func _cadran(o:Node3D)->void: # l'horloge du clocher, arrêtée à l'heure où il a été enchaîné
 	var q:=QuadMesh.new(); q.size=Vector2(2.0,2.0); var m:=StandardMaterial3D.new(); m.albedo_texture=load("res://assets/tex/cadran.png"); m.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR; m.roughness=.8; m.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC; q.material=m
 	var c:=MeshInstance3D.new(); c.mesh=q; c.position=Vector3(0,7,8.06); c.cast_shadow=0; o.add_child(c)
