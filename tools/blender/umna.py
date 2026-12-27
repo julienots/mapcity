@@ -1,7 +1,7 @@
 """L'Umna : corps d'obsidienne fêlée, couronne d'éclats, yeux blancs."""
 import sys; sys.path.insert(0,'/home/user/umna/tools/blender')
 from charlib import *
-FILM='--film' in sys.argv; SIZE=2048
+CHAMP={}; FILM='--film' in sys.argv; SIZE=2048
 def obsidian(name,cracks=1.0,scale=1.0,muscle=None):
     m,nt,b=mat_nodes(name); n=N(nt)
     co=n.add('ShaderNodeTexCoord').outputs['Object']
@@ -16,6 +16,7 @@ def obsidian(name,cracks=1.0,scale=1.0,muscle=None):
     var=n.ramp(n.noise(4.5*scale,2,vec=co).outputs[0],[(.36,(3.6,3.6,3.6)),(.66,(1,1,1))])
     big=n.math('MULTIPLY',big,var)
     cb=n.ramp(big,[(0,(1,1,1)),(.0045,(.8,.8,.8)),(.013,(.10,.10,.10)),(.05,(0,0,0))])
+    champ=n.math('MAXIMUM',n.math('SUBTRACT',1,n.math('DIVIDE',big,.040),clamp=True),n.math('MULTIPLY',n.math('SUBTRACT',1,n.math('DIVIDE',fin,.05),clamp=True),n.math('MULTIPLY',gate,.80)))
     cf=n.ramp(fin,[(0,(1,1,1)),(.008,(.4,.4,.4)),(.022,(0,0,0))])
     crack=n.math('MAXIMUM',cb,n.math('MULTIPLY',cf,n.math('MULTIPLY',gate,.55)),clamp=True)
     geo=n.add('ShaderNodeSeparateXYZ'); n.link(co,geo.inputs[0]); X,Y,Z=geo.outputs
@@ -24,7 +25,7 @@ def obsidian(name,cracks=1.0,scale=1.0,muscle=None):
     foyer=n.math('MAXIMUM',tache(.0,-.14,1.38,.15,.16,.17),tache(0,.14,1.30,.07,.12,.36))
     for sx in(-1,1): foyer=n.math('MAXIMUM',foyer,n.math('MULTIPLY',tache(sx*.66,0,1.45,.13,.3,.3),.75))
     rare=n.ramp(n.noise(3.1,1,vec=co).outputs[0],[(.52,(0,0,0)),(.62,(1,1,1))])
-    foyer=n.math('MAXIMUM',foyer,n.math('MULTIPLY',rare,.34),clamp=True); crack=n.math('MULTIPLY',crack,n.math('MULTIPLY',foyer,cracks))
+    foyer=n.math('MAXIMUM',foyer,n.math('MULTIPLY',rare,.34),clamp=True); crack=n.math('MULTIPLY',crack,n.math('MULTIPLY',foyer,cracks)); CHAMP[name]=n.math('MULTIPLY',champ,n.math('ADD',.62,n.math('MULTIPLY',foyer,.38)),clamp=True)
     # micro-éclats concentriques
     rip=n.math('SINE',n.math('MULTIPLY',vo.outputs['Distance'],95*scale))
     h=n.math('ADD',n.math('MULTIPLY',facet,17*scale),n.math('MULTIPLY',n.math('MULTIPLY',rip,n.math('SUBTRACT',1,gate,clamp=True)),.0045))
@@ -48,6 +49,23 @@ def facette(o,ratio,seed=0):
     bpy.ops.object.modifier_apply(modifier='D')
     for p in o.data.polygons: p.use_smooth=False
     return o
+def dehors(o,bvh,m):
+    """Aucun point de la plaque ne rentre dans le corps : sommets, milieux d'arêtes et centres de faces."""
+    me=o.data
+    for tour in range(14):
+        mv={}
+        def voir(c,vs):
+            h=bvh.find_nearest(c)
+            if h[0] is None: return
+            d=(c-h[0]).dot(h[1])
+            if d<m:
+                for v in vs: q=h[1]*(m-d+.0006); a=mv.get(v); mv[v]=q if a is None or q.length>a.length else a
+        for v in me.vertices: voir(v.co,[v.index])
+        for e in me.edges: a,b=e.vertices; voir((me.vertices[a].co+me.vertices[b].co)/2,[a,b])
+        for p in me.polygons: voir(p.center,list(p.vertices))
+        if not mv: break
+        for v,q in mv.items(): me.vertices[v].co+=q*.8
+    me.update()
 def cape(arm):
     """Cape déchirée : 5 lés de 6 os, bord rongé. Les os sont animés dans le jeu (ressorts)."""
     rng=random.Random(11); NX,NZ=36,30
@@ -60,7 +78,7 @@ def cape(arm):
         for j in range(ETAGES):
             e=E.new(f'cape_{c}_{j}'); e.head=pt(u,j/ETAGES); e.tail=pt(u,(j+1)/ETAGES); e.parent=par; e.use_connect=False; par=e
     bpy.ops.object.mode_set(mode='OBJECT')
-    long_=[1-.34*(abs(math.sin(i*2.1+.7))**1.5)-.10*rng.random()-(.16 if i%7 in(0,) else 0) for i in range(NX+1)]
+    long_=[1-.17*(abs(math.sin(i*1.3+.7))**1.5)-.06*rng.random()-(.12 if i%7 in(0,) else 0) for i in range(NX+1)]
     V=[];uv=[];W=[]
     for j in range(NZ+1):
         for i in range(NX+1):
@@ -69,7 +87,7 @@ def cape(arm):
     for j in range(NZ):
         for i in range(NX):
             q=j*(NX+1)+i
-            if i%7==6 and j/NZ>.52+.12*math.sin(i*1.7): continue # fentes entre les lés
+            if i%7==6 and j/NZ>.70+.10*math.sin(i*1.7): continue # fentes entre les lés
             F.append((q,q+1,q+NX+2,q+NX+1))
     o=new_mesh('Cape',V,F,None,True); l=o.data.uv_layers.new(name='UVMap')
     for p in o.data.polygons:
@@ -80,7 +98,10 @@ def cape(arm):
             for b_,wb in((ji,1-j+ji),(ji+1,j-ji)):
                 w=wa*wb
                 if w>.01: (o.vertex_groups.get(f'cape_{a_}_{b_}') or o.vertex_groups.new(name=f'cape_{a_}_{b_}')).add([k],w,'REPLACE')
-    skin(o,arm); m,nt,b=mat_nodes('Nuit'); b.inputs['Base Color'].default_value=(.012,.008,.012,1); b.inputs['Roughness'].default_value=.7; o.data.materials.append(m); return o
+    skin(o,arm); m,nt,b=mat_nodes('Nuit'); b.inputs['Base Color'].default_value=(.004,.003,.005,1); b.inputs['Roughness'].default_value=.85; b.inputs['Specular IOR Level'].default_value=.12; o.data.materials.append(m)
+    # même bord rongé que cape.gdshader, pour le film
+    n=N(nt); sp=n.add('ShaderNodeSeparateXYZ'); n.link(n.add('ShaderNodeTexCoord').outputs['UV'],sp.inputs[0]); t=n.math('SUBTRACT',1,sp.outputs[1]); bo=n.math('SUBTRACT',n.noise(9,6).outputs[0],n.math('MULTIPLY',n.ramp(t,[(.45,(0,0,0)),(1,(1,1,1))]),.62))
+    n.link(n.math('GREATER_THAN',bo,0),b.inputs['Alpha']); b.inputs['Emission Color'].default_value=(1,.10,.03,1); n.link(n.math('MULTIPLY',n.ramp(bo,[(0,(1,1,1)),(.03,(.25,.25,.25)),(.09,(0,0,0))]),7),b.inputs['Emission Strength']); return o
 def build(low=True):
     reset(); random.seed(4)
     arm,body,ex=base('Male')
@@ -94,9 +115,10 @@ def build(low=True):
     M=dict(muscle='T_Superhero_Male_Normal.png')
     m,crack,ro=obsidian('Obsidienne',**M); ms,cs,rs=obsidian('Eclats',cracks=.9,scale=.8)
     body.data.materials.clear(); body.data.materials.append(m)
-    parts=[]
+    from mathutils.bvhtree import BVHTree
+    peau=BVHTree.FromPolygons([v.co.copy() for v in body.data.vertices],[tuple(p.vertices) for p in body.data.polygons]); parts=[]
     def pl(nom,groupes,off,keep,ratio=.30,thick=.014,smooth=5,thr=.3):
-        o=region_shell(body,arm,groupes,off,nom,thr=thr,thick=thick,smooth=smooth,keep=keep); o.data.materials.append(ms); facette(o,ratio); parts.append(o); return o
+        o=region_shell(body,arm,groupes,off,nom,thr=thr,thick=thick,smooth=smooth,keep=keep); o.data.materials.append(ms); facette(o,ratio); dehors(o,peau,.011 if nom=='masque' else .0045); parts.append(o); return o
     T=['spine_01','spine_02','spine_03','clavicle_l','clavicle_r','pelvis','neck_01','upperarm_l','upperarm_r']
     masque=pl('masque',['Head'],.010,lambda c:c.y<.055 and c.z>1.555,ratio=.16,smooth=26,thick=.010)
     for s in(-1,1):
@@ -136,7 +158,7 @@ def build(low=True):
     for s in(-1,1):
         o0=len(V); n=9
         for k in range(n):
-            t=k/(n-1); x=s*(.0145+.034*t); z=1.6335+.015*t+.004*math.sin(t*3.14); e=.0052*math.sin(math.pi*min(1,t*.86+.07))**.8
+            t=k/(n-1); x=s*(.0145+.034*t); z=1.6335+.015*t+.004*math.sin(t*3.14); e=.0062*math.sin(math.pi*min(1,t*.86+.07))**.8
             for d in(-.75,1):
                 h=bt.ray_cast(Vector((x,-1,z+e*d)),Vector((0,1,0))); y=h[0].y if h[0] else -.09; V.append((x,y-.0035,z+e*d))
         for k in range(n-1): q=o0+2*k; F.append((q,q+1,q+3,q+2) if s<0 else (q,q+2,q+3,q+1))
@@ -156,6 +178,11 @@ def build(low=True):
     sharp.data.uv_layers.new(name='UVold')
     o=join([sharp,body],'Umna'); o.data.uv_layers.active=o.data.uv_layers['UVMap']; o.data.uv_layers['UVMap'].active_render=True; skin(o,arm)
     return arm,o,eyes,m,ms,crack,cs,ro,rs
+def cuire(o,crack,cs,ro,rs):
+    nI=image('n',SIZE,col=(.5,.5,1,1)); bake(o,'NORMAL',nI,4); save(nI,'umna_n.png')
+    cI=image('c',SIZE); emit_bake(o,CHAMP,cI); rI=image('r',SIZE); emit_bake(o,{'Obsidienne':ro,'Eclats':rs},rI)
+    aI=image('a',SIZE//2); bake(o,'AO',aI,12,4); aI.scale(SIZE,SIZE)
+    save(pack(cI,rI,aI,'umna_m',SIZE),'umna_m.png')
 if __name__=='__main__':
     arm,o,eyes,m,ms,crack,cs,ro,rs=build()
     print('TRIS',sum(len(p.vertices)-2 for p in o.data.polygons))
@@ -164,10 +191,7 @@ if __name__=='__main__':
         for S,q in(('l',-1.05),('r',1.05)): pb=arm.pose.bones['upperarm_'+S]; pb.rotation_mode='QUATERNION'; R_=arm.data.bones['upperarm_'+S].matrix_local.to_quaternion(); pb.rotation_quaternion=R_.inverted()@Quaternion((0,1,0),-q)@R_
         vues={'umna':((1.5,-2.9,1.3),(0,0,1.02),50,(520,900)),'umna_dos':((-1.2,3.2,1.6),(0,0,1.02),50,(520,900)),'umna_face':((.35,-1.0,1.62),(0,0,1.62),50,(700,900))}
         k=sys.argv[sys.argv.index('--look')+1]; l,t,f,r=vues[k]; preview(WORK+k+'.png',t,l,f,r,16,(.05,.055,.07)); sys.exit()
-    nI=image('n',SIZE,col=(.5,.5,1,1)); bake(o,'NORMAL',nI,4); save(nI,'umna_n.png')
-    cI=image('c',SIZE); emit_bake(o,{'Obsidienne':crack,'Eclats':cs},cI); rI=image('r',SIZE); emit_bake(o,{'Obsidienne':ro,'Eclats':rs},rI)
-    aI=image('a',SIZE//2); bake(o,'AO',aI,12,4); aI.scale(SIZE,SIZE)
-    save(pack(cI,rI,aI,'umna_m',SIZE),'umna_m.png')
+    if '--geo' not in sys.argv: cuire(o,crack,cs,ro,rs)
     o.data.uv_layers.remove(o.data.uv_layers['UVold'])
     o.data.materials.clear(); a,_,_=mat_nodes('Corps'); o.data.materials.append(a)
     for p in o.data.polygons: p.material_index=0

@@ -10,7 +10,7 @@ func ressources()->Array:
 	return r
 func construire()->void:
 	mus_calme="prison"; mus_combat="combat"; mus_boss="boss"; ciel_m=ciel("ciel_prison"); env.ambient_light_energy=.9; env.fog_enabled=true; env.fog_light_color=Color(.16,.045,.03); env.fog_density=.0016; env.fog_sky_affect=0.0; env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR; env.ambient_light_color=Color(.42,.30,.32)
-	soleil=DirectionalLight3D.new(); soleil.light_color=Color(1,.62,.40); soleil.light_energy=2.3; soleil.rotation_degrees=Vector3(-32,158,0); cinema.rais(soleil.basis.z,Color(1,.42,.22),.8); cinema.ton(Vector3(.006,-.004,.022),Vector3(1.07,.99,.90),1.10,1.0,.42); soleil.shadow_enabled=true; soleil.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL; soleil.directional_shadow_max_distance=48; soleil.shadow_opacity=.9; add_child(soleil)
+	soleil=DirectionalLight3D.new(); soleil.light_color=Color(1,.62,.40); soleil.light_energy=2.3; soleil.rotation_degrees=Vector3(-32,158,0); cinema.rais(soleil.basis.z,Color(1,.42,.22),.8); cinema.ton(Vector3(.006,-.004,.022),Vector3(1.07,.99,.90),1.22,1.0,.42); soleil.shadow_enabled=true; soleil.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL; soleil.directional_shadow_max_distance=48; soleil.shadow_opacity=.9; add_child(soleil)
 	var f:=DirectionalLight3D.new(); f.light_color=Color(1,.16,.08); f.light_energy=.55; f.rotation_degrees=Vector3(-12,-25,0); add_child(f)
 	for i in G.size():
 		var g=G[i]; var p:=Vector3(g[0],g[1],g[2]); Decor.pose(self,g[4],p,i*1.3); sols.append([p,g[3],true])

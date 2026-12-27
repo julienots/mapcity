@@ -16,7 +16,7 @@ def q_de(R): return np.array([list(Matrix(r).to_quaternion()) for r in R])
 def lisse(a,n):
     k=np.exp(-.5*(np.arange(-3*n,3*n+1)/n)**2);k/=k.sum(); p=np.pad(a,((3*n,3*n),)+((0,0),)*(a.ndim-1),mode='edge'); return np.stack([np.convolve(p[:,i],k,'valid') for i in range(a.shape[1])],1)
 CACHE={}
-def clip(nom,fich,t0,L,boucle=0,cycle=False,doigts=.35,tete=0.0,buste=0.0,cap=None,ample=1.0):
+def clip(nom,fich,t0,L,boucle=0,cycle=False,doigts=.35,tete=0.0,buste=0.0,cap=None,ample=1.0,nivele=True):
     """boucle : durée du raccord (s) ; cycle : phase calée et durée 1 s ; tete/buste : redresse (rad) ; cap : direction de face forcée"""
     if fich not in CACHE:
         r=Bvh(f'{SRC}/{fich}.bvh'); CACHE[fich]=r
@@ -42,6 +42,10 @@ def clip(nom,fich,t0,L,boucle=0,cycle=False,doigts=.35,tete=0.0,buste=0.0,cap=No
     rx=lambda a:np.array([[1,0,0],[0,np.cos(a),-np.sin(a)],[0,np.sin(a),np.cos(a)]])
     for o,a_ in(('spine_02',buste*.5),('spine_03',buste),('neck_01',buste+tete*.5),('Head',buste+tete)):
         if a_: T[o]=rx(a_)@T[o]
+    av=np.median((T['Head']@REST['Head'].T)@np.array([0,-1.,0]),axis=0); pi_=float(np.arctan2(av[2],-av[1])) # regard ramené à l'horizontale
+    if nivele:
+        for o,k in(('neck_01',.45),('Head',1.0)): T[o]=rx(pi_*k)@T[o]
+    print('   tête',nom,'%.2f rad'%pi_)
     # quaternions locaux
     Q={}
     for bo in arm.data.bones:
@@ -91,7 +95,7 @@ def clip(nom,fich,t0,L,boucle=0,cycle=False,doigts=.35,tete=0.0,buste=0.0,cap=No
     tr=arm.animation_data.nla_tracks.new(); tr.name=nom; tr.strips.new(nom,0,act); tr.mute=True; arm.animation_data.action=None
     print('MO',nom,'durée %.2f'%duree,'foulée %.2f m'%(vit*N*dt),'sol',round(float(bas),3)); return vit*N*dt
 F={}
-F['repos']=clip('Mo_Repos','st/LegsApart_ID',22.4,5.0,boucle=1.0,doigts=.42,tete=.10)
+F['repos']=clip('Mo_Repos','st/Angry_ID',17.6,5.0,boucle=1.0,doigts=.42)
 F['marche']=clip('Mo_Marche','st/Proud_FW',11.45,1.233,boucle=.3,cycle=True,doigts=.4)
 F['course']=clip('Mo_Course','cm/16_35',.30,.80,boucle=.2,cycle=True,doigts=.7)
 F['sprint']=clip('Mo_Sprint','cm/09_01',.40,.75,boucle=.2,cycle=True,doigts=.55)

@@ -135,7 +135,7 @@ func sauter(p:bool)->void:
 	elif etat==VOL and Time.get_ticks_msec()-_ts<320 and Time.get_ticks_msec()-_tv>900: etat=AIR; velocity.y=minf(velocity.y,-4); Son.joue("saut",-10,.7)
 	_ts=Time.get_ticks_msec()
 var _ts:=0; var _tv:=0; var _tenu:=0.0
-func decoller()->void: etat=VOL; _tv=Time.get_ticks_msec(); velocity.y=maxf(velocity.y,9); Fx.onde(global_position,3.5,Fx.ROUGE,.5); Son.joue("envol",-4); camr.dist=4.7; boost=0; stop_anim()
+func decoller()->void: etat=VOL; _tv=Time.get_ticks_msec(); velocity.y=maxf(velocity.y,9); Fx.onde(global_position,3.5,Fx.ROUGE,.5); Son.joue("envol",-4); camr.dist=4.1; boost=0; stop_anim()
 func esquiver()->void:
 	if not vivant or not actif or dash_cd>0 or bloque>.2: return
 	var d:=direction(); if d==Vector3.ZERO: d=-avant() if etat!=VOL else avant()

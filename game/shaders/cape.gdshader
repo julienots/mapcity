@@ -5,7 +5,7 @@ uniform sampler2D bruit : filter_linear_mipmap, repeat_enable;
 uniform vec3 couleur : source_color = vec3(1.0,0.075,0.03);
 uniform float energie = 1.0; uniform float symbiote = 0.0; uniform float apparition = 1.0; uniform float touche = 0.0;
 void fragment(){
-	float t=1.0-UV.y; vec4 a=texture(bruit,UV*vec2(1.4,2.2)); vec4 b=texture(bruit,UV*vec2(3.7,5.1)+a.rg*.12);
+	float t=UV.y; vec4 a=texture(bruit,UV*vec2(1.4,2.2)); vec4 b=texture(bruit,UV*vec2(3.7,5.1)+a.rg*.12);
 	float trou=smoothstep(.45,1.0,t)*.78+abs(UV.x-.5)*.10; float r=a.r*.55+b.b*.45; float bord=r-trou*.62; if(bord<.0) discard;
 	float pli=texture(bruit,vec2(UV.x*2.6,UV.y*.35)).r; vec3 al=mix(vec3(.014,.011,.017),vec3(.060,.040,.050),pli*pli);
 	float f=pow(1.0-abs(dot(NORMAL,VIEW)),3.0);

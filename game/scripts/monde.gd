@@ -349,7 +349,7 @@ func _kerban()->void:
 	Jeu.d["kerban"]=["liee","libre","morte"][r]
 	match r:
 		0: j.anim("Envoute",1.0); create_tween().tween_method(func(x): ke.param("envoute",x),0.0,1.0,1.4); ke.jouer("Genoux",.4); Son.joue("envoute",2); k.dire("t08"); Jeu.d.passifs.voix=mini(3,int(Jeu.d.passifs.voix)+1); Jeu.message.emit("Kerban est à toi","Voix de l'Umna : +1 rang.",4)
-		1: k.dire("t19"); ke.rotation.y=-PI/2; ke.jouer("Jog_Fwd",.3); create_tween().tween_property(ke,"global_position",p+Vector3(26,0,0),5.0); Jeu.gagner(200)
+		1: k.dire("t19"); ke.rotation.y=-PI/2; ke.jouer("Mo_Course",.3); create_tween().tween_property(ke,"global_position",p+Vector3(26,0,0),5.0); Jeu.gagner(200)
 		2: j.anim("Deux_Mains",1.1); await k.attendre(.4); k.dire("c02"); Fx.explosion(p+Vector3(0,1.2,0),4); ke.jouer("Death01",.1); create_tween().tween_method(func(x): ke.param("cendre",x),0.0,1.0,1.8); Jeu.gagner(200)
 	await k.attendre(3.2); k.dire("s06"); create_tween().tween_property(terre,"menace",.9,3); _poser_portail(); await k.plan(p+Vector3(-22,1.4,18),p+Vector3(0,30,0),p+Vector3(-26,1.6,22),p+Vector3(0,60,0),5.0,62,66); ke.queue_free(); k.fin(); camr.lacet=-PI/2; siege=0; for x in armee: if is_instance_valid(x): x.suit=false; x.origine=x.global_position
 	occupe=false; Jeu.gagner(400); _etape(9)

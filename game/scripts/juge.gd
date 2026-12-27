@@ -47,7 +47,7 @@ func penser(dt:float)->void:
 	else: vel=vel.lerp(v.normalized().cross(Vector3.UP)*B.vit*.45*(1 if int(Time.get_ticks_msec()/4000)%2==0 else -1),dt*3)
 	if B.flotte: _repos()
 	else:
-		var s=vel.length()/B.ech; _jouer("Walk_Formal" if s<2.2 else ("Jog_Fwd" if s<5 else "Sprint"),.25,clampf(s/1.8,.6,1.3) if s<2.2 else 1.0)
+		var s=vel.length()/B.ech; _jouer("Mo_Marche" if s<2.2 else ("Mo_Course" if s<5 else "Mo_Sprint"),.3,clampf(s/(1.45 if s<2.2 else (2.19 if s<5 else 2.55)),.5,2.2))
 	if attente<=0: _choisir(d)
 func _choisir(d:float)->void:
 	if ordre.is_empty(): ordre=B.actes[phase].duplicate(); ordre.shuffle()

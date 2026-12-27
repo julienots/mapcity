@@ -19,6 +19,11 @@ def heros(emi=9.0,yeux=0.0):
     global sc
     arm,body,eyes,sharp,m,ms,crack,cs=umna.build(low=False); sc=bpy.context.scene
     e,nt,b=mat_nodes('Oeil'); b.inputs['Base Color'].default_value=(0,0,0,1); b.inputs['Emission Color'].default_value=(1,.97,.93,1); b.inputs['Emission Strength'].default_value=yeux; eyes.data.materials.clear(); eyes.data.materials.append(e)
+    for c_ in range(umna.PLIS): # la cape ondule en apesanteur
+        for j in range(umna.ETAGES):
+            pb=arm.pose.bones[f'cape_{c_}_{j}']; pb.rotation_mode='XYZ'
+            for k_,am in((0,.09),(2,.05)):
+                f_=pb.driver_add('rotation_euler',k_).driver; f_.expression=f'{am*(1+j*.35):.3f}*sin(frame*{.11+.013*c_:.3f}-{j*.8+c_*.9+k_*1.7:.2f})'
     B=[x.node_tree.nodes['Principled BSDF'] for x in (m,ms)]
     for x in B: x.inputs['Emission Strength'].default_value=emi
     s=body.modifiers.new('sub','SUBSURF'); s.levels=1; s.render_levels=1

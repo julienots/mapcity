@@ -19,8 +19,8 @@ func _process(dt:float)->void:
 	if verrou:
 		var v:Vector3=verrou.centre()-suivi.global_position-Vector3(0,1.2,0); lacet=lerp_angle(lacet,atan2(-v.x,-v.z),minf(1,r*5)); tangage=lerpf(tangage,clampf(atan2(v.y,Vector2(v.x,v.z).length())*.6-.14,-.8,.7),minf(1,r*4))
 	var vit:float=suivi.velocity.length() if "velocity" in suivi else 0.0
-	var c:=suivi.global_position+Vector3(0,hauteur,0); _p=_p.lerp(c,minf(1,r*(16+vit*.35))); if _p.distance_to(c)>12: _p=c
-	recul=lerpf(recul,1.0 if verrou or _combat() else 0.0,minf(1,r*1.8)); dist_v=lerpf(dist_v,dist+recul*.9+clampf(vit*.035,0,2.2),minf(1,r*3.2)); fov_v=lerpf(fov_v,60+clampf((vit-5)*.75,0,24),minf(1,r*3.5)); cam.fov=fov_v
+	var c:=suivi.global_position+Vector3(0,hauteur,0); _p=_p.lerp(c,minf(1,r*(20+vit*1.1))); if _p.distance_to(c)>12: _p=c
+	recul=lerpf(recul,1.0 if verrou or _combat() else 0.0,minf(1,r*1.8)); dist_v=lerpf(dist_v,dist+recul*.9+clampf(vit*.022,0,1.1),minf(1,r*3.2)); fov_v=lerpf(fov_v,60+clampf((vit-5)*.62,0,17),minf(1,r*3.5)); cam.fov=fov_v
 	var b:=Basis.from_euler(Vector3(tangage,lacet,0)); var but:=_p+b*Vector3(pres,.06,dist_v)
 	_ray.from=_p; _ray.to=but; var h:=get_world_3d().direct_space_state.intersect_ray(_ray)
 	if h: but=_p.lerp(h.position,.90)

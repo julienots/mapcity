@@ -155,9 +155,9 @@ func _marche()->void:
 	if not perso: return
 	var v=Vector2(vel.x,vel.z).length()/K.ech
 	if v<.35: _jouer("Zombie_Idle" if camp==0 and K.get("civil",false) and not suit else ("Pistol_Idle" if type in ["soldat","roquettier"] and alerte else "Idle"),.25,.8 if type=="colosse" else 1.0)
-	elif v<2.7: _jouer("Walk",.2,clampf(v/1.5,.6,1.5))
-	elif v<5.7: _jouer("Jog_Fwd",.2,clampf(v/4.4,.7,1.3))
-	else: _jouer("Sprint",.2,clampf(v/6.6,.8,1.3))
+	elif v<2.4: _jouer("Mo_Marche",.25,clampf(v/1.45,.55,1.6)) # vitesse / foulée : les pieds ne glissent pas
+	elif v<4.9: _jouer("Mo_Course",.25,clampf(v/2.19,1.0,2.1))
+	else: _jouer("Mo_Sprint",.25,clampf(v/2.55,1.2,2.4))
 func _patrouille(dt:float)->void:
 	if fixe: vel=vel.lerp(Vector3.ZERO,dt*6); _marche(); return
 	if tps<=0: tps=randf_range(3,8); but=origine+Vector3(randf_range(-9,9),0,randf_range(-9,9)) if randf()<.6 else global_position
