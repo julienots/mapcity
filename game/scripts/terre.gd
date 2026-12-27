@@ -55,7 +55,8 @@ func _tuiles(dos:String,n:String,tr:Array,t:float,vmax:float,ombre:bool,mat:Mate
 func _villages()->void:
 	var noms:=["maison_a","maison_b","maison_c","chapelle"]; var r:=RandomNumberGenerator.new(); r.seed=3; var ca:=[]; var fu:=[]; var bo:=[]
 	for m in info.maisons:
-		var t:=int(m[2]); var y:=sol(m[0],m[1]); var o:=Decor.pose(self,noms[t],Vector3(m[0],y,m[1]),m[3]+(PI if t!=3 else 0.0)); var d:Vector3=[Vector3(8.6,6,7),Vector3(9.6,8,7.8),Vector3(9.5,6,7),Vector3(9,14,19)][t]; var b:=Decor.boite(self,Vector3(m[0],y+d.y*.5-.5,m[1]),d,m[3]); var e:={"rond":true,"x":m[0],"z":m[1],"r":5.4 if t!=3 else 9.0,"n":o,"corps":b,"pv":170.0 if t!=3 else 520.0,"mort":false,"village":m[4],"maison":true,"y":y,"h":d.y}; maisons.append(e); _inscrire(m[0],m[1],e.r,e)
+		var t:=int(m[2]); var y:=sol(m[0],m[1]); var o:=Decor.pose(self,noms[t],Vector3(m[0],y,m[1]),m[3]+(PI if t!=3 else 0.0)); if t==3: _cadran(o)
+		var d:Vector3=[Vector3(8.6,6,7),Vector3(9.6,8,7.8),Vector3(9.5,6,7),Vector3(9,14,19)][t]; var b:=Decor.boite(self,Vector3(m[0],y+d.y*.5-.5,m[1]),d,m[3]); var e:={"rond":true,"x":m[0],"z":m[1],"r":5.4 if t!=3 else 9.0,"n":o,"corps":b,"pv":170.0 if t!=3 else 520.0,"mort":false,"village":m[4],"maison":true,"y":y,"h":d.y}; maisons.append(e); _inscrire(m[0],m[1],e.r,e)
 		for q in o.find_children("*","MeshInstance3D",true,false):
 			q.visibility_range_end=520; for s in q.mesh.get_surface_count(): var a=q.mesh.surface_get_material(s); if a and "Vitre" in a.resource_name and not a in vitres: vitres.append(a)
 		for k in 2: var an:float=m[3]+r.randf_range(-1,1); var p:=Vector3(m[0]-sin(an)*7.4,0,m[1]-cos(an)*7.4); p.y=sol(p.x,p.z); (ca if r.randf()<.5 else fu).append(Transform3D(Basis(Vector3.UP,r.randf()*6).scaled(Vector3.ONE*r.randf_range(1.1,1.7)),p))
@@ -161,3 +162,6 @@ func qualite(q:int)->void:
 	var d:float=[62,88,125][q]; for m in proches_a: m.visibility_range_end=d; m.cast_shadow=1 if q>0 else 0
 	for m in loins_a: m.visibility_range_begin=d; m.visibility_range_end=[620,850,1100][q]
 	if herbe: _herbe()
+func _cadran(o:Node3D)->void: # l'horloge du clocher, arrêtée à l'heure où il a été enchaîné
+	var q:=QuadMesh.new(); q.size=Vector2(2.0,2.0); var m:=StandardMaterial3D.new(); m.albedo_texture=load("res://assets/tex/cadran.png"); m.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR; m.roughness=.8; m.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC; q.material=m
+	var c:=MeshInstance3D.new(); c.mesh=q; c.position=Vector3(0,7,8.06); c.cast_shadow=0; o.add_child(c)
