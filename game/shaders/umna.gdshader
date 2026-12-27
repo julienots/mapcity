@@ -4,8 +4,9 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 uniform sampler2D tn : hint_normal, filter_linear_mipmap_anisotropic;
 uniform sampler2D tm : filter_linear_mipmap; // R fêlure, G rugosité, B occlusion
 uniform sampler2D bruit : filter_linear_mipmap, repeat_enable;
+uniform sampler2D roche : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable; // grain minéral de près
 uniform vec3 couleur : source_color = vec3(1.0,0.075,0.03);
-uniform float energie = 1.0; uniform vec3 lisere = vec3(.24,.27,.36);
+uniform float energie = 1.0; uniform vec3 lisere = vec3(.36,.39,.50);
 uniform float coeur = 0.0;
 uniform float symbiote : hint_range(0,1) = 0.0;
 uniform float touche = 0.0;
@@ -18,10 +19,11 @@ void fragment(){
 	vec3 m=texture(tm,UV).rgb; float ch=m.r; float fl=max(fwidth(ch),.02); m.r=clamp(smoothstep(.69-fl,.69+fl,ch)*.95+pow(smoothstep(.25,.80,ch),2.0)*.20,0.0,1.0); vec4 b=texture(bruit,UV*2.2); vec4 b2=texture(bruit,UV*1.1+vec2(0.0,-TIME*.07));
 	float pouls=.55+.45*sin(TIME*2.3+b.r*7.0)+1.4*smoothstep(.62,.80,b2.r);
 	float nv0=dot(NORMAL,VIEW); float f=pow(1.0-clamp(nv0,0.0,1.0),4.0)*smoothstep(-.05,.22,nv0);
-	NORMAL_MAP=texture(tn,UV).rgb; NORMAL_MAP_DEPTH=1.15;
+	vec3 gr=texture(roche,UV*9.0).rgb; vec3 nb=texture(tn,UV).rgb; nb.rg=clamp(nb.rg+(gr.rg-.5)*.55,0.0,1.0); NORMAL_MAP=nb; NORMAL_MAP_DEPTH=1.15;
 	vec3 al=mix(vec3(.012,.011,.015),vec3(.050,.044,.052),b.b*.6);
-	float ro=clamp(m.g*.85+.10,.14,.7);
-	vec3 em=couleur*pow(m.r,1.25)*energie*(1.3+2.6*pouls)+vec3(1.0,.45,.25)*pow(m.r,5.0)*energie*2.2*pouls;
+	float ro=clamp(m.g*.75+.10+.38*smoothstep(.40,.72,b.b)+.16*(b.r-.5),.12,.82); al+=vec3(.040,.036,.038)*smoothstep(.35,.95,(INV_VIEW_MATRIX*vec4(NORMAL,0.0)).y)*smoothstep(.35,.7,b.r); // cendre posée dessus
+	float te=clamp(m.r*(.52+.55*smoothstep(.28,.66,texture(bruit,UV*3.3+.4).r)+.30*pouls),0.0,1.25); // température : croûte sombre, rouge, orange, cœur blond
+	vec3 em=(couleur*vec3(.55,.35,.3)*smoothstep(.05,.45,te)*1.5+couleur*smoothstep(.35,.85,te)*2.6+vec3(1.0,.36,.07)*pow(smoothstep(.60,1.15,te),1.6)*3.6)*energie; al=mix(al,vec3(.020,.010,.008),smoothstep(.02,.4,m.r));
 	float dc=length(pl-vec3(0.03,1.36,.10)); em+=couleur*coeur*exp(-dc*dc*190.0)*(.55+.7*sin(TIME*5.2)*sin(TIME*5.2))*(.035+m.r*3.4);
 	em+=couleur*f*.22*energie+lisere*f*(.35+.65*clamp(NORMAL.y,0.0,1.0));
 	// symbiote : huile noire vivante

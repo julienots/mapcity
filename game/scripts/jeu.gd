@@ -62,7 +62,8 @@ func appliquer_reglages()->void:
 	for k in [["Musique","musique",-6.0],["Effets","effets",-2.0],["Voix","voix",2.0]]:
 		var i:=AudioServer.get_bus_index(k[0]); if i>=0: AudioServer.set_bus_volume_db(i,k[2]+linear_to_db(maxf(.0001,reglages[k[1]]))); AudioServer.set_bus_mute(i,reglages[k[1]]<.01)
 	Engine.max_fps=int(reglages.ips); var v:=get_viewport(); var q:=int(reglages.qualite)
-	v.scaling_3d_scale=[.6,.77,1.0][q]; v.msaa_3d=[Viewport.MSAA_DISABLED,Viewport.MSAA_2X,Viewport.MSAA_2X][q]; v.scaling_3d_mode=Viewport.SCALING_3D_MODE_BILINEAR
+	v.scaling_3d_scale=[.6,.77,1.0][q]; v.msaa_3d=Viewport.MSAA_DISABLED; v.screen_space_aa=[Viewport.SCREEN_SPACE_AA_DISABLED,Viewport.SCREEN_SPACE_AA_SMAA,Viewport.SCREEN_SPACE_AA_SMAA][q]; # pas de MSAA : le moteur mobile rend alors une profondeur vide (ombres de contact, brume)
+	v.scaling_3d_mode=Viewport.SCALING_3D_MODE_BILINEAR
 	RenderingServer.directional_shadow_atlas_set_size([1024,2048,2048][q],true)
 	if niveau and is_instance_valid(niveau) and niveau.has_method("qualite"): niveau.qualite(q)
 # --- progression

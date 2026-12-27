@@ -36,8 +36,8 @@ func frapper(p:Vector3,r:float,d:float)->bool:
 	return n>0
 # --- construction
 func construire()->void:
-	mus_calme="terre"; mus_combat="combat"; mus_boss="boss"; var cm:=ciel("ciel_terre"); env.fog_enabled=true; env.fog_sky_affect=0.0; env.fog_aerial_perspective=.45; env.fog_sun_scatter=.25; env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
-	terre=Terre.new(); terre.env=env; terre.ciel=cm; add_child(terre); await terre.construire(); info=terre.info
+	mus_calme="terre"; mus_combat="combat"; mus_boss="boss"; var cm:=ciel("ciel_terre"); env.fog_enabled=true; env.fog_sky_affect=0.0; env.fog_aerial_perspective=.75; env.fog_sun_scatter=.05; env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
+	cinema.pf.set_shader_parameter("relief",1.0); terre=Terre.new(); terre.env=env; terre.ciel=cm; add_child(terre); await terre.construire(); info=terre.info; cinema.pf.set_shader_parameter("hauteurs",terre.ter.tex)
 	for q in ["iskara","vespre","othmar"]:
 		var i:=0
 		for s in info.sceaux[q]:

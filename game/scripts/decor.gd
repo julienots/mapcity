@@ -1,5 +1,6 @@
 class_name Decor
 ## Pose d'objets, collisions simples, semis en MultiMesh.
+const USE:={"Barrel_01":Color(.38,.30,.28),"namaqualand_boulder_02":Color(.42,.38,.37),"namaqualand_boulder_05":Color(.40,.36,.35),"wooden_crate_01":Color(.55,.50,.47),"tree_stump_01":Color(.50,.45,.42),"fern_02":Color(.55,.46,.36),"covered_car":Color(.55,.52,.50)} # tout a pris la suie
 static var _sc:={}; static var _mm:={}
 static func scene(n:String)->PackedScene:
 	if not _sc.has(n): _sc[n]=load("res://assets/decor/%s.glb"%n)
@@ -22,6 +23,7 @@ static func maillage(n:String,dos:="res://assets/decor/")->ArrayMesh:
 		var x:=Transform3D(); var q:Node=m
 		while q!=s and q is Node3D: x=q.transform*x; q=q.get_parent()
 		for i in m.mesh.get_surface_count(): var st:=SurfaceTool.new(); st.append_from(m.mesh,i,x); st.set_material(m.mesh.surface_get_material(i)); st.commit(o)
+	for i in o.get_surface_count(): var a=o.surface_get_material(i); if a is StandardMaterial3D and USE.has(n) and not a.has_meta("use"): a.set_meta("use",1); a.albedo_color=USE[n]
 	s.free(); var im:=ImporterMesh.new(); for i in o.get_surface_count(): im.add_surface(Mesh.PRIMITIVE_TRIANGLES,o.surface_get_arrays(i),[],{},o.surface_get_material(i))
 	im.generate_lods(60,25,[]); o=im.get_mesh(); _mm[dos+n]=o; return o
 static func semis(par:Node,me:Mesh,tr:Array,ombre:=false,vmin:=0.0,vmax:=0.0,fondu:=0.0)->MultiMeshInstance3D:

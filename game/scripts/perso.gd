@@ -29,7 +29,7 @@ func _monter(e:float)->void:
 			elif "Cape" in m.name:
 				mat_cape=ShaderMaterial.new(); mat_cape.shader=load("res://shaders/cape.gdshader"); mat_cape.set_shader_parameter("bruit",load("res://assets/tex/bruit.png")); m.material_override=mat_cape; m.extra_cull_margin=2.0
 			else:
-				mat_umna=ShaderMaterial.new(); mat_umna.shader=load("res://shaders/umna.gdshader")
+				mat_umna=ShaderMaterial.new(); mat_umna.shader=load("res://shaders/umna.gdshader"); mat_umna.set_shader_parameter("roche",load("res://assets/tex/dark_rock_02_nor_gl.jpg"))
 				for k in [["tn","umna_n"],["tm","umna_m"]]: mat_umna.set_shader_parameter(k[0],load("res://assets/chars/%s.png"%k[1]))
 				mat_umna.set_shader_parameter("bruit",load("res://assets/tex/bruit.png")); m.material_override=mat_umna
 		else: m.material_override=materiau(nom)
