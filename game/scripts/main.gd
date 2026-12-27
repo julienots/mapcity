@@ -1,7 +1,7 @@
 extends Node
 ## Chef d'orchestre : intro, chargement, titre, film, chapitres, pause.
 const LIEUX:={1:"pensee",2:"prison",3:"monde",4:"tribunal"}; const FILM:="res://assets/film/prologue.ogv"
-var hud; var menus:Menus; var intro:Intro; var ci:CanvasLayer; var niv:Node; var vit:Node3D; var occupe:=false; var film:VideoStreamPlayer; var film_t:=0.0; var film_p:Label; var garde:Array=[]; var ech:=1.0; var moy:=1.0/60; var ech_t:=0.0; signal film_fini
+var hud; var menus:Menus; var intro:Intro; var ci:CanvasLayer; var niv:Node; var vit:Node3D; var occupe:=false; var film:VideoStreamPlayer; var film_t:=0.0; var film_b:=0.0; var film_d:=0.0; var film_q:=-1.0; var film_p:Label; var garde:Array=[]; var ech:=1.0; var moy:=1.0/60; var ech_t:=0.0; signal film_fini
 func _ready()->void:
 	process_mode=PROCESS_MODE_ALWAYS; get_tree().auto_accept_quit=true; get_tree().quit_on_go_back=false; DisplayServer.screen_set_keep_on(true)
 	hud=load("res://scripts/hud.gd").new(); add_child(hud); hud.montre(false); menus=Menus.new(); add_child(menus); ci=CanvasLayer.new(); ci.layer=15; add_child(ci); intro=Intro.new(); ci.add_child(intro); hud.pause_demandee.connect(pause); hud.carte_demandee.connect(func(): pause("carte")); menus.choix.connect(_choix); process_priority=-10
@@ -62,7 +62,7 @@ func _nouvelle()->void:
 func _film()->void:
 	if not ResourceLoader.exists(FILM): return
 	_nettoie(); Son.musique("",.5); var st:=load(FILM); film=VideoStreamPlayer.new(); film.stream=st; film.expand=true; film.bus="Film" if AudioServer.get_bus_index("Film")>=0 else "Master"; var cl:=CanvasLayer.new(); cl.layer=16; add_child(cl); var n:=ColorRect.new(); n.color=Color.BLACK; n.set_anchors_preset(Control.PRESET_FULL_RECT); cl.add_child(n); cl.add_child(film); var s:=get_viewport().get_visible_rect().size; var r:=1120.0/468; var w:=minf(s.x,s.y*r); film.size=Vector2(w,w/r); film.position=(s-film.size)*.5; film_p=Label.new(); film_p.text="Passer  ›"; film_p.add_theme_font_override("font",load("res://assets/polices/gras.ttf")); film_p.add_theme_font_size_override("font_size",26); film_p.modulate.a=0; cl.add_child(film_p); film_p.position=Vector2(hud.ga.end.x-130,hud.ga.position.y+10); var stt:=Label.new(); stt.add_theme_font_override("font",load("res://assets/polices/texte.ttf")); stt.add_theme_font_size_override("font_size",27); stt.add_theme_constant_override("outline_size",7); stt.add_theme_color_override("font_outline_color",Color.BLACK); stt.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; stt.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; cl.add_child(stt); stt.size=Vector2(s.x*.7,80); stt.position=Vector2(s.x*.15,s.y-86)
-	var ST=JSON.parse_string(FileAccess.get_file_as_string("res://data/film.json")) if FileAccess.file_exists("res://data/film.json") else []; film.finished.connect(func(): film_fini.emit()); film.play(); film_t=0; hud.fond.color.a=0; film.set_process(true); var h:=func()->void:
+	var ST=JSON.parse_string(FileAccess.get_file_as_string("res://data/film.json")) if FileAccess.file_exists("res://data/film.json") else []; film.finished.connect(func(): film_fini.emit()); film.play(); film_t=0; film_b=0; film_d=0; film_q=-1.0; hud.fond.color.a=0; film.set_process(true); var h:=func()->void:
 		var q:=film.stream_position; var x:=""
 		if Jeu.reglages.soustitres: for l in ST: if q>=l[0] and q<l[1]: x=l[2]
 		stt.text=x
@@ -74,7 +74,11 @@ func _input(e:InputEvent)->void:
 		else: film_t=4.0
 		get_viewport().set_input_as_handled()
 func _process(dt:float)->void:
-	if film: film_t=maxf(0,film_t-dt); film_p.modulate.a=move_toward(film_p.modulate.a,.9 if film_t>0 else 0.0,dt*4); return
+	if film:
+		film_t=maxf(0,film_t-dt); film_p.modulate.a=move_toward(film_p.modulate.a,.9 if film_t>0 else 0.0,dt*4)
+		film_b=film_b+minf(dt,.1) if is_equal_approx(film.stream_position,film_q) else 0.0; film_q=film.stream_position
+		film_d+=minf(dt,.1); if film_b>3.0 or film_d>film.get_stream_length()+4.0: film_b=0; film_d=-99; film_fini.emit() # lecture figée : on n'enferme jamais le joueur dans le film
+		return
 	# résolution dynamique : garde la fluidité quand le téléphone fatigue
 	if occupe or get_tree().paused or not is_instance_valid(niv): ech_t=0; return
 	moy=lerpf(moy,dt/maxf(.05,Engine.time_scale),.04); ech_t+=dt/maxf(.05,Engine.time_scale)
