@@ -8,7 +8,7 @@ func ressources()->Array:
 	return r
 func construire()->void:
 	mus_calme=""; mus_combat="tribunal"; mus_boss="tribunal"; ciel_m=ciel("ciel_tribunal"); env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR; env.ambient_light_color=Color(.40,.38,.42); env.ambient_light_energy=.8; env.fog_enabled=true; env.fog_light_color=Color(.10,.08,.07); env.fog_density=.0012; env.fog_sky_affect=0
-	soleil=DirectionalLight3D.new(); soleil.light_color=Color(1,.88,.70); soleil.light_energy=2.6; soleil.rotation_degrees=Vector3(-38,180+14,0); soleil.shadow_enabled=true; soleil.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL; soleil.directional_shadow_max_distance=52; soleil.shadow_opacity=.9; add_child(soleil)
+	soleil=DirectionalLight3D.new(); soleil.light_color=Color(1,.88,.70); soleil.light_energy=2.6; soleil.rotation_degrees=Vector3(-38,180+14,0); cinema.rais(soleil.basis.z,Color(1,.78,.46),.8); cinema.ton(Vector3(-.006,.0,.018),Vector3(1.06,1.0,.90),1.12,1.04,.42); soleil.shadow_enabled=true; soleil.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL; soleil.directional_shadow_max_distance=52; soleil.shadow_opacity=.9; add_child(soleil)
 	var f:=DirectionalLight3D.new(); f.light_color=Color(.40,.58,.80); f.light_energy=.65; f.rotation_degrees=Vector3(-22,-20,0); add_child(f)
 	Decor.pose(self,"ile_grande",C,0,1.42); var pl:=MeshInstance3D.new(); var p:=PlaneMesh.new(); p.size=Vector2(70,70); pl.mesh=p; dm=Fx._sm("dalle"); pl.material_override=dm; pl.position.y=.035; pl.cast_shadow=0; add_child(pl)
 	for i in 5: var a:=(i-2)*.52; var q:=Vector3(sin(a)*43,-1.2+(3.4 if i==2 else 0.0),-cos(a)*43); var t:=Decor.pose(self,"trone",q,PI-a+PI,1.25 if i!=2 else 1.75,Vector3.ZERO,2.2 if i==2 else .12); trones.append(t); if i!=2: var il:=Decor.pose(self,"ile_petite",q+Vector3(0,-.1,0),i,1.15); il.name="socle%d"%i
@@ -55,7 +55,7 @@ func _victoire()->void:
 	if not is_inside_tree(): return
 	Jeu.d.fin="briser" if r==0 else "regner"; Jeu.d.chapitre=3; Jeu.d.etape=10; Jeu.d.erase("tribunal_vu"); Jeu.d.pos=[]; Jeu.en_cine=false; Jeu.hud.passer=false; Jeu.hud.fond.color=Color(0,0,0,1); Jeu.sauver(); termine.emit("fin")
 func _ouvre_mains()->void:
-	joueur.set_physics_process(false); joueur.arbre.active=false; joueur.perso.jouer("Puissance" if joueur.etat==Joueur.SOL else "Libre",.6,.6)
+	joueur.set_physics_process(false); joueur.arbre.active=false; joueur.perso.jouer("Mo_Repos" if joueur.etat==Joueur.SOL else "Libre",.6,.6)
 func _briser(k:Cine)->void:
 	var j:=joueur; var dj:=j.global_position; Son.musique("fin",2); j.etat=Joueur.VOL; j.set_physics_process(false); j.arbre.active=false; j.perso.jouer("Vol_Stat",.5); create_tween().tween_property(j,"global_position:y",3.0,5.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT); k.dire("z01"); await k.plan(dj+Vector3(-2.2,1.2,-4.6),dj+Vector3(0,1.75,0),dj+Vector3(-1.2,4.3,-3.2),dj+Vector3(0,4.85,0),5.4,42,36)
 	_ouvre_mains(); Son.joue("charge",3,.6); create_tween().tween_method(func(x): pm.set_shader_parameter("fend",x),0.0,.8,6.0).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); Son.boucle("rayon",-6,.5); await k.plan(dj+Vector3(2.6,4.6,8),dj+Vector3(0,-10,-80),dj+Vector3(1.4,4.2,6),dj+Vector3(0,-14,-90),4.6,54,48); Fx.secousse(1,3)

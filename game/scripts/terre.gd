@@ -97,10 +97,12 @@ func _pluie()->void:
 # --- heure, météo
 func heure(h:float,dt:float)->void: # h 0..1, .5 = midi
 	if forcer_h>=0: h=forcer_h
-	var a:=(h-.25)*TAU; var S:=Vector3(cos(a)*.85,sin(a),.42).normalized(); var j:=smoothstep(-.06,.24,S.y); var co:=(1.0-smoothstep(.04,.34,absf(S.y)))*smoothstep(-.18,-.02,S.y); nuit=1.0-smoothstep(-.02,.16,S.y); var m:=menace
+	var a:=(h-.25)*TAU; var S:=Vector3(cos(a)*.95,sin(a)*.62,.46).normalized(); var j:=smoothstep(-.06,.24,S.y); var co:=(1.0-smoothstep(.04,.34,absf(S.y)))*smoothstep(-.18,-.02,S.y); nuit=1.0-smoothstep(-.02,.16,S.y); var m:=menace
 	var L:=S if S.y>-.05 else -S; if L.y<.12: L.y=.12
-	soleil.global_basis=Basis.looking_at(-L.normalized(),Vector3.UP); var cs:=Color(1,.95,.86).lerp(Color(1,.50,.24),co) if S.y>-.05 else Color(.55,.66,.95); soleil.light_color=cs.lerp(Color(1,.22,.12),m*.75); soleil.light_energy=lerpf(.62,1.75,j)*(1.0-.35*smoothstep(.55,1,couvert))*(1.0-.25*m)
-	var fo:=Color(.030,.036,.060).lerp(Color(.50,.60,.70),j).lerp(Color(.72,.38,.24),co*.75).lerp(Color(.20,.028,.020),m*.8); env.fog_light_color=fo; env.fog_density=lerpf(.00045,.0010,couvert)*(1+m*.8); env.ambient_light_color=Color(.17,.21,.34).lerp(Color(.55,.64,.76),j).lerp(Color(.62,.46,.46),co*.6).lerp(Color(.42,.14,.12),m*.7); env.ambient_light_energy=lerpf(1.55,.95,j)
+	soleil.global_basis=Basis.looking_at(-L.normalized(),Vector3.UP); var cs:=Color(1,.90,.74).lerp(Color(1,.50,.24),co) if S.y>-.05 else Color(.55,.66,.95); soleil.light_color=cs.lerp(Color(1,.22,.12),m*.75); soleil.light_energy=lerpf(.80,2.35,j)*(1.0-.35*smoothstep(.55,1,couvert))*(1.0-.25*m)
+	var fo:=Color(.030,.036,.060).lerp(Color(.50,.60,.70),j).lerp(Color(.72,.38,.24),co*.75).lerp(Color(.20,.028,.020),m*.8); env.fog_light_color=fo; env.fog_density=lerpf(.0011,.0020,couvert)*(1+m*.8); env.ambient_light_color=Color(.17,.21,.34).lerp(Color(.42,.54,.74),j).lerp(Color(.56,.42,.50),co*.6).lerp(Color(.42,.14,.12),m*.7); env.ambient_light_energy=lerpf(1.45,.72,j)
+	if Jeu.niveau and Jeu.niveau.cinema:
+		var ci:Cinema=Jeu.niveau.cinema; ci.rais(S,Color(1,.80,.52).lerp(Color(1,.45,.20),co),(.55+.9*co)*smoothstep(-.05,.05,S.y)); ci.ton(Vector3(-.014,.0,.020)*(1+nuit)+Vector3(.03,-.004,-.012)*m,Vector3(1.05,1.0,.92).lerp(Vector3(.96,1.0,1.06),nuit),1.12,1.10-.12*nuit,.34+.12*nuit)
 	ciel.set_shader_parameter("dir_soleil",S); ciel.set_shader_parameter("jour",j); ciel.set_shader_parameter("couche",co*(1-m*.6)); ciel.set_shader_parameter("menace",m); ciel.set_shader_parameter("couvert",couvert)
 	for b in mats_bat: b.set_shader_parameter("nuit",nuit)
 	for v in vitres: v.emission_energy_multiplier=.25+nuit*2.6

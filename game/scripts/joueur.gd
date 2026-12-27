@@ -28,12 +28,12 @@ func apparence()->void:
 func _arbre()->void:
 	arbre=AnimationTree.new(); perso.racine.add_child(arbre); arbre.root_node=NodePath(".."); arbre.anim_player=arbre.get_path_to(perso.ap); bt=AnimationNodeBlendTree.new()
 	var an:=func(n:String)->AnimationNodeAnimation: var a:=AnimationNodeAnimation.new(); a.animation=n; return a
-	var l:=AnimationNodeBlendSpace1D.new(); l.min_space=0; l.max_space=3; l.sync=true
-	for x in [["Puissance",0],["Walk_Formal",1],["Jog_Fwd",2],["Sprint",3]]: l.add_blend_point(an.call(x[0]),x[1])
+	var l:=AnimationNodeBlendSpace1D.new(); l.min_space=0; l.max_space=2; l.sync=true # cycles captés, tous de 1 s, même pied au même instant
+	for x in [["Mo_Marche",0],["Mo_Course",1],["Mo_Sprint",2]]: l.add_blend_point(an.call(x[0]),x[1])
 	var v:=AnimationNodeBlendSpace1D.new(); v.min_space=0; v.max_space=2
 	for x in [["Vol_Stat",0],["Vol_Avant",1],["Vol_Boost",2]]: v.add_blend_point(an.call(x[0]),x[1])
-	bt.add_node("loco",l); bt.add_node("tl",AnimationNodeTimeScale.new()); bt.connect_node("tl",0,"loco"); bt.add_node("vol",v); bt.add_node("air",an.call("Jump"))
-	var t:=AnimationNodeTransition.new(); t.input_count=3; t.xfade_time=.22; bt.add_node("etat",t); bt.connect_node("etat",0,"tl"); bt.connect_node("etat",1,"air"); bt.connect_node("etat",2,"vol")
+	bt.add_node("loco",l); bt.add_node("tl",AnimationNodeTimeScale.new()); bt.connect_node("tl",0,"loco"); bt.add_node("repos",an.call("Mo_Repos")); bt.add_node("marche",AnimationNodeBlend2.new()); bt.connect_node("marche",0,"repos"); bt.connect_node("marche",1,"tl"); bt.add_node("vol",v); bt.add_node("air",an.call("Jump"))
+	var t:=AnimationNodeTransition.new(); t.input_count=3; t.xfade_time=.22; bt.add_node("etat",t); bt.connect_node("etat",0,"marche"); bt.connect_node("etat",1,"air"); bt.connect_node("etat",2,"vol")
 	var prec:="etat"
 	for k in ["hA","hB","aA","aB"]:
 		bt.add_node("n"+k,an.call("Punch_Jab")); bt.add_node("s"+k,AnimationNodeTimeScale.new()); bt.connect_node("s"+k,0,"n"+k); var o:=AnimationNodeOneShot.new(); o.fadein_time=.09; o.fadeout_time=.22
@@ -78,7 +78,7 @@ func _physics_process(dt:float)->void:
 		dash_t-=dt; velocity=dash_v; if dash_t<=0: velocity*=.35; perso.visible=true
 	else: match etat:
 		SOL,AIR:
-			var vmax:=(9.6 if force_>.75 else 5.2*force_+1.0) if action<=0 else 2.6
+			var vmax:=(8.6 if force_>.75 else 4.6*force_+.9) if action<=0 else 2.6
 			var but:=dir*vmax*(1.0 if dir!=Vector3.ZERO else 0.0); var h:=Vector3(velocity.x,0,velocity.z).lerp(but,minf(1,dt*(11 if etat==SOL else 3.2))); velocity.x=h.x; velocity.z=h.z; velocity.y-=26*dt if velocity.y>-46 else 0.0
 			if etat==AIR and saut_tenu and not peut_voler and velocity.y<-3: velocity.y=lerpf(velocity.y,-3,dt*8)
 		VOL:
@@ -100,32 +100,32 @@ func _physics_process(dt:float)->void:
 	if action<=0 or dash_t>0: orienter(velocity if etat!=VOL or boost>.1 else (dir if dir!=Vector3.ZERO else velocity*0),dt,14.0 if etat!=VOL else 9.0)
 	_rayon(dt); _visuel(dt,force_)
 func _atterrir(ch:float)->void:
-	etat=SOL; stop_anim() if action<=0 else null
+	etat=SOL; camr.dist=3.5; stop_anim() if action<=0 else null
 	if ch>20: anim("Ecrase",1.5); (arbre.get("parameters/aA/active")); bloque=.35; Fx.onde(global_position,7,Fx.ROUGE); Fx.debris(global_position,.9); Fx.fumee(global_position,1.6); Fx.secousse(.5); Son.ici("impact_sol",global_position,3); _zone(global_position,6,24,9); Jeu.vibrer(40)
 	elif ch>6: Son.ici("pas",global_position,2,.8); Fx.fumee(global_position,.5)
 	velocity.y=0
 func _visuel(dt:float,f:float)->void:
 	var vh:=Vector2(velocity.x,velocity.z).length(); var b:=0.0
-	if vh<.4: b=0
-	elif vh<2.6: b=vh/2.6
-	elif vh<6: b=1+(vh-2.6)/3.4
-	else: b=2+clampf((vh-6)/3.6,0,1)
-	vit_loco=lerpf(vit_loco,b,minf(1,dt*9)); arbre.set("parameters/loco/blend_position",vit_loco); arbre.set("parameters/tl/scale",1.0 if b<.05 else clampf([1.0,vh/1.9,vh/5.2,vh/8.4][clampi(roundi(b),0,3)],.65,1.35))
+	b=clampf((vh-2.2)/2.4,0,1)+clampf((vh-4.6)/2.8,0,1) # marche, course, sprint
+	vit_loco=lerpf(vit_loco,b,minf(1,dt*7)); arbre.set("parameters/loco/blend_position",vit_loco); _mv=lerpf(_mv,clampf(vh/1.3,0,1),minf(1,dt*10)); arbre.set("parameters/marche/blend_amount",_mv)
+	var fo:=lerpf(1.77,2.67,minf(vit_loco,1))+.55*maxf(0,vit_loco-1); cadence=clampf(vh/fo,.55,2.15); arbre.set("parameters/tl/scale",cadence)
 	arbre.set("parameters/vol/blend_position",clampf(velocity.length()/17.0,0,1)+boost)
 	var e:="state_0" if etat==SOL else ("state_1" if etat==AIR else "state_2")
 	if arbre.get("parameters/etat/current_state")!=e: arbre.set("parameters/etat/transition_request",e)
 	var t:=Vector3.ZERO
 	if etat==VOL: var lv:=vis.global_basis.inverse()*velocity; t.x=-clampf(-lv.z/20.0,-.4,1.0)*(.95+.42*boost)+clampf(velocity.y/40.0,-1.1,1.1)*(.3+.7*boost); t.z=clampf(-lv.x/16.0,-.6,.6)
-	else: var lv:=vis.global_basis.inverse()*velocity; t.z=clampf(-lv.x*.05,-.2,.2)
+	else: # le corps se penche dans l'accélération et dans les virages
+		var ac:=vis.global_basis.inverse()*((velocity-_vp)/maxf(dt,.001)); _ac=_ac.lerp(ac.limit_length(60),minf(1,dt*7)); t.x=clampf(_ac.z*.0085,-.22,.20)-.05*clampf(vh/8.0,0,1); t.z=clampf(-_ac.x*.010,-.24,.24)
+	_vp=velocity; perso.vent(-velocity*(.055 if etat==VOL else .075)+Vector3(sin(Time.get_ticks_msec()*.0011)*.35,0,cos(Time.get_ticks_msec()*.0007)*.35)-avant()*.25)
 	_tilt=_tilt.lerp(t,minf(1,dt*6)); perso.rotation=Vector3(_tilt.x,0,_tilt.z); perso.position=Vector3(0,1.1,0)-Basis.from_euler(perso.rotation)*Vector3(0,1.1,0)
 	if etat==SOL and vh>1.2 and action<=0:
-		pas+=vh*dt; if pas>(1.05 if vh<4 else 2.0): pas=0; Son.ici("pas",global_position,-7 if vh<5 else -2,.92); if vh>8: Fx.etincelles(global_position,Fx.ROUGE,.25)
+		pas+=vh*dt; if pas>vh/maxf(cadence,.1)*.5: pas=0; Son.ici("pas",global_position,-7 if vh<5 else -2,.92); if vh>8: Fx.etincelles(global_position,Fx.ROUGE,.25)
 	Son.boucle("vent",-60.0 if etat!=VOL else -30+clampf(velocity.length()*.55,0,22),.8+velocity.length()*.008)
 	lame_e=move_toward(lame_e,1.0 if (_lame_t>0) else 0.0,dt*(9 if _lame_t>0 else 3.5)); _lame_t-=dt; lame.visible=lame_e>.02; lame.scale=Vector3(1,1,lame_e)*1.0+Vector3(0,0,.001)
 	trainee.avancer(lame.to_global(Vector3(0,0,1.6)),lame.to_global(Vector3(0,0,.35)),_tr>0 or boost>.6,dt); _tr-=dt
 	touche_v=maxf(0,touche_v-dt*4); perso.p_umna("touche",touche_v)
 	if perso._yx: perso.regard(5.0+(22.0 if _en_ray else 0.0))
-var _lame_t:=0.0; var _tr:=0.0; var touche_v:=0.0
+var _mv:=0.0; var cadence:=1.0; var _vp:=Vector3.ZERO; var _ac:=Vector3.ZERO; var _lame_t:=0.0; var _tr:=0.0; var touche_v:=0.0
 # --- ACTIONS
 func sauter(p:bool)->void:
 	saut_tenu=p
@@ -135,7 +135,7 @@ func sauter(p:bool)->void:
 	elif etat==VOL and Time.get_ticks_msec()-_ts<320 and Time.get_ticks_msec()-_tv>900: etat=AIR; velocity.y=minf(velocity.y,-4); Son.joue("saut",-10,.7)
 	_ts=Time.get_ticks_msec()
 var _ts:=0; var _tv:=0; var _tenu:=0.0
-func decoller()->void: etat=VOL; _tv=Time.get_ticks_msec(); velocity.y=maxf(velocity.y,9); Fx.onde(global_position,3.5,Fx.ROUGE,.5); Son.joue("envol",-4); camr.dist=6.0; boost=0; stop_anim()
+func decoller()->void: etat=VOL; _tv=Time.get_ticks_msec(); velocity.y=maxf(velocity.y,9); Fx.onde(global_position,3.5,Fx.ROUGE,.5); Son.joue("envol",-4); camr.dist=4.7; boost=0; stop_anim()
 func esquiver()->void:
 	if not vivant or not actif or dash_cd>0 or bloque>.2: return
 	var d:=direction(); if d==Vector3.ZERO: d=-avant() if etat!=VOL else avant()
@@ -158,7 +158,7 @@ func attaquer()->void:
 	_lame_t=.9; var f:=Jeu.force()*(1.8 if fusion>0 else 1.0)
 	if etat==AIR and global_position.y-Jeu.niveau.sol(global_position)>3: # plongeon
 		anim("Ecrase",1.25); velocity=Vector3(d.x*6,-42,d.z*6); action=.4; combo=0; return
-	var L:=[["Sword_Regular_A",1.25,.17,22.0,3.3,.36],["Sword_Regular_B",1.25,.18,24.0,3.3,.38],["Sword_Regular_C",1.75,.34,30.0,3.6,.62],["Ecrase",1.45,.36,52.0,5.4,.80]]
+	var L:=[["Mo_A",1.85,.21,22.0,3.3,.40],["Mo_B",1.85,.21,24.0,3.3,.40],["Mo_C",1.70,.24,30.0,3.6,.46],["Mo_D",2.0,.38,52.0,5.4,.72]]
 	if etat==VOL: L[3]=["Deux_Mains",1.3,.24,48.0,5.0,.7]
 	var a=L[combo]; anim(a[0],a[1]); action=a[5]; _tr=a[5]; fenetre=a[5]+.55; Son.ici("lame",centre(),-3,1.0-.05*combo); var fin:=combo==3; combo=(combo+1)%4
 	_frappes.append([a[2],func():

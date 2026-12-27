@@ -10,7 +10,7 @@ func _init():
 	quit()
 func anims():
 	var lib=AnimationLibrary.new(); var infos={}
-	for f in ["ual1","ual2","perso_anims"]:
+	for f in ["ual1","ual2","perso_anims","mocap"]:
 		var s=load("res://outils/src/%s.glb"%f).instantiate(); var ap:AnimationPlayer=s.find_children("*","AnimationPlayer",true,false)[0]
 		var sk:Skeleton3D=s.find_children("*","Skeleton3D",true,false)[0]
 		var repos=sk.get_bone_rest(sk.find_bone("pelvis")).origin
@@ -25,7 +25,7 @@ func anims():
 				a.track_set_path(i,NodePath("Armature/Skeleton3D:"+os))
 				if t==Animation.TYPE_POSITION_3D:   # stocké pour une hanche de 1 m : motion_scale remet à l'échelle
 					for k in a.track_get_key_count(i): a.track_set_key_value(i,k,a.track_get_key_value(i,k)/repos.length())
-			a.loop_mode=Animation.LOOP_LINEAR if (a.loop_mode==Animation.LOOP_LINEAR or n in ["Vol_Stat","Vol_Avant","Vol_Boost","Crucifie","Puissance","Genoux","Hante","Juge_Flotte"]) else Animation.LOOP_NONE
+			a.loop_mode=Animation.LOOP_LINEAR if (a.loop_mode==Animation.LOOP_LINEAR or n in ["Vol_Stat","Vol_Avant","Vol_Boost","Crucifie","Puissance","Genoux","Hante","Juge_Flotte","Mo_Repos","Mo_Marche","Mo_Course","Mo_Sprint"]) else Animation.LOOP_NONE
 			a.compress()
 			lib.add_animation(n,a); infos[n]=snappedf(a.length,.01)
 		s.free()

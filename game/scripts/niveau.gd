@@ -2,7 +2,7 @@ class_name Niveau extends Node3D
 ## Base commune des lieux : sol analytique, apparitions, fidèles, récompenses, temps figé.
 signal termine(suivant)
 var joueur:Joueur; var camr:CameraJeu; var env:Environment; var we:WorldEnvironment; var soleil:DirectionalLight3D; var fini:=false; var actif:=false; var reapparition:=Vector3.ZERO; var fideles:Array=[]; var legion:Array=[]
-var objectif:=""; var repere:Vector3=Vector3.INF; var en_combat:=0.0; var mus_calme:=""; var mus_combat:=""; var mus_boss:=""; var boss=null; var clemence:=1.0; var clem_b:=""
+var cinema:Cinema; var objectif:=""; var repere:Vector3=Vector3.INF; var en_combat:=0.0; var mus_calme:=""; var mus_combat:=""; var mus_boss:=""; var boss=null; var clemence:=1.0; var clem_b:=""
 func ressources()->Array: return []
 func construire()->void: pass
 func demarrer()->void: pass
@@ -18,7 +18,9 @@ func ciel(ch:String)->ShaderMaterial:
 	add_child(we); return m
 func creer_joueur(p:Vector3)->void:
 	Jeu.niveau=self; joueur=Joueur.new(); add_child(joueur); joueur.global_position=p; camr=CameraJeu.new(); add_child(camr); camr.suivi=joueur; joueur.camr=camr; camr.poser(); reapparition=p; joueur.mort.connect(_mort_joueur)
-func _enter_tree()->void: Jeu.niveau=self; Jeu.etres.clear(); Jeu.temps_fige=0; Projectile.tout_effacer()
+func _enter_tree()->void:
+	Jeu.niveau=self; Jeu.etres.clear(); Jeu.temps_fige=0; Projectile.tout_effacer()
+	if cinema==null: cinema=Cinema.new(); add_child.call_deferred(cinema)
 func _exit_tree()->void:
 	if Jeu.niveau==self: Jeu.niveau=null
 	Jeu.etres.clear(); Projectile.tout_effacer(); Fx.nettoyer(); Son.couper_boucles()

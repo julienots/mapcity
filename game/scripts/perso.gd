@@ -5,7 +5,7 @@ const MASQUE:={"civil_h1":true,"civil_h2":true,"civil_f1":true,"civil_f2":true,"
 static var _mats:={}
 static var _lib:AnimationLibrary
 var nom:=""; var racine:Node3D; var sk:Skeleton3D; var ap:AnimationPlayer; var maillages:Array[MeshInstance3D]=[]
-var courante:=""; var mat_umna:ShaderMaterial
+var courante:=""; var mat_umna:ShaderMaterial; var mat_cape:ShaderMaterial; var ressorts:SpringBoneSimulator3D
 static func lib()->AnimationLibrary:
 	if _lib==null: _lib=load("res://assets/anims/anims.res")
 	return _lib
@@ -26,6 +26,8 @@ func _monter(e:float)->void:
 		maillages.append(m); m.gi_mode=GeometryInstance3D.GI_MODE_DISABLED
 		if nom=="umna":
 			if "Yeux" in m.name: m.material_override=yeux()
+			elif "Cape" in m.name:
+				mat_cape=ShaderMaterial.new(); mat_cape.shader=load("res://shaders/cape.gdshader"); mat_cape.set_shader_parameter("bruit",load("res://assets/tex/bruit.png")); m.material_override=mat_cape; m.extra_cull_margin=2.0
 			else:
 				mat_umna=ShaderMaterial.new(); mat_umna.shader=load("res://shaders/umna.gdshader")
 				for k in [["tn","umna_n"],["tm","umna_m"]]: mat_umna.set_shader_parameter(k[0],load("res://assets/chars/%s.png"%k[1]))
@@ -33,6 +35,16 @@ func _monter(e:float)->void:
 		else: m.material_override=materiau(nom)
 	sk.motion_scale=sk.get_bone_rest(sk.find_bone("pelvis")).origin.length()
 	ap=AnimationPlayer.new(); racine.add_child(ap); ap.root_node=NodePath(".."); ap.add_animation_library("",lib()); ap.callback_mode_process=AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+	if nom=="umna": _cape()
+func _cape()->void: # cinq lés de six os, pilotés par des ressorts ; le dos et les jambes les repoussent
+	var r:=SpringBoneSimulator3D.new(); ressorts=r; sk.add_child(r); r.setting_count=5
+	for c in 5:
+		r.set_root_bone_name(c,"cape_%d_0"%c); r.set_end_bone_name(c,"cape_%d_5"%c); r.set_extend_end_bone(c,true); r.set_end_bone_length(c,.2); r.set_radius(c,.035)
+		r.set_stiffness(c,.55); r.set_drag(c,.34); r.set_gravity(c,.9); r.set_gravity_direction(c,Vector3.DOWN); r.set_enable_all_child_collisions(c,true)
+	for x in [["spine_02",.17,.62,Vector3(0,.02,-.0)],["pelvis",.16,.46,Vector3(0,-.02,-.0)],["thigh_l",.105,.56,Vector3(0,.22,0)],["thigh_r",.105,.56,Vector3(0,.22,0)],["calf_l",.08,.50,Vector3(0,.2,0)],["calf_r",.08,.50,Vector3(0,.2,0)]]:
+		var k:=SpringBoneCollisionCapsule3D.new(); r.add_child(k); k.radius=x[1]; k.height=x[2]; k.bone_name=x[0]; k.position_offset=x[3]
+func vent(v:Vector3)->void: # force extérieure, repère monde
+	if ressorts: ressorts.external_force=v
 var _yx:ShaderMaterial
 func yeux()->ShaderMaterial:
 	_yx=ShaderMaterial.new(); _yx.shader=load("res://shaders/yeux.gdshader"); return _yx
@@ -50,5 +62,6 @@ func param(k:String,v)->void:
 	for m in maillages: m.set_instance_shader_parameter(k,v)
 func p_umna(k:String,v)->void:
 	if mat_umna: mat_umna.set_shader_parameter(k,v)
+	if mat_cape and k in ["energie","symbiote","apparition","touche"]: mat_cape.set_shader_parameter(k,v)
 func ombre(o:bool)->void:
 	for m in maillages: m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if o else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
