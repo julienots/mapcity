@@ -37,4 +37,4 @@ void fragment(){ vec3 a; float ro=.85; vec3 em=vec3(0.0);
 	else { a=texture(beton,wp.xz*.16+wp.y*.13).rgb*vec3(.42,.41,.42); ro=.95; }
 	{ float dv=length(VERTEX); float y=pied_; vec2 s=vec2(wp.x+wp.z,wp.y); float cou=texture(beton,vec2(s.x*.31,s.y*.020)).g; float g=texture(beton,s*vec2(.9,.9)).g; float pr2=smoothstep(28.0,4.0,dv); // coulures, suie, pied de mur humide
 		a*=mix(1.0,.55+1.1*g,pr2*.8)*mix(1.0,.50+1.05*cou,.75); a*=.62+.38*smoothstep(.0,5.0,y+g*2.0); a*=vec3(.80,.77,.76); ro=clamp(ro+(g-.5)*.35*pr2,.08,1.0); }
-	ALBEDO=a; ROUGHNESS=ro; EMISSION=em; SPECULAR=.45; if(!FRONT_FACING) NORMAL=-NORMAL; }
+	ALBEDO=a*1.45; ROUGHNESS=ro; EMISSION=em; SPECULAR=.45; if(!FRONT_FACING) NORMAL=-NORMAL; }

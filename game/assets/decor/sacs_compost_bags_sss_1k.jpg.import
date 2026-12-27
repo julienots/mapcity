@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://baeu07d7pins6"
-path="res://.godot/imported/sacs_compost_bags_sss_1k.jpg-c48e1e7e2f49db4ae31ca05950ebf6bc.ctex"
+path.s3tc="res://.godot/imported/sacs_compost_bags_sss_1k.jpg-c48e1e7e2f49db4ae31ca05950ebf6bc.s3tc.ctex"
+path.etc2="res://.godot/imported/sacs_compost_bags_sss_1k.jpg-c48e1e7e2f49db4ae31ca05950ebf6bc.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d7afe76bb699edef3ab87e7201a8c26a"
@@ -14,21 +16,21 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/decor/sacs_compost_bags_sss_1k.jpg"
-dest_files=["res://.godot/imported/sacs_compost_bags_sss_1k.jpg-c48e1e7e2f49db4ae31ca05950ebf6bc.ctex"]
+dest_files=["res://.godot/imported/sacs_compost_bags_sss_1k.jpg-c48e1e7e2f49db4ae31ca05950ebf6bc.s3tc.ctex", "res://.godot/imported/sacs_compost_bags_sss_1k.jpg-c48e1e7e2f49db4ae31ca05950ebf6bc.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
-roughness/mode=0
+roughness/mode=1
 roughness/src_normal=""
 process/channel_remap/red=0
 process/channel_remap/green=1
@@ -39,5 +41,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+process/size_limit=1024
+detect_3d/compress_to=0

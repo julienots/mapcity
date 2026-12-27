@@ -3,7 +3,7 @@ class_name Terre extends Node3D
 signal progres(f:float)
 const DIMS:=[Vector2(18,18),Vector2(19,18),Vector2(18,20),Vector2(20,20),Vector2(16,20),Vector2(20,18)]
 const ETAGES:=[5,7,9,12,16,21]; const ARB:=["sapin_a","sapin_b","chene_a","chene_b","mort_a"]; const LARG:=[13.53,10.40,10.95,8.40,8.14]
-var info:Dictionary; var ter:Terrain; var bats:Array=[]; var maisons:Array=[]; var grille:={}; var chutes:Array=[]; var mats_bat:Array=[]; var mat_vitre:=ShaderMaterial.new(); var _fen:={}; var herbe:MultiMeshInstance3D; var mat_herbe:ShaderMaterial; var soleil:DirectionalLight3D; var env:Environment; var ciel:ShaderMaterial; var proches_a:Array=[]; var loins_a:Array=[]; var menace:=0.0; var couvert:=.42; var cendres:GPUParticles3D; var pluie:GPUParticles3D; var lampes:Array=[]; var feux:Array=[]; var nuit:=0.0; var forcer_h:=-1.0; var det:Details; var lit:Array=[]; var pre:Array=[]
+var info:Dictionary; var ter:Terrain; var bats:Array=[]; var maisons:Array=[]; var grille:={}; var chutes:Array=[]; var mats_bat:Array=[]; var mat_vitre:=ShaderMaterial.new(); var _fen:={}; var herbe:MultiMeshInstance3D; var mat_herbe:ShaderMaterial; var soleil:DirectionalLight3D; var env:Environment; var ciel:ShaderMaterial; var proches_a:Array=[]; var loins_a:Array=[]; var menace:=0.0; var couvert:=.42; var cendres:GPUParticles3D; var pluie:GPUParticles3D; var lampes:Array=[]; var feux:Array=[]; var nuit:=0.0; var forcer_h:=-1.0; var det:Details; var lit:Array=[]; var pre:Array=[]; var _bi:Image; var _ri:Image
 func construire()->void:
 	info=JSON.parse_string(FileAccess.get_file_as_string("res://assets/monde/monde.json")); ter=Terrain.new(); add_child(ter); ter.charger(); progres.emit(.15); await get_tree().process_frame
 	_cite(); progres.emit(.35); await get_tree().process_frame
@@ -104,12 +104,12 @@ func _brins()->void: # le pré : brins modélisés un à un, serrés sous les pi
 	for m in pre: m.queue_free()
 	pre=[]; var q:=int(Jeu.reglages.qualite); var r:=RandomNumberGenerator.new(); r.seed=12
 	for k in 2: # carreau, nombre, brins par m², largeur, étages
-		var c:Array=[[[4,3,130,.0105,1],[5,5,42,.020,1]],[[4,5,215,.0110,1],[6,7,54,.024,1]],[[4,7,330,.0090,2],[7,9,90,.019,1]]][q][k]; var ca:int=c[0]; var nc:int=c[1]; var po:float=ca*(nc-1)*.5; var et:int=c[4] # côté d'un carreau, carreaux par côté
+		var c:Array=[[[4,3,230,.0125,1],[5,5,64,.024,1]],[[4,5,370,.0120,1],[6,7,84,.026,1]],[[4,7,420,.0105,2],[7,9,115,.021,1]]][q][k]; var ca:int=c[0]; var nc:int=c[1]; var po:float=ca*(nc-1)*.5; var et:int=c[4] # côté d'un carreau, carreaux par côté
 		var v:=PackedVector3Array(); var n:=PackedVector3Array(); var u:=PackedVector2Array(); var u2:=PackedVector2Array(); var co:=PackedColorArray(); var ix:=PackedInt32Array()
 		var tf:=[]; for i in int(c[2]/9.0)+1: tf.append(Vector2(r.randf()-.5,r.randf()-.5))
 		for i in int(c[2]):
 			var b:=Vector2(r.randf()-.5,r.randf()-.5)
-			if i%3: var f:Vector2=tf[r.randi()%tf.size()]; b=f+Vector2.from_angle(r.randf()*TAU)*r.randf()*.09 # deux brins sur trois poussent en touffe
+			if i%2: var f:Vector2=tf[r.randi()%tf.size()]; b=f+Vector2.from_angle(r.randf()*TAU)*r.randf()*.09 # un brin sur deux pousse en touffe
 			var a:=r.randf()*TAU; var d:=Vector3(cos(a),0,sin(a)); var l:=Vector3(-d.z,0,d.x); var pe:=r.randf_range(.05,.34); var la:float=c[3]*r.randf_range(.65,1.35); var h:=Color(r.randf(),r.randf(),r.randf()); var o:=v.size()
 			for e in et+1:
 				var t:=float(e)/(et+1); var x:=d*pe*.42*t*t; var no:=(d+Vector3.UP*pe*t).normalized()
@@ -122,13 +122,24 @@ func _brins()->void: # le pré : brins modélisés un à un, serrés sous les pi
 			var tr:=[]; for x in ca: for z in ca: tr.append(Transform3D(Basis(Vector3.UP,(r.randi()%4)*PI*.5),Vector3(x-ca*.5+.5,0,z-ca*.5+.5)))
 			var m:=Decor.semis(self,me,tr); m.cast_shadow=0; m.custom_aabb=AABB(Vector3(-ca*.5-.4,-5,-ca*.5-.4),Vector3(ca+.8,10,ca+.8)); m.set_meta("k",[ma,Vector2(i%nc,i/nc)*ca,float(ca*nc),po,(0.0 if k==0 else [4.0,8.0,12.0][q]-3.2),ca*.71]); pre.append(m)
 	mat_herbe.set_shader_parameter("proche",[8.0,13.0,18.0][q])
+func _pousse(x:float,z:float,l:float)->bool: # vrai si l'herbe peut prendre quelque part dans le carreau (mêmes règles que brins.gdshader)
+	if _bi==null:
+		_bi=load("res://assets/monde/biomes.png").get_image(); _ri=load("res://assets/monde/relief.png").get_image(); if _bi.is_compressed(): _bi.decompress()
+		if _ri.is_compressed(): _ri.decompress()
+	for i in 9:
+		var px:=x+(i%3-1)*l; var pz:=z+(i/3-1)*l; var u:=clampf((px+1024.0)/2048.0,0,.9999); var v:=clampf((pz+1024.0)/2048.0,0,.9999)
+		var b:=_bi.get_pixel(int(u*_bi.get_width()),int(v*_bi.get_height())); if b.a>=.30: continue
+		var r:=_ri.get_pixel(int(u*_ri.get_width()),int(v*_ri.get_height())); if r.b+r.a>=.50 or Vector2(r.r*2-1,r.g*2-1).length()>=.56: continue
+		if sol(px,pz)>1.5: return true
+	return false
 func _suivre_pre(c:Vector3)->void: # chaque carreau se range autour de la caméra ; ceux qu'on ne voit pas ne coûtent rien
 	var bas:=c.y-sol(c.x,c.z)<22; var pi_:Vector3=Jeu.joueur.global_position if is_instance_valid(Jeu.joueur) else c; var der:ShaderMaterial
 	for m in pre:
 		var k:Array=m.get_meta("k"); if not bas: m.visible=false; continue
 		if k[0]!=der: der=k[0]; der.set_shader_parameter("centre",c); der.set_shader_parameter("pied",pi_)
-		var T:float=k[2]; var o:Vector2=k[1]; var x:=c.x+fposmod(o.x-c.x+T*.5,T)-T*.5; var z:=c.z+fposmod(o.y-c.z+T*.5,T)-T*.5; var d:=Vector2(x-c.x,z-c.z).length(); m.visible=d-k[5]<k[3] and d+k[5]>k[4]
-		if m.visible and (absf(m.position.x-x)>.1 or absf(m.position.z-z)>.1): m.position=Vector3(x,sol(x,z),z)
+		var T:float=k[2]; var o:Vector2=k[1]; var x:=c.x+fposmod(o.x-c.x+T*.5,T)-T*.5; var z:=c.z+fposmod(o.y-c.z+T*.5,T)-T*.5; var d:=Vector2(x-c.x,z-c.z).length(); var vu:bool=d-k[5]<k[3] and d+k[5]>k[4]
+		if vu and (absf(m.position.x-x)>.1 or absf(m.position.z-z)>.1 or not m.has_meta("h")): m.position=Vector3(x,sol(x,z),z); m.set_meta("h",_pousse(x,z,k[5]*.70))
+		m.visible=vu and m.get_meta("h")
 func _litiere()->void: # cailloux, brindilles et feuilles mortes sous les pieds
 	for m in lit: m.queue_free()
 	lit=[]; var q:=int(Jeu.reglages.qualite); var r:=RandomNumberGenerator.new(); r.seed=4

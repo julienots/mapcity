@@ -81,8 +81,17 @@ Commandes d'`essai` : `set:clé=json`, `niv:pensee|prison|monde|tribunal`, `w:se
 - Sol : flaques, terre mouillée, marquages usés dans `terrain.gdshader`. Foyers `_foyer()`, tentes `_tente()` (`monde.gd`, `toile.gdshader`).
 - Coût mesuré de la passe de profondeur en rendu logiciel : environ 8 % du temps d'image. Jamais mesuré sur un vrai téléphone.
 
+## 1.4.0 « Tout détailler »
+- Personnages refaits : `tools/blender/humains.py` (habitants, Maëlle, soldat équipé) et `cast.py` (Juges, Sentinelle, Colosse). Après `cast.py`, lancer `tools/blender/combler.py <nom>` (texels jamais cuits). `perso.gdshader` lit une classe de matière par sommet (peau, étoffe, métal, pierre, ivoire...). Les habitants tiennent debout grâce à `_greffe()` dans `perso.gd` (jambes captées + buste animé).
+- Pré : `brins.gdshader` + `terre.gd` (`_brins`, `_suivre_pre`). Brins modélisés, deux couronnes de carreaux rangés autour de la caméra ; `_pousse` écarte les carreaux sans herbe et doit garder les mêmes seuils que le shader. Au-delà, les cartes de `herbe.gdshader`. Densités dans le tableau de `_brins`, par qualité.
+- `patine.gdshader`, posé par `Decor.patiner()` : fissures, coulures, cendre, flaques (villages, Prison, Tribunal).
+- `details.gd` : mobilier et gravats des villages, de la cité, des forêts et des camps. `litiere.gdshader` : cailloux, brindilles, feuilles.
+- Mesure en plein pré (triangles par image) : Légère 0,55 M, Belle 0,98 M, Ultra au-delà de 1,5 M. `essai cache:brins` (ou detail, litiere, gens, maisons, arbres) donne le coût d'une famille. `outils/mobilier_vue.gd` fait la planche des objets.
+- Après tout nouveau modèle dans `assets/decor` : `tools/banc/textures.py` puis réimport. Sinon Godot garde ses textures non compressées en mémoire vidéo.
+- Jamais mesuré sur un vrai téléphone.
+
 ## Exporter
-**L'APK (1.3.0, code 7) a été remis au propriétaire : toute mise à jour doit utiliser la même clé**, qu'il a reçue à part. La lui demander. N'en créer une neuve que si elle est perdue (il faudra alors désinstaller le jeu, sauvegarde comprise).
+**L'APK (1.4.0, code 8) a été remis au propriétaire : toute mise à jour doit utiliser la même clé**, qu'il a reçue à part. La lui demander. N'en créer une neuve que si elle est perdue (il faudra alors désinstaller le jeu, sauvegarde comprise).
 ```
 mkdir -p ~/cles && (umask 077; openssl rand -hex 16 | tr -d '\n' > ~/cles/mdp)
 keytool -genkeypair -keystore ~/cles/umna.keystore -alias umna -keyalg RSA -keysize 2048 -validity 10000 -storepass "$(cat ~/cles/mdp)" -keypass "$(cat ~/cles/mdp)" -dname "CN=Super Essence Studio"

@@ -7,6 +7,7 @@
 | Course, sprint et maniement d'épée captés | CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu (créée avec le financement NSF EIA-0196217) | Libre d'usage |
 | Matières et objets scannés | Poly Haven | CC0 |
 | Matières | ambientCG | CC0 |
+| Corps, vêtements et coiffures de base des habitants (retravaillés) | MakeHuman / MPFB, assets « system » | CC0 |
 | Police Uncial Antiqua | Google Fonts | OFL 1.1 |
 | Police Barlow Semi Condensed | Google Fonts | OFL 1.1 |
 | Police Baloo 2 | Google Fonts | OFL 1.1 |

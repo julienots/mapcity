@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bxhaxgkgeoanw"
-path="res://.godot/imported/mousse_c_rock_moss_set_01_diff_1k.jpg-bed2c8de2c213d13da061c2c0b2d9f02.ctex"
+path.s3tc="res://.godot/imported/mousse_c_rock_moss_set_01_diff_1k.jpg-bed2c8de2c213d13da061c2c0b2d9f02.s3tc.ctex"
+path.etc2="res://.godot/imported/mousse_c_rock_moss_set_01_diff_1k.jpg-bed2c8de2c213d13da061c2c0b2d9f02.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "e28b8c89d23d0870dc8c60d6f4188c79"
@@ -14,21 +16,21 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/decor/mousse_c_rock_moss_set_01_diff_1k.jpg"
-dest_files=["res://.godot/imported/mousse_c_rock_moss_set_01_diff_1k.jpg-bed2c8de2c213d13da061c2c0b2d9f02.ctex"]
+dest_files=["res://.godot/imported/mousse_c_rock_moss_set_01_diff_1k.jpg-bed2c8de2c213d13da061c2c0b2d9f02.s3tc.ctex", "res://.godot/imported/mousse_c_rock_moss_set_01_diff_1k.jpg-bed2c8de2c213d13da061c2c0b2d9f02.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
-roughness/mode=0
+roughness/mode=1
 roughness/src_normal=""
 process/channel_remap/red=0
 process/channel_remap/green=1
@@ -39,5 +41,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+process/size_limit=1024
+detect_3d/compress_to=0
