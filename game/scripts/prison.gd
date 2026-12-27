@@ -22,7 +22,7 @@ func construire()->void:
 	# cellule : quatre chaînes tendues, statues brisées
 	for k in 4: var a:=k*TAU/4+.78; var c:=Decor.pose(self,"chaine",Vector3(cos(a)*9,7.5,sin(a)*9)); c.basis=Basis(Quaternion(Vector3.UP,(Vector3(cos(a)*.6,2.4,sin(a)*.6)-Vector3(cos(a)*9,9.5,sin(a)*9)).normalized())).scaled(Vector3(1,.5,1)); chaines.append(c)
 	for s in [[1,-14,6],[1,12,-9],[3,15,10],[3,-16,-4],[4,12,12],[4,-15,-3],[5,16,8],[5,-16,8]]: var g=G[s[0]]; Decor.pose(self,"gothic_statue",Vector3(g[0]+s[1],g[1],g[2]+s[2]),randf()*6,2.3,Vector3(2.4,4,2.4))
-	for i in [1,3,5]: var g=G[i]; var v:=Vector3(G[i-1][0]-g[0],0,G[i-1][2]-g[2]).normalized(); Decor.pose(self,"arche",Vector3(g[0],g[1],g[2])+v*(g[3]-3.0),atan2(v.x,v.z),.85,Vector3.ZERO,3.0)
+	for i in [1,3,5]: var g=G[i]; var v:=Vector3(G[i-1][0]-g[0],0,G[i-1][2]-g[2]).normalized(); Decor.pose(self,"arche",Vector3(g[0],g[1],g[2])+v*(g[3]-3.0),atan2(v.x,v.z),.85,Vector3.ZERO,3.0); _pieds(Vector3(g[0],g[1],g[2])+v*(g[3]-3.0),atan2(v.x,v.z))
 	var r:=RandomNumberGenerator.new(); r.seed=4; var tr:=[]; var tr2:=[]
 	for i in 170: var a:=r.randf()*TAU; var d:=r.randf_range(70,420); var p:=Vector3(cos(a)*d,r.randf_range(-90,120),-140+sin(a)*d); var e:=r.randf_range(3,26)*(.5+d/300.0); (tr if i%2==0 else tr2).append(Transform3D(Basis.from_euler(Vector3(r.randf()*6,r.randf()*6,r.randf()*6)).scaled(Vector3(e,e*r.randf_range(.8,1.8),e)),p))
 	var mr:=StandardMaterial3D.new(); mr.albedo_texture=load("res://assets/tex/dark_rock_02_diff.jpg"); mr.normal_enabled=true; mr.normal_texture=load("res://assets/tex/dark_rock_02_nor_gl.jpg"); mr.uv1_triplanar=true; mr.uv1_scale=Vector3.ONE*1.5; mr.roughness=.8; mr.albedo_color=Color(.6,.5,.5)
@@ -112,9 +112,10 @@ func _eveil()->void:
 	var lu:=OmniLight3D.new(); lu.light_color=Fx.ROUGE; lu.omni_range=9; lu.light_energy=0; add_child(lu); lu.position=Vector3(0,1.6,.4); var tw:=lu.create_tween().set_parallel(); tw.tween_method(func(x): mo.set_shader_parameter("fissure",x); lu.light_energy=x*5,0.0,1.0,5.0); Son.joue("coeur_battement",2)
 	c.dire("m13"); await c.plan(Vector3(1.2,1.9,4.4),v+Vector3(0,.35,0),Vector3(.35,2.25,2.5),v+Vector3(0,.68,0),3.4,40,34)
 	j.perso.regard(9); create_tween().tween_method(func(x): j.perso.p_umna("energie",x),0.0,3.0,1.2); Son.joue("yeux",2); Fx.secousse(.35,1.6)
-	await c.plan(Vector3(.25,2.42,1.75),v+Vector3(0,.80,0),Vector3(.1,2.46,1.45),v+Vector3(0,.84,0),1.7,32,28)
+	var sk:Skeleton3D=j.perso.find_children("*","Skeleton3D",true,false)[0]; var tt:Vector3=(sk.global_transform*sk.get_bone_global_pose(sk.find_bone("Head"))).origin+Vector3(0,.10,.06); mo.set_shader_parameter("proche",1.12)
+	await c.plan(tt+Vector3(.42,-.46,1.30),tt,tt+Vector3(.16,-.40,1.12),tt+Vector3(0,.02,0),1.7,38,32); mo.set_shader_parameter("proche",0.0)
 	# la pierre éclate
-	Son.joue("explosion",5); Son.joue("rugissement",4); Jeu.vibrer(200); Fx.explosion(v,6); Fx.onde(Vector3.ZERO,22,Fx.ROUGE,1.2); Fx.onde(v,14,Fx.BLANC,.7); Fx.secousse(1.1,.8); j.perso.jouer("Cri",.1,.85,true); lu.light_energy=16; lu.create_tween().tween_property(lu,"light_energy",0.0,2.4)
+	Son.joue("explosion",5); Son.joue("rugissement",4); Jeu.vibrer(200); Fx.explosion(v,6); Fx.onde(Vector3.ZERO,22,Fx.ROUGE,1.2); Fx.onde(v,14,Fx.BLANC,.7); Fx.secousse(1.1,.8); j.perso.jouer("Cri",.1,.85,true); lu.light_energy=9; lu.create_tween().tween_property(lu,"light_energy",0.0,1.5)
 	var vit:=[]; for m in ec: var d:Vector3=(m.get_aabb().get_center()-Vector3(0,1.4,0)); vit.append([d.normalized()*randf_range(7,19)+Vector3(0,randf_range(1,7),0),Vector3(randf(),randf(),randf())*7])
 	var an:=func(): 
 		var t:=0.0
@@ -124,7 +125,7 @@ func _eveil()->void:
 		if is_instance_valid(coque): coque.queue_free()
 	an.call(); for ch in chaines: var w=ch.create_tween(); w.tween_property(ch,"position:y",ch.position.y-60,2.6).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); w.tween_callback(ch.queue_free)
 	await c.plan(Vector3(2.4,.9,5.2),v+Vector3(0,.5,0),Vector3(3.6,1.4,8.5),v+Vector3(0,.8,0),2.9,52,58)
-	j.perso.jouer("Idle",.5); create_tween().tween_method(func(x): j.perso.p_umna("energie",x),3.0,.85,1.5); j.perso.regard(5); j.noeud_lumiere.light_energy=1.4; c.dire("p01")
+	j.perso.jouer("Mo_Repos",.5); create_tween().tween_method(func(x): j.perso.p_umna("energie",x),3.0,.85,1.5); j.perso.regard(5); j.noeud_lumiere.light_energy=1.4; c.dire("p01")
 	await c.plan(Vector3(-1.1,1.5,2.9),v+Vector3(0,.4,0),Vector3(-1.6,2.1,3.4),v+Vector3(0,.6,0),5.6,42,42)
 	c.dire("p02"); await c.plan(Vector3(3,5,15),Vector3(0,20,-150),Vector3(3,7,12),Vector3(2,34,-282),5.4,55,30)
 	if is_instance_valid(lu): lu.queue_free()
@@ -150,7 +151,7 @@ func interagir(_i:Dictionary)->void:
 	for a in anneaux.slice(3): create_tween().tween_property(a,"scale",Vector3.ONE*.01,1.2)
 	await k.plan(h+Vector3(3,1,8),h,c+Vector3(2.6,1.6,4.6),c+Vector3(0,1.9,.6),2.6,50,44)
 	Son.joue("fusion",3); var t2:=create_tween().set_parallel(); t2.tween_property(coeur,"global_position",c+Vector3(0,1.75,.25),1.1); t2.tween_method(func(x): j.perso.p_umna("coeur",x),0.0,1.6,1.1); t2.tween_method(func(x): j.perso.p_umna("energie",x),.85,3.2,1.4); await k.plan(c+Vector3(1.4,1.8,3.0),c+Vector3(0,1.75,0),c+Vector3(.6,2.0,2.3),c+Vector3(0,1.8,0),1.3,40,34); coeur.visible=false; lum_c.visible=false; Fx.explosion(c+Vector3(0,1.7,0),7); Fx.onde(c,30,Fx.ROUGE,1.4); Fx.secousse(1,.6); j.perso.jouer("Cri",.15,.9,true); Son.joue("rugissement",4); Jeu.vibrer(150)
-	await k.plan(c+Vector3(-2.5,.8,5),c+Vector3(0,1.8,0),c+Vector3(-4,1.6,9),c+Vector3(0,2.4,0),2.4,54,60); Jeu.d.coeur=true; k.dire("p12"); j.perso.jouer("Idle",.5); await k.plan(c+Vector3(.9,2.1,2.5),c+Vector3(0,2,0),c+Vector3(.4,2.2,2.1),c+Vector3(0,2.05,0),5.8,38,34); k.dire("p13"); await k.plan(c+Vector3(-3,3,6),c+Vector3(0,2,0),c+Vector3(-9,9,16),c+Vector3(0,8,-40),6.4,48,60)
+	await k.plan(c+Vector3(-2.5,.8,5),c+Vector3(0,1.8,0),c+Vector3(-4,1.6,9),c+Vector3(0,2.4,0),2.4,54,60); Jeu.d.coeur=true; k.dire("p12"); j.perso.jouer("Mo_Repos",.5); await k.plan(c+Vector3(.9,2.1,2.5),c+Vector3(0,2,0),c+Vector3(.4,2.2,2.1),c+Vector3(0,2.05,0),5.8,38,34); k.dire("p13"); await k.plan(c+Vector3(-3,3,6),c+Vector3(0,2,0),c+Vector3(-9,9,16),c+Vector3(0,8,-40),6.4,48,60)
 	coeur.visible=false; lum_c.visible=false; Jeu.d.coeur=true; j.arbre.active=true; j.vis.rotation.y=0; j.apparence(); j.vie=Jeu.vie_max(); k.fin(); camr.lacet=0; Jeu.sauver(); _lancer_evasion()
 func _lancer_evasion()->void:
 	evasion=true; mus_calme="evasion"; var c:=_p(5); breche=Node3D.new(); add_child(breche); breche.global_position=c+Vector3(-30,60,-520); var q:=MeshInstance3D.new(); var m:=QuadMesh.new(); m.size=Vector2(60,60); var sm:=ShaderMaterial.new(); sm.shader=load("res://shaders/breche.gdshader"); sm.set_shader_parameter("bruit",Fx.bruit); m.material=sm; q.mesh=m; breche.add_child(q); var a:=Decor.pose(breche,"anneau",Vector3.ZERO,0,7.5,Vector3.ZERO,5); a.rotation.x=PI/2
@@ -164,3 +165,5 @@ func _evasion(dt:float)->void:
 	if joueur.global_position.distance_to(breche.global_position)<24: evasion=false; _sortie()
 func _sortie()->void:
 	Jeu.en_cine=true; Son.joue("fusion",2); Jeu.hud.fond.color=Color(1,.96,.92,0); await Jeu.hud.voile(1,.7); Jeu.en_cine=false; Jeu.d.chapitre=3; Jeu.d.etape=0; Jeu.sauver(); termine.emit(3)
+func _pieds(p:Vector3,a:float)->void: # les piliers des arches arrêtent le joueur et la caméra
+	for s in [-1,1]: Decor.boite(self,p+Basis(Vector3.UP,a)*Vector3(s*4.92,3.4,0),Vector3(2.25,7.2,2.2),a)

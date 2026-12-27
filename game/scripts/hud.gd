@@ -21,6 +21,7 @@ func _st(q:String,x:String)->void:
 	if x=="": st_fin=true
 	else: st_qui=q; st_txt=x; st_fin=false
 func _msg(a:String,b:String,d:float)->void:
+	for q in [":","?","!",";","»"]: a=a.replace(" "+q,"\u00a0"+q); b=b.replace(" "+q,"\u00a0"+q) # pas de signe seul en début de ligne
 	if a!="" and d>=3: toasts.append([a,b,0.0,d])
 	else: petit=[a if b=="" else b,0.0,d]
 var st_fin:=true; var petit:=["",9.0,0.0]

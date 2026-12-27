@@ -14,7 +14,8 @@ func _ready()->void:
 	_arbre()
 	var at:=perso.attache("hand_r"); lame=(load("res://assets/decor/lame.glb") as PackedScene).instantiate(); at.add_child(lame); lame.rotation_degrees=Vector3(-90,0,0) ; lame.position=Vector3(0,.10,0); lame.visible=false
 	for m in lame.find_children("*","MeshInstance3D",true,false): m.cast_shadow=0; _mat_lame(m)
-	trainee=Trainee.new(); add_child(trainee); trainee.top_level=true
+	trainee=Trainee.new(); add_child(trainee); trainee.top_level=true; var os_m:=perso.sk.find_bone("hand_r")
+	trainee.source=func(): var t:Transform3D=perso.sk.global_transform*perso.sk.get_bone_global_pose(os_m)*lame.transform; return [t*Vector3(0,1.58,0),t*Vector3(0,.30,0),_lame_t>-.05 or boost>.6]
 	var cy:=CylinderMesh.new(); cy.top_radius=.10; cy.bottom_radius=.10; cy.height=1; cy.radial_segments=14; cy.rings=10; cy.cap_top=false; cy.cap_bottom=false; cy.material=Fx._sm("rayon")
 	for i in 2: var r:=MeshInstance3D.new(); r.mesh=cy; r.visible=false; r.top_level=true; r.cast_shadow=0; add_child(r); if i==0: ray=r 
 	else: ray2=r
@@ -122,7 +123,7 @@ func _visuel(dt:float,f:float)->void:
 		pas+=vh*dt; if pas>vh/maxf(cadence,.1)*.5: pas=0; Son.ici("pas",global_position,-7 if vh<5 else -2,.92); if vh>8: Fx.etincelles(global_position,Fx.ROUGE,.25)
 	Son.boucle("vent",-60.0 if etat!=VOL else -30+clampf(velocity.length()*.55,0,22),.8+velocity.length()*.008)
 	lame_e=move_toward(lame_e,1.0 if (_lame_t>0) else 0.0,dt*(9 if _lame_t>0 else 3.5)); _lame_t-=dt; lame.visible=lame_e>.02; lame.scale=Vector3(1,1,lame_e)*1.0+Vector3(0,0,.001)
-	trainee.avancer(lame.to_global(Vector3(0,0,1.6)),lame.to_global(Vector3(0,0,.35)),_tr>0 or boost>.6,dt); _tr-=dt
+	_tr-=dt
 	touche_v=maxf(0,touche_v-dt*4); perso.p_umna("touche",touche_v)
 	if perso._yx: perso.regard(5.0+(22.0 if _en_ray else 0.0))
 var _mv:=0.0; var cadence:=1.0; var _vp:=Vector3.ZERO; var _ac:=Vector3.ZERO; var _lame_t:=0.0; var _tr:=0.0; var touche_v:=0.0

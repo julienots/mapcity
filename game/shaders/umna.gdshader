@@ -13,9 +13,6 @@ uniform float apparition : hint_range(0,1) = 1.0;
 varying vec3 pl;
 void vertex(){
 	pl=VERTEX;
-	float n=textureLod(bruit,UV*2.0+vec2(TIME*.05,-TIME*.08),0.0).b;
-	float s=smoothstep(0.0,.35,symbiote*1.4-textureLod(bruit,UV*1.3,0.0).r);
-	VERTEX+=NORMAL*s*(.002+.005*n*n);
 }
 void fragment(){
 	vec3 m=texture(tm,UV).rgb; float ch=m.r; float fl=max(fwidth(ch),.02); m.r=clamp(smoothstep(.69-fl,.69+fl,ch)*.95+pow(smoothstep(.25,.80,ch),2.0)*.20,0.0,1.0); vec4 b=texture(bruit,UV*2.2); vec4 b2=texture(bruit,UV*1.1+vec2(0.0,-TIME*.07));
@@ -28,9 +25,9 @@ void fragment(){
 	float dc=length(pl-vec3(0.03,1.36,.10)); em+=couleur*coeur*exp(-dc*dc*190.0)*(.55+.7*sin(TIME*5.2)*sin(TIME*5.2))*(.035+m.r*3.4);
 	em+=couleur*f*.22*energie+lisere*f*(.35+.65*clamp(NORMAL.y,0.0,1.0));
 	// symbiote : huile noire vivante
-	float s=smoothstep(0.0,.18,symbiote*1.35-b.r*.9-.12*texture(bruit,UV*5.0).b); float bord=s*(1.0-s)*4.0;
-	float nv=textureLod(bruit,UV*2.6+vec2(TIME*.02,TIME*.03),clamp(log2(length(VERTEX)*.35),0.0,2.0)).r; float ve=smoothstep(.034,.0,abs(nv-.5))*mix(1.0,.5,smoothstep(4.0,16.0,length(VERTEX)));
-	al=mix(al,vec3(.004,.004,.006),s); ro=mix(ro,.10+.18*b.b,s); em=mix(em,couleur*(ve*.75*energie+f*.55),s*.93)+couleur*bord*.9;
+	float qs=symbiote*1.35-b.r*.9-.12*texture(bruit,UV*5.0).b; float lq=max(fwidth(qs)*1.5,.007); float s=smoothstep(0.0,lq,qs); float bord=exp(-pow(qs/lq,2.0))*step(.001,symbiote);
+	float nv=textureLod(bruit,UV*2.6+vec2(TIME*.02,TIME*.03),clamp(log2(length(VERTEX)*.35),0.0,2.0)).r; float ve=smoothstep(.016,.0,abs(nv-.5))*mix(1.0,.5,smoothstep(4.0,16.0,length(VERTEX)));
+	al=mix(al,vec3(.004,.004,.006),s); ro=mix(ro,.10+.18*b.b,s); em=mix(em,couleur*(ve*1.1*energie*pouls+f*.35)+vec3(.10,.11,.16)*f,s*.93)+couleur*bord*(.35+.9*pouls);
 	NORMAL_MAP_DEPTH=mix(1.15,.5,s);
 	ALBEDO=al; ROUGHNESS=ro; METALLIC=mix(.10,.45,s); SPECULAR=.55; AO=mix(.38,1.0,m.b); AO_LIGHT_AFFECT=.4;
 	EMISSION=em+vec3(1.0,.6,.5)*touche*(.2+f);

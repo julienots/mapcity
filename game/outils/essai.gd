@@ -31,6 +31,12 @@ func f():
 				if pc: J.joueur.global_position=pc.global_position+Vector3(2.2,.1,0); N.camr.poser(); N.call_deferred("_parler",pc)
 				else: print("personne")
 			"immortel": J.joueur.invul=9999
+			"repere": var r=N.repere; if r!=Vector3.INF: J.joueur.global_position=Vector3(r.x+9,0,r.z); J.joueur.global_position.y=N.sol(r+Vector3(9,3,0)); N.camr.poser()
+			"ennemi": # se place à <v> m de l'ennemi le plus proche, face à lui
+				var pr=null; for e in J.etres: if is_instance_valid(e) and e.vivant and e.camp==1 and (pr==null or e.global_position.distance_to(J.joueur.global_position)<pr.global_position.distance_to(J.joueur.global_position)): pr=e
+				if pr:
+					var q=pr.global_position+Vector3(float(v),0,.4); q.y=N.sol(q+Vector3(0,3,0)); J.joueur.global_position=q; var d=pr.global_position-q; N.camr.lacet=atan2(-d.x,-d.z)+.18; N.camr.tangage=-.08; N.camr.poser(); print("ennemi ",pr.get("type")," ",pr.global_position)
+				else: print("aucun ennemi")
 			"tue": for e in J.etres.duplicate(): if is_instance_valid(e) and e.vivant and e.camp==1: e.subir(999999,Vector3.ZERO,J.joueur)
 			"x": var ex=Expression.new(); ex.parse(v,["J","H","N","j"]); print("x ",ex.execute([J,H,N,J.joueur]),ex.get_error_text())
 	print("perf ",RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)," prims ",RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)," appels"); quit()
