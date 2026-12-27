@@ -16,6 +16,15 @@ Prologue filmé → 1 La Pensée → 2 La Prison → 3 La Terre → 4 Le Tribuna
 - Intro « Super Essence Studio » obligatoire. Le logo actuel est provisoire (voir tâche 7).
 - Le dépôt est public : aucune clé, aucun mot de passe, aucune donnée personnelle dans les commits.
 
+## Refonte 1.1.0 (27 décembre 2026)
+Demande du propriétaire : personnage plus proche, plus stylé, plus réaliste, vrais mouvements. Ce qui a changé :
+- **Héros** (`tools/blender/umna.py`) : plaques taillées, masque, couronne, cape à os. La texture `R` contient un champ de distance des fêlures, c'est `umna.gdshader` qui trace le trait.
+- **Mouvements captés** (`tools/blender/bvh.py`, `mocap.py`) : clips `Mo_*`, vitesse calée sur la foulée réelle. Après un nouveau `mocap.glb` : `godot --headless -s outils/construire.gd -- anims`.
+- **Cape** : `SpringBoneSimulator3D` dans `perso.gd`, vent dans `joueur.gd`, bord de braise dans `cape.gdshader`.
+- **Caméra** : 3,5 m, champ 60°, recule un peu en combat et en vol rapide (`camera.gd`).
+- **Image finale** : `cinema.gd` et `cinema.gdshader` (rais, étalonnage, netteté, vignette), réglés par lieu.
+- **Contrôle** : `outils/studio.gd` fait le portrait du héros dans le moteur ; `essai` connaît `repere` et `ennemi:<mètres>`.
+
 ## Tâches restantes
 Fait le 24 décembre 2026 : tâches 1, 3, 4 et 6. APK 1.0.0 signé et remis au propriétaire (277 Mo). Bot sans erreur de script : Prison 0 mort, Tribunal 4 morts, Terre 4 à 8 morts selon l'étape de départ, objectifs qui avancent mais pas de fin atteinte dans le temps donné. La fin normale du film (sans « Passer ») reste à voir.
 
@@ -57,7 +66,7 @@ Commandes d'`essai` : `set:clé=json`, `niv:pensee|prison|monde|tribunal`, `w:se
 - `XDG_DATA_HOME=/tmp/xx` isole la sauvegarde. Pas plus de deux rendus logiciels à la fois sur 4 cœurs.
 
 ## Exporter
-**L'APK (1.0.2, code 3) a été remis au propriétaire : toute mise à jour doit utiliser la même clé**, qu'il a reçue à part. La lui demander. N'en créer une neuve que si elle est perdue (il faudra alors désinstaller le jeu, sauvegarde comprise).
+**L'APK (1.1.0, code 4) a été remis au propriétaire : toute mise à jour doit utiliser la même clé**, qu'il a reçue à part. La lui demander. N'en créer une neuve que si elle est perdue (il faudra alors désinstaller le jeu, sauvegarde comprise).
 ```
 mkdir -p ~/cles && (umask 077; openssl rand -hex 16 | tr -d '\n' > ~/cles/mdp)
 keytool -genkeypair -keystore ~/cles/umna.keystore -alias umna -keyalg RSA -keysize 2048 -validity 10000 -storepass "$(cat ~/cles/mdp)" -keypass "$(cat ~/cles/mdp)" -dname "CN=Super Essence Studio"
@@ -76,6 +85,7 @@ Les chemins du SDK et de Java se règlent dans les paramètres de l'éditeur God
 - **`if A: …; if B: …` sur une ligne, suivi d'un `elif`/`else` : le `elif` s'accroche au `if B`.** Ce piège a cassé la caméra tactile. `tools/banc/piege.py` (depuis `game/`) le détecte ; seul `joueur.gd:19` est voulu.
 - Tactile : `outils/tactile_vue.gd` (attendu 70/70) et `outils/tactile_vol.gd`, à lancer avec `godot --headless --fixed-fps 60 -s`.
 - GDScript : pas de ligne qui commence par `;`, pas de `else` après un `if` imbriqué écrit sur une seule ligne.
+- Une position d'os lue dans `_process` date de l'image d'avant : la lire après l'animation (`process_priority` haut, voir `trainee.gd`).
 - `VERTEX` est déjà animé dans les shaders : pour viser une zone du corps, passer par les UV (exemple : les yeux dans `umna.gdshader`).
 - Une vue de l'`essai` montre la version du code au moment du lancement : relancer après chaque correction.
 
