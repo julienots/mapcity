@@ -120,6 +120,7 @@ def build(low=True):
     def pl(nom,groupes,off,keep,ratio=.30,thick=.014,smooth=5,thr=.3):
         o=region_shell(body,arm,groupes,off,nom,thr=thr,thick=thick,smooth=smooth,keep=keep); o.data.materials.append(ms); facette(o,ratio); dehors(o,peau,.011 if nom=='masque' else .0045); parts.append(o); return o
     T=['spine_01','spine_02','spine_03','clavicle_l','clavicle_r','pelvis','neck_01','upperarm_l','upperarm_r']
+    pl('ceinture',T+['thigh_l','thigh_r'],.015,lambda c:.955<c.z<1.02 and abs(c.x)<.24,ratio=.30,smooth=6)
     masque=pl('masque',['Head'],.010,lambda c:c.y<.055 and c.z>1.555,ratio=.16,smooth=26,thick=.010)
     for s in(-1,1):
         S='l' if s>0 else 'r'; f=lambda c,s=s:c.x*s
@@ -152,6 +153,8 @@ def build(low=True):
         for f in('index','middle','ring','pinky','thumb'):
             b=arm.data.bones[f'{f}_03_{S}']; d=(b.tail_local-b.head_local).normalized(); sh(f'{f}_03_{S}',b.tail_local-d*.014,d,.046,.0085,sides=4)
         for k in range(3): sh('pelvis',(s*(.085+.040*k),-.07+.05*k,1.0-.012*k),(s*.30,-.30+.3*k,-1),.27-.045*k,.046,sides=5) # tassettes
+    # pagne : cinq lames qui se chevauchent sous la ceinture
+    for x,l,r,y,dz in((0,.36,.052,-.118,.0),(-.050,.29,.044,-.108,.004),(.050,.29,.044,-.108,.004),(-.022,.20,.036,-.130,.012),(.022,.20,.036,-.130,.012)): sh('pelvis',(x,y,1.005+dz),(x*1.2,-.13,-1),l,r,sides=5)
     # yeux : deux fentes posées sur le masque
     from mathutils.bvhtree import BVHTree
     bpy.context.view_layer.update(); bt=BVHTree.FromPolygons([v.co for v in masque.data.vertices],[tuple(p.vertices) for p in masque.data.polygons]); V=[];F=[]
