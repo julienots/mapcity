@@ -98,8 +98,12 @@ Retour du propriétaire : « le personnage est droit comme un piquet, immobile e
 - Contrôle : `outils/film_marche.gd -- cote|face [vol]` (planches de poses), `outils/mesure_pas.gd` (glisse des pieds), `outils/cout_vie.gd` (µs par image).
 - Caméra : la visée verrouillée tirait la vue contre le doigt. Le doigt commande toujours (`doigt` dans camera.gd). `tactile_vue.gd` exige maintenant 50° sur 59°.
 
+## 1.4.2 : Korvane adouci
+Demande du propriétaire : premier boss moins fort. Dégâts 15 → 10, vie 1500 → 1200, déplacement plus lent, pauses plus longues (`calme`), charge annoncée 0,9 s au lieu de 0,62 (`elan`), deuxième phase sans la croix de piliers. Les autres Juges n'ont pas changé.
+Mesure : `outils/duel.gd -- <niveau> <graine>` (joueur moyen, un coup esquivé sur trois). Avant : une mort dans 3 essais sur 4. Après : aucune sur 8, 36 à 78 dégâts reçus sur 144.
+
 ## Exporter
-**L'APK (1.4.1, code 9) a été remis au propriétaire : toute mise à jour doit utiliser la même clé**, qu'il a reçue à part. La lui demander. N'en créer une neuve que si elle est perdue (il faudra alors désinstaller le jeu, sauvegarde comprise).
+**L'APK (1.4.2, code 10) a été remis au propriétaire : toute mise à jour doit utiliser la même clé**, qu'il a reçue à part. La lui demander. N'en créer une neuve que si elle est perdue (il faudra alors désinstaller le jeu, sauvegarde comprise).
 ```
 mkdir -p ~/cles && (umask 077; openssl rand -hex 16 | tr -d '\n' > ~/cles/mdp)
 keytool -genkeypair -keystore ~/cles/umna.keystore -alias umna -keyalg RSA -keysize 2048 -validity 10000 -storepass "$(cat ~/cles/mdp)" -keypass "$(cat ~/cles/mdp)" -dname "CN=Super Essence Studio"

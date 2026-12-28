@@ -1,7 +1,7 @@
 class_name Juge extends Etre
 ## Les cinq Juges. Un répertoire d'attaques commun, un rythme et des phases propres à chacun.
 const J:={
-"korvane":{"nom":"Korvane, le Geôlier","pv":1500,"ech":1.85,"vit":6.0,"deg":15,"dist":5.0,"ess":320,"flotte":false,"seuils":[.5],"mots":["c10"],"actes":[["combo","charge","onde_sol","volee"],["combo3","charge","onde_sol","piliers","chaines","volee"]]},
+"korvane":{"nom":"Korvane, le Geôlier","pv":1200,"ech":1.85,"vit":5.0,"deg":10,"calme":1.7,"elan":.9,"dist":5.0,"ess":320,"flotte":false,"seuils":[.5],"mots":["c10"],"actes":[["combo","charge","onde_sol","volee"],["combo2","charge","onde_sol","piliers","volee"]]},
 "iskara":{"nom":"Iskara, la Balance","pv":3300,"ech":1.9,"vit":7.5,"deg":17,"dist":15.0,"ess":700,"flotte":true,"seuils":[.66,.33],"mots":["c11"],"actes":[["volee","piliers","lames","onde_sol"],["volee3","piliers","rayon","lames","renfort"],["volee3","croix","rayon","piliers","lames","onde_sol3"]]},
 "vespre":{"nom":"Vespre, l'Aiguille","pv":2900,"ech":1.7,"vit":13.0,"deg":15,"dist":9.0,"ess":700,"flotte":false,"seuils":[.66,.33],"mots":["c13"],"actes":[["dash3","aiguilles","combo"],["dash3","aiguilles","cage","combo3","clones"],["dash5","cage","aiguilles3","combo3","clones"]]},
 "othmar":{"nom":"Othmar, le Poids","pv":4300,"ech":3.1,"vit":4.4,"deg":25,"dist":9.0,"ess":900,"flotte":false,"seuils":[.66,.33],"mots":["c12"],"actes":[["ecrase","rocs","onde_sol"],["ecrase","rocs","gravite","onde_sol3","combo"],["ecrase3","pluie","gravite","rocs","onde_sol3"]]},
@@ -55,7 +55,7 @@ func _choisir(d:float)->void:
 	var n:=int(a[-1]) if a[-1].is_valid_int() else 1; if a[-1].is_valid_int(): a=a.left(-1)
 	await call("a_"+a,n,g)
 	if not _ok(g): return
-	occupe=false; attente=[1.35,1.05,.8,.6][phase]*(1.25 if qui=="korvane" else 1.0); _repos()
+	occupe=false; attente=[1.35,1.05,.8,.6][phase]*float(B.get("calme",1.0)); _repos()
 func _ok(g:int)->bool: return is_inside_tree() and vivant and g==jeton_ and actif_
 func w(s:float)->void: # attente qui respecte pause, temps figé et ralenti
 	var t:=0.0
@@ -76,7 +76,7 @@ func a_combo(n:int,g:int)->void:
 		Son.ici("lame",centre(),1,.7); var z=global_position+avant()*2.0*B.ech*.6; if _blesse(z,2.5*B.ech*.62,B.deg,9,3.5*B.ech*.6): Fx.impact(Jeu.joueur.centre(),Fx.OR,1.3)
 		await w(.34)
 func a_charge(_n:int,g:int)->void:
-	_face(Jeu.joueur.global_position,9); _jouer("Sword_Idle",.1); Fx.boule(centre(),1.6*B.ech,Fx.OR,.5); Son.ici("charge",global_position,2); menace=.7; portee_menace=40; await w(.62); if not _ok(g): return
+	_face(Jeu.joueur.global_position,9); _jouer("Sword_Idle",.1); Fx.boule(centre(),1.6*B.ech,Fx.OR,.5); Son.ici("charge",global_position,2); var el:float=B.get("elan",.62); menace=el+.08; portee_menace=40; await w(el); if not _ok(g): return
 	var v:Vector3=Jeu.joueur.global_position-global_position; v.y=0; _face(Jeu.joueur.global_position,99); _jouer("Sword_Dash",.05,1.0,true); vit_dash=v.normalized()*46; tr_on=.6; var t:=0.0; var du:=clampf((v.length()+4)/46.0,.2,.8); var fait:=false
 	while t<du and _ok(g):
 		await get_tree().physics_frame; t+=get_physics_process_delta_time()
