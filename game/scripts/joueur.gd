@@ -79,8 +79,8 @@ func _physics_process(dt:float)->void:
 		dash_t-=dt; velocity=dash_v; if dash_t<=0: velocity*=.35; perso.visible=true
 	else: match etat:
 		SOL,AIR:
-			var vmax:=(8.6 if force_>.75 else 4.6*force_+.9) if action<=0 else 2.6
-			var but:=dir*vmax*(1.0 if dir!=Vector3.ZERO else 0.0); var h:=Vector3(velocity.x,0,velocity.z).lerp(but,minf(1,dt*(11 if etat==SOL else 3.2))); velocity.x=h.x; velocity.z=h.z; velocity.y-=26*dt if velocity.y>-46 else 0.0
+			var vmax:=(8.6 if force_>.80 else 1.0+4.4*force_) if action<=0 else 2.6
+			var but:=dir.normalized()*vmax if force_>.08 else Vector3.ZERO; var h:=Vector3(velocity.x,0,velocity.z).lerp(but,minf(1,dt*(11 if etat==SOL else 3.2))); velocity.x=h.x; velocity.z=h.z; velocity.y-=26*dt if velocity.y>-46 else 0.0
 			if etat==AIR and saut_tenu and not peut_voler and velocity.y<-3: velocity.y=lerpf(velocity.y,-3,dt*8)
 		VOL:
 			var vm:=lerpf(17.0,46.0,boost*boost)*(1.25 if Jeu.d.juges.has("vespre") else 1.0)*(1.35 if fusion>0 else 1.0); var but:=dir*vm*force_; if saut_tenu: but.y+=12
@@ -108,15 +108,19 @@ func _atterrir(ch:float)->void:
 func _visuel(dt:float,f:float)->void:
 	var vh:=Vector2(velocity.x,velocity.z).length(); var b:=0.0
 	b=clampf((vh-2.2)/2.4,0,1)+clampf((vh-4.6)/2.8,0,1) # marche, course, sprint
-	vit_loco=lerpf(vit_loco,b,minf(1,dt*7)); arbre.set("parameters/loco/blend_position",vit_loco); _mv=lerpf(_mv,clampf(vh/1.3,0,1),minf(1,dt*10)); arbre.set("parameters/marche/blend_amount",_mv)
-	var fo:=lerpf(1.77,2.67,minf(vit_loco,1))+.55*maxf(0,vit_loco-1); cadence=clampf(vh/fo,.55,2.15); arbre.set("parameters/tl/scale",cadence)
+	vit_loco=lerpf(vit_loco,b,minf(1,dt*7)); arbre.set("parameters/loco/blend_position",vit_loco); _mv=lerpf(_mv,clampf(vh/.9,0,1),minf(1,dt*10)); arbre.set("parameters/marche/blend_amount",_mv)
+	var fo:=lerpf(1.77,2.67,minf(vit_loco,1))+.55*maxf(0,vit_loco-1); cadence=clampf(vh/(fo*(1.10+.20*maxf(0,vit_loco-1))),.45,2.25); arbre.set("parameters/tl/scale",cadence)
 	arbre.set("parameters/vol/blend_position",clampf(velocity.length()/17.0,0,1)+boost)
 	var e:="state_0" if etat==SOL else ("state_1" if etat==AIR else "state_2")
 	if arbre.get("parameters/etat/current_state")!=e: arbre.set("parameters/etat/transition_request",e)
 	var t:=Vector3.ZERO
-	if etat==VOL: var lv:=vis.global_basis.inverse()*velocity; t.x=-clampf(-lv.z/20.0,-.4,1.0)*(.95+.42*boost)+clampf(velocity.y/40.0,-1.1,1.1)*(.3+.7*boost); t.z=clampf(-lv.x/16.0,-.6,.6)
+	if etat==VOL: var lv:=vis.global_basis.inverse()*velocity; t.x=-clampf(-lv.z/15.0,-.4,1.0)*(.95+.42*boost)+clampf(velocity.y/40.0,-1.1,1.1)*(.3+.7*boost); t.z=clampf(-lv.x/16.0,-.6,.6)
 	else: # le corps se penche dans l'accélération et dans les virages
 		var ac:=vis.global_basis.inverse()*((velocity-_vp)/maxf(dt,.001)); _ac=_ac.lerp(ac.limit_length(60),minf(1,dt*7)); t.x=clampf(_ac.z*.0085,-.22,.20)-.05*clampf(vh/8.0,0,1); t.z=clampf(-_ac.x*.010,-.24,.24)
+	if arbre.active:
+		var libre:bool=etat==SOL and vivant and not arbre.get("parameters/aA/active") and not arbre.get("parameters/aB/active"); perso.corps.sol=1.0 if libre else 0.0; perso.corps.allure=_mv; perso.corps.loco=vit_loco
+		perso.corps.vol=1.0 if etat==VOL and vivant and not _en_ray and not arbre.get("parameters/aA/active") and not arbre.get("parameters/aB/active") else 0.0; perso.corps.avance=clampf(velocity.length()/13.0,0,1); perso.corps.pousse=boost
+		var ae:Vector3=vis.global_basis.inverse()*((velocity-_vp)/maxf(dt,.001)); _ae=_ae.lerp(ae.limit_length(45),minf(1,dt*9)); perso.corps.elan=Vector3(-_ae.x,0,-_ae.z); _regard(dt)
 	_vp=velocity; perso.vent(-velocity*(.055 if etat==VOL else .075)+Vector3(sin(Time.get_ticks_msec()*.0011)*.35,0,cos(Time.get_ticks_msec()*.0007)*.35)-avant()*.25)
 	_tilt=_tilt.lerp(t,minf(1,dt*6)); perso.rotation=Vector3(_tilt.x,0,_tilt.z); perso.position=Vector3(0,1.1,0)-Basis.from_euler(perso.rotation)*Vector3(0,1.1,0)
 	if etat==SOL and vh>1.2 and action<=0:
@@ -126,6 +130,18 @@ func _visuel(dt:float,f:float)->void:
 	_tr-=dt
 	touche_v=maxf(0,touche_v-dt*4); perso.p_umna("touche",touche_v)
 	if perso._yx: perso.regard(5.0+(22.0 if _en_ray else 0.0))
+var _ae:=Vector3.ZERO; var _rt:=0.0; var _rv
+func _regard(dt:float)->void: # la tête suit l'ennemi proche, sinon l'endroit que tu regardes, avec des coups d'œil de côté
+	_rt-=dt
+	if _rt<0:
+		_rt=.35; _rv=null; var dm:=484.0
+		for e in Jeu.etres:
+			if is_instance_valid(e) and e.vivant and e.camp==1 and e.global_position.distance_squared_to(global_position)<dm: dm=e.global_position.distance_squared_to(global_position); _rv=e
+	var d:=camr.avant(); if is_instance_valid(_rv): d=(_rv.centre()-(global_position+Vector3(0,1.9,0))).normalized()
+	var l:=vis.global_basis.inverse()*d; var y:=atan2(-l.x,-l.z); var te:=Time.get_ticks_msec()*.001
+	if absf(y)>2.0: y=signf(y)*.55 # derrière lui : il regarde par-dessus l'épaule
+	if not is_instance_valid(_rv): y+=(.42*sin(te*.37)*maxf(0,sin(te*.23))+.10*sin(te*1.1))*(1.0-_mv)
+	perso.corps.regard=Vector2(y,asin(clampf(l.y,-1,1))*.6)
 var _mv:=0.0; var cadence:=1.0; var _vp:=Vector3.ZERO; var _ac:=Vector3.ZERO; var _lame_t:=0.0; var _tr:=0.0; var touche_v:=0.0
 # --- ACTIONS
 func sauter(p:bool)->void:

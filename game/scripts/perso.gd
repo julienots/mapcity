@@ -5,7 +5,7 @@ const MASQUE:={"civil_h1":true,"civil_h2":true,"civil_f1":true,"civil_f2":true,"
 static var _mats:={}
 static var _lib:AnimationLibrary
 var nom:=""; var racine:Node3D; var sk:Skeleton3D; var ap:AnimationPlayer; var maillages:Array[MeshInstance3D]=[]
-var courante:=""; var mat_umna:ShaderMaterial; var mat_cape:ShaderMaterial; var ressorts:SpringBoneSimulator3D
+var courante:=""; var mat_umna:ShaderMaterial; var mat_cape:ShaderMaterial; var ressorts:SpringBoneSimulator3D; var corps:Vie
 static func lib()->AnimationLibrary:
 	if _lib==null:
 		_lib=load("res://assets/anims/anims.res")
@@ -47,7 +47,8 @@ func _monter(e:float)->void:
 		else: m.material_override=materiau(nom)
 	sk.motion_scale=sk.get_bone_rest(sk.find_bone("pelvis")).origin.length()
 	ap=AnimationPlayer.new(); racine.add_child(ap); ap.root_node=NodePath(".."); ap.add_animation_library("",lib()); ap.callback_mode_process=AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
-	if nom=="umna": _cape()
+	if MASQUE.has(nom): corps=Vie.new(); corps.leger=true; corps.allure=1.0; sk.add_child(corps)
+	if nom=="umna": corps=Vie.new(); sk.add_child(corps); _cape() # la vie du corps d'abord, la cape suit
 static var _rp:ArrayMesh
 static func _repos(me:Mesh)->ArrayMesh: # position de repos gardée dans CUSTOM0 : le grain de la pierre reste collé au corps quand il bouge
 	if _rp: return _rp
@@ -68,9 +69,10 @@ func yeux()->ShaderMaterial:
 	_yx=ShaderMaterial.new(); _yx.shader=load("res://shaders/yeux.gdshader"); return _yx
 func regard(v:float)->void: if _yx: _yx.set_shader_parameter("force",v)
 func jouer(a:String,fondu:=.2,vitesse:=1.0,force:=false)->float:
+	if corps and not corps.leger: corps.sol=1.0 if a=="Mo_Repos" else 0.0; corps.vol=1.0 if a=="Vol_Stat" else 0.0; corps.allure=0; corps.loco=0; corps.avance=0; corps.pousse=0; corps.elan=Vector3.ZERO; corps.regard=Vector2.ZERO # scène jouée : la posture ne s'ajoute qu'aux attentes
 	if MASQUE.has(nom): a=HUMAIN.get(a,a)
 	if a==courante and not force and ap.is_playing(): ap.speed_scale=vitesse; return duree(a)
-	courante=a; ap.speed_scale=vitesse
+	courante=a; ap.speed_scale=vitesse; if corps and corps.leger: corps.allure=0.0 if a=="Mo_Repos" or a.begins_with("Civ_") else 1.0
 	if force and ap.current_animation==a: ap.stop(true)
 	ap.play(a,fondu); return duree(a)/maxf(.01,vitesse)
 func duree(a:String)->float: return lib().get_animation(a).length

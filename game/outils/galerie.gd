@@ -9,7 +9,7 @@ func lancer():
 		var d=DirectionalLight3D.new(); d.rotation_degrees=l[0]; d.light_energy=l[1]; d.light_color=l[2]; d.shadow_enabled=n==0; W.add_child(d); n+=1
 	var x=0; var N=a.size()/2
 	for i in range(0,N):
-		var p=Perso.creer(a[i*2]); W.add_child(p); p.position.x=(i-(N-1)/2.0)*1.5; p.rotation.y=PI+.25; p.jouer(a[i*2+1]); p.ap.advance(.6 if a[i*2+1]!="Cri" else 1.1)
+		var p=load("res://scripts/perso.gd").creer(a[i*2]); W.add_child(p); p.position.x=(i-(N-1)/2.0)*1.5; p.rotation.y=PI+.25; p.jouer(a[i*2+1]); p.ap.advance(.6 if a[i*2+1]!="Cri" else 1.1)
 	var c=Camera3D.new(); W.add_child(c); c.position=Vector3(0,1.35,1.4+N*.75); c.look_at(Vector3(0,1.0,0)); c.fov=50
 	for i in 6: await process_frame
-	root.get_texture().get_image().save_png("/opt/src/work/gal.png"); quit()
+	root.get_texture().get_image().save_png("/tmp/umna_vues/gal.png"); quit()

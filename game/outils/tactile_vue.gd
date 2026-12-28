@@ -20,7 +20,7 @@ func f():
 				await att(.1); var p=Vector2(x,y)*W; var L=N.camr.lacet; var tot=0.0; ev(p,1,true); await process_frame; var pr=N.camr.lacet
 				for k in 40: p.x-=4; gl(p,1,Vector2(-4,0)); await process_frame
 				tot=absf(wrapf(N.camr.lacet-L,-PI,PI)); ev(p,1,false); await process_frame; n+=1
-				if rad_to_deg(tot)>30: ok+=1
+				if rad_to_deg(tot)>50: ok+=1
 				else: rate.append("%.2f/%.2f=%d°"%[x,y,rad_to_deg(tot)])
 				H.pause_demandee.get_connections()
 		if mode!="seul": ev(Vector2(200,510),0,false)

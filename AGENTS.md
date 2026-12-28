@@ -90,8 +90,16 @@ Commandes d'`essai` : `set:clé=json`, `niv:pensee|prison|monde|tribunal`, `w:se
 - Après tout nouveau modèle dans `assets/decor` : `tools/banc/textures.py` puis réimport. Sinon Godot garde ses textures non compressées en mémoire vidéo.
 - Jamais mesuré sur un vrai téléphone.
 
+## 1.4.1 « Vivant »
+Retour du propriétaire : « le personnage est droit comme un piquet, immobile et en avançant ». Mesuré : les captures ne bougeaient le dos que de 1 à 2°.
+- `scripts/vie.gd` (`Vie`, un `SkeletonModifier3D`) passe **après** l'AnimationTree et **avant** la cape. Repère du squelette : +Z devant, +X à sa gauche, +Y en haut. Au repos : garde de prédateur, jambes placées par cinématique inverse, poids qui passe d'une jambe à l'autre, souffle, tics. En marche : épaules contre bassin, bras, plongée du buste en course. En vol : `_voler` (tout flotte, traîne, ondule). `leger=true` pour habitants et soldats.
+- `joueur.gd` lui donne `sol`, `vol`, `allure`, `loco`, `avance`, `pousse`, `elan`, `regard`. Pendant un coup, `sol` et `vol` passent à 0. En scène (`arbre.active=false`), c'est `Perso.jouer()` qui règle tout : posture seulement sur `Mo_Repos` et `Vol_Stat`.
+- Cadence des pas et longueur de foulée vont ensemble (`fo` dans joueur.gd, `all` dans vie.gd) : toucher l'une sans l'autre fait patiner les pieds. Vérifier avec `outils/mesure_pas.gd`.
+- Contrôle : `outils/film_marche.gd -- cote|face [vol]` (planches de poses), `outils/mesure_pas.gd` (glisse des pieds), `outils/cout_vie.gd` (µs par image).
+- Caméra : la visée verrouillée tirait la vue contre le doigt. Le doigt commande toujours (`doigt` dans camera.gd). `tactile_vue.gd` exige maintenant 50° sur 59°.
+
 ## Exporter
-**L'APK (1.4.0, code 8) a été remis au propriétaire : toute mise à jour doit utiliser la même clé**, qu'il a reçue à part. La lui demander. N'en créer une neuve que si elle est perdue (il faudra alors désinstaller le jeu, sauvegarde comprise).
+**L'APK (1.4.1, code 9) a été remis au propriétaire : toute mise à jour doit utiliser la même clé**, qu'il a reçue à part. La lui demander. N'en créer une neuve que si elle est perdue (il faudra alors désinstaller le jeu, sauvegarde comprise).
 ```
 mkdir -p ~/cles && (umask 077; openssl rand -hex 16 | tr -d '\n' > ~/cles/mdp)
 keytool -genkeypair -keystore ~/cles/umna.keystore -alias umna -keyalg RSA -keysize 2048 -validity 10000 -storepass "$(cat ~/cles/mdp)" -keypass "$(cat ~/cles/mdp)" -dname "CN=Super Essence Studio"
